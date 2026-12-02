@@ -1,0 +1,192 @@
+/*
+ * ABYSS – Run-HUD (UI_UX_GUIDELINES.md 9). Ränder belegt, Kampfzone frei.
+ * Nur Token-Variablen aus tokens.css, keine Hex-Werte. Eingebunden über global.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/* HUD (UI_UX 9): Ränder belegt, Kampfzone in der Mitte frei           */
+/* ------------------------------------------------------------------ */
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  font-size: var(--font-size-xs);
+}
+
+.hud-zone {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hud-zone--top-left {
+  top: var(--hud-safe-margin);
+  left: var(--hud-safe-margin);
+}
+
+.hud-zone--top-center {
+  top: var(--hud-safe-margin);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.hud-zone--top-right {
+  top: var(--hud-safe-margin);
+  right: var(--hud-safe-margin);
+}
+
+.hud-zone--bottom {
+  right: var(--hud-safe-margin);
+  bottom: var(--hud-safe-margin);
+  left: var(--hud-safe-margin);
+}
+
+.hud-label {
+  color: var(--color-ui-text-secondary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-tracking-caps);
+  text-transform: uppercase;
+}
+
+.hud-value,
+.hud-timer__value,
+.hud-xp__level,
+.hud-xp__percent,
+.hud-perf dd {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-health,
+.hud-timer,
+.hud-counter,
+.hud-perf {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-scrim);
+}
+
+.hud-value {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.hud-timer__value {
+  color: var(--color-ui-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.hud-bar {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bar-track);
+  border: var(--border-thin) solid var(--color-bar-border);
+}
+
+.hud-bar__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transition: transform var(--motion-fast) linear;
+}
+
+.hud-bar--health {
+  width: var(--hud-health-width);
+  height: var(--hud-health-height);
+}
+
+.hud-bar--health .hud-bar__fill {
+  background: var(--color-resource-health);
+}
+
+/* Segmentstriche alle 10 % – Füllstand nicht allein über Farbe lesbar (ART_DIRECTION 3.4). */
+.hud-bar__ticks {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - var(--border-thin)),
+    var(--color-bar-tick) calc(10% - var(--border-thin)),
+    var(--color-bar-tick) 10%
+  );
+}
+
+/* Wenig Leben: gestrichelter Rahmen + Text + Puls ≤ 1 Hz (nur Form/Text, keine Warnfarbe). */
+.hud-health.is-low .hud-bar--health {
+  border-style: dashed;
+  border-color: var(--color-ui-text-primary);
+  animation: hud-pulse 1s var(--motion-ease-in-out) infinite;
+}
+
+.hud-health__warning {
+  color: var(--color-ui-text-primary);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--font-tracking-caps);
+}
+
+@keyframes hud-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.hud-xp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-scrim);
+}
+
+.hud-xp__level {
+  color: var(--color-ui-text-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.hud-bar--xp {
+  flex: 1;
+  height: var(--hud-xp-height);
+  min-height: 4px;
+}
+
+.hud-bar--xp .hud-bar__fill {
+  background: var(--color-resource-xp);
+}
+
+.hud-xp__percent {
+  color: var(--color-ui-text-secondary);
+}
+
+.hud-perf {
+  position: absolute;
+  top: calc(var(--hud-safe-margin) + calc(56 * var(--dp)));
+  right: var(--hud-safe-margin);
+  flex-wrap: wrap;
+  max-width: calc(420 * var(--dp));
+  color: var(--color-ui-text-secondary);
+}
+
+.hud-perf__entry {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.hud-perf dt {
+  color: var(--color-ui-text-muted);
+}
+
+/* Reduzierte Bewegung (UI_UX 14.2): kein Dauerpuls */
+@media (prefers-reduced-motion: reduce) {
+  .hud-health.is-low .hud-bar--health {
+    animation: none;
+  }
+}

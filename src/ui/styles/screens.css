@@ -1,0 +1,249 @@
+/*
+ * ABYSS – Vollbild-Bildschirme: Hauptmenü, Einstellungen, Fehlerbildschirm.
+ * Nur Token-Variablen aus tokens.css, keine Hex-Werte. Eingebunden über global.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Vollbild-Bildschirme                                                */
+/* ------------------------------------------------------------------ */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  pointer-events: auto;
+  background:
+    radial-gradient(ellipse at 70% 35%, var(--color-base-violet-900) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 100%, var(--color-base-blood-900) 0%, transparent 55%),
+    var(--color-ui-bg);
+}
+
+.key-hints {
+  color: var(--color-ui-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Hauptmenü */
+.main-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(100%, var(--menu-max-width));
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-8) var(--space-6);
+}
+
+.game-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--font-line-height-tight);
+  letter-spacing: var(--font-tracking-caps);
+  text-transform: uppercase;
+}
+
+.game-title__main {
+  color: var(--color-ui-text-accent);
+  font-size: var(--font-size-title);
+  text-shadow: 0 0 calc(24 * var(--dp)) var(--color-base-ember-700);
+}
+
+.game-title__sub {
+  color: var(--color-ui-text-secondary);
+  font-size: var(--font-size-lg);
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, var(--menu-column-width));
+}
+
+.menu-list .ui-button {
+  width: 100%;
+}
+
+.menu-list__locked {
+  color: var(--color-ui-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.main-menu__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, var(--menu-column-width));
+  margin-top: auto;
+  color: var(--color-ui-text-secondary);
+}
+
+.load-bar {
+  height: calc(4 * var(--dp));
+  min-height: 2px;
+  background: var(--color-bar-track);
+  border: var(--border-thin) solid var(--color-bar-border);
+  overflow: hidden;
+}
+
+.load-bar__fill {
+  height: 100%;
+  background: var(--color-resource-spark);
+  transform-origin: left center;
+  transition: transform var(--motion-fast) linear;
+}
+
+/* Kopfzeile / Fußzeile für Unterbildschirme */
+.screen-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.screen-header__title,
+.error-panel__title,
+.pause-panel__title {
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-tracking-caps);
+  line-height: var(--font-line-height-tight);
+  text-transform: uppercase;
+}
+
+.screen-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Einstellungen                                                       */
+/* ------------------------------------------------------------------ */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(100%, var(--menu-max-width));
+  min-height: 100%;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-8) var(--space-6);
+}
+
+.settings__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(480 * var(--dp))), 1fr));
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-panel);
+}
+
+.settings-group__title {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  letter-spacing: var(--font-tracking-caps);
+  text-transform: uppercase;
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(44 * var(--dp));
+}
+
+.settings-row__text {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / 3;
+}
+
+.settings-row__label {
+  color: var(--color-ui-text-primary);
+}
+
+.settings-row__help {
+  color: var(--color-ui-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.settings-row__value {
+  min-width: 4.5em;
+  color: var(--color-ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.settings__saved {
+  color: var(--color-ui-text-secondary);
+}
+
+/* ------------------------------------------------------------------ */
+/* Fehlerbildschirm                                                    */
+/* ------------------------------------------------------------------ */
+.screen--error {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  z-index: var(--z-system);
+}
+
+.error-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, calc(880 * var(--dp)));
+  padding: var(--space-7);
+  border: var(--border-thin) solid var(--color-ui-ornament);
+  background: var(--color-ui-panel);
+}
+
+.error-panel__message {
+  font-size: var(--font-size-md);
+}
+
+.error-panel__hint {
+  color: var(--color-ui-text-secondary);
+}
+
+.error-details {
+  color: var(--color-ui-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.error-details summary {
+  cursor: pointer;
+}
+
+.error-details__list {
+  list-style: disc;
+  padding-left: var(--space-5);
+}
+
+.error-details__stack {
+  max-height: calc(320 * var(--dp));
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--color-base-void);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

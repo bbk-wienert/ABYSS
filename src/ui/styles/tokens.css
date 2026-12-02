@@ -1,0 +1,210 @@
+/*
+ * ABYSS – THE LAST SPARK · Design-Tokens (CSS Custom Properties)
+ *
+ * Quelle: docs/ART_DIRECTION.md, Abschnitt 3 (Farben), 4 (Typografie), 8 (UI-Stil)
+ * und docs/UI_UX_GUIDELINES.md, Abschnitt 5.1 (Token-Gruppen), 13 (Skalierung), 14 (Bewegung).
+ *
+ * Besitz: in M1 vorläufig ui-ux-designer, ab M2 art-director (TECHNICAL_ARCHITECTURE.md, T1).
+ * Regel: Dies ist die EINZIGE Stelle mit Hex-Werten für die React-UI. Komponenten und
+ * global.css verwenden ausschließlich var(--…).
+ *
+ * Benennung: color.<gruppe>.<name> aus ART_DIRECTION.md → --color-<gruppe>-<name>.
+ */
+
+:root {
+  /* ------------------------------------------------------------------ */
+  /* 3.2 Grundpalette (color.base.*)                                    */
+  /* ------------------------------------------------------------------ */
+  --color-base-void: #07060a;
+  --color-base-black: #0b0a0e;
+
+  --color-base-anthracite-900: #16161c;
+  --color-base-anthracite-800: #1f1f27;
+  --color-base-anthracite-700: #2b2b35;
+  --color-base-anthracite-600: #3a3a46;
+  --color-base-anthracite-500: #4e4e5c;
+
+  --color-base-ash-600: #6e6874;
+  --color-base-ash-500: #9a949c;
+  --color-base-ash-400: #b4aeb5;
+  --color-base-bone-100: #e8e0cf;
+  --color-base-bone-050: #f4eee2;
+
+  --color-base-blood-900: #2a0a0e;
+  --color-base-blood-800: #4a0f17;
+  --color-base-blood-700: #6e1018;
+  --color-base-blood-600: #8e1a2a;
+  --color-base-blood-500: #a3192a;
+  --color-base-blood-400: #c8243a;
+  --color-base-blood-300: #e8576c;
+
+  --color-base-violet-900: #1e1028;
+  --color-base-violet-800: #2c1740;
+  --color-base-violet-700: #3b1f4e;
+  --color-base-violet-600: #4e2a68;
+  --color-base-violet-500: #5e3380;
+  --color-base-violet-400: #8250ae;
+  --color-base-violet-300: #a97bd6;
+
+  --color-base-blue-900: #0c1a28;
+  --color-base-blue-800: #122638;
+  --color-base-blue-700: #173a57;
+  --color-base-blue-600: #1f5078;
+  --color-base-blue-500: #2c6a96;
+  --color-base-blue-400: #4a8fc2;
+  --color-base-blue-300: #7db6e0;
+
+  --color-base-gold-900: #2e2410;
+  --color-base-gold-800: #463619;
+  --color-base-gold-700: #5e4a1f;
+  --color-base-gold-600: #7e6228;
+  --color-base-gold-500: #9c7a35;
+  --color-base-gold-400: #c9a04e;
+  --color-base-gold-300: #e2c27a;
+
+  --color-base-ember-700: #9e3a17;
+  --color-base-ember-500: #e8642a;
+  --color-base-ember-300: #ff9a55;
+
+  --color-base-spark-500: #ffb347;
+  --color-base-spark-300: #ffd98a;
+  --color-base-spark-100: #fff4d6;
+
+  /* Signal: AUSSCHLIESSLICH gegnerische Gefahren (ART_DIRECTION 3.3.1, Reservierungsregel). */
+  --color-base-signal-red: #ff2b2b;
+  --color-base-signal-red-text: #ff6b5e;
+
+  /* ------------------------------------------------------------------ */
+  /* 3.3.8 UI (color.ui.*)                                              */
+  /* ------------------------------------------------------------------ */
+  --color-ui-bg: var(--color-base-anthracite-900);
+  --color-ui-surface: var(--color-base-anthracite-800);
+  --color-ui-surface-pressed: var(--color-base-anthracite-700);
+  --color-ui-line-inner: var(--color-base-gold-700);
+  --color-ui-line-outer: var(--color-base-black);
+  --color-ui-ornament: var(--color-base-gold-500);
+  --color-ui-ornament-hover: var(--color-base-gold-400);
+  --color-ui-focus: var(--color-base-spark-300);
+  --color-ui-text-primary: var(--color-base-bone-100); /* 13,72:1 auf anthracite_900 */
+  --color-ui-text-secondary: var(--color-base-ash-400); /* 8,29:1 */
+  --color-ui-text-muted: var(--color-base-ash-500); /* 6,08:1 */
+  --color-ui-text-disabled: var(--color-base-ash-600); /* nur deaktivierte Elemente */
+  --color-ui-text-accent: var(--color-base-gold-300); /* 10,49:1 */
+  --color-ui-text-inverse: var(--color-base-anthracite-900);
+  --color-ui-text-warning: var(--color-base-signal-red-text); /* nur Gefahr/Systemfehler */
+
+  /* Panels im Spiel: anthracite_900 mit Deckkraft 0,92; Scrim für Pause/HUD-Unterlage. */
+  /* Deckkraft als Mischanteil: Panel 0,92 · HUD-Unterlage 0,70 · Pausen-Scrim 0,78 */
+  --color-ui-panel: color-mix(in srgb, var(--color-base-anthracite-900) 92%, transparent);
+  --color-ui-scrim: color-mix(in srgb, var(--color-base-void) 70%, transparent);
+  --color-ui-pause-scrim: color-mix(in srgb, var(--color-base-void) 78%, transparent);
+
+  /* Gefährliche Schaltfläche (Aufgeben): Rahmen + Symbol, nicht nur Farbe. */
+  --color-ui-danger-line: var(--color-base-blood-300);
+  --color-ui-danger-surface: var(--color-base-blood-900);
+
+  /* ------------------------------------------------------------------ */
+  /* 3.3.6 Ressourcen (HUD)                                             */
+  /* ------------------------------------------------------------------ */
+  --color-resource-health: var(--color-base-blood-400);
+  --color-resource-xp: #7fe8ff; /* = color.pickup.essence */
+  --color-resource-spark: var(--color-base-spark-500);
+  --color-bar-track: var(--color-base-anthracite-900);
+  --color-bar-border: var(--color-base-black);
+  --color-bar-tick: color-mix(in srgb, var(--color-base-black) 55%, transparent);
+
+  /* ------------------------------------------------------------------ */
+  /* 4 Typografie                                                       */
+  /* ------------------------------------------------------------------ */
+  /*
+   * OFFENER PUNKT (Art Director): Geplant sind Cinzel (Überschriften), Alegreya Sans (UI),
+   * Alegreya kursiv (Flavor), alle OFL 1.1, selbst gehostet als woff2 (ART_DIRECTION 4).
+   * In M1 werden keine Schriften heruntergeladen oder per CDN geladen; bis zur Übernahme
+   * der Schriftdateien gelten diese System-Fallback-Stapel.
+   */
+  --font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font-flavor: Georgia, 'Times New Roman', serif;
+  --font-numeric: var(--font-body); /* zusätzlich font-variant-numeric: tabular-nums */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-tracking-caps: 0.08em;
+  --font-line-height-body: 1.4;
+  --font-line-height-tight: 1.15;
+
+  /* ------------------------------------------------------------------ */
+  /* 13.2 Skalierung: 1 dp = Stage-Höhe / 1080, begrenzt 0,7–2,0        */
+  /* Die Stage ist die 16:9-Box im Fenster (TECHNICAL_ARCHITECTURE 5.1).  */
+  /* ------------------------------------------------------------------ */
+  --stage-width: min(100vw, calc(100vh * 16 / 9));
+  --stage-height: min(100vh, calc(100vw * 9 / 16));
+  --dp: clamp(0.7px, calc(var(--stage-height) / 1080), 2px);
+  --font-min: 12px; /* Untergrenze echter Pixel (UI_UX 13.2) */
+
+  --font-size-xs: max(var(--font-min), calc(14 * var(--dp))); /* HUD-Minimum */
+  --font-size-sm: max(var(--font-min), calc(16 * var(--dp))); /* Menü-Minimum */
+  --font-size-md: max(var(--font-min), calc(20 * var(--dp)));
+  --font-size-lg: max(var(--font-min), calc(28 * var(--dp)));
+  --font-size-xl: max(var(--font-min), calc(40 * var(--dp)));
+  --font-size-title: max(var(--font-min), calc(88 * var(--dp)));
+
+  /* Abstände: 4er-Raster in Design-Pixeln (space.1 … space.8) */
+  --space-1: calc(4 * var(--dp));
+  --space-2: calc(8 * var(--dp));
+  --space-3: calc(12 * var(--dp));
+  --space-4: calc(16 * var(--dp));
+  --space-5: calc(24 * var(--dp));
+  --space-6: calc(32 * var(--dp));
+  --space-7: calc(48 * var(--dp));
+  --space-8: calc(64 * var(--dp));
+
+  /* Form */
+  --radius-sm: calc(2 * var(--dp));
+  --radius-md: calc(4 * var(--dp));
+  --border-thin: max(1px, calc(1 * var(--dp)));
+  --border-focus: max(3px, calc(3 * var(--dp))); /* Fokusrahmen ≥ 3 dp (UI_UX 6.2) */
+
+  /* HUD (UI_UX 9.1): Sicherheitsrand 2,5 % der Höhe, min. 16 px, max. 48 px */
+  --hud-safe-margin: clamp(16px, calc(27 * var(--dp)), 48px);
+  --hud-health-width: calc(360 * var(--dp));
+  --hud-health-height: calc(28 * var(--dp));
+  --hud-xp-height: calc(8 * var(--dp));
+
+  /* Menüs: Inhalt höchstens 1600 dp breit */
+  --menu-max-width: calc(1600 * var(--dp));
+  --menu-column-width: calc(560 * var(--dp));
+
+  /* ------------------------------------------------------------------ */
+  /* 14 Bewegung                                                        */
+  /* ------------------------------------------------------------------ */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 400ms;
+  --motion-ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-focus-scale: 1.02;
+  /* Einmaliges Rahmenblinken als Ersatz für Schütteln; bleibt bei reduzierter Bewegung erhalten. */
+  --motion-flash: 300ms;
+
+  /* ------------------------------------------------------------------ */
+  /* 9.2 Ebenen                                                          */
+  /* ------------------------------------------------------------------ */
+  --z-hud: 10;
+  --z-indicator: 20;
+  --z-banner: 30;
+  --z-dialog: 40;
+  --z-pause: 50;
+  --z-system: 60;
+}
+
+/* Reduzierte Bewegung: nur Überblendungen, keine Skalierung, keine Pulse (UI_UX 14.2). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 1ms;
+    --motion-base: 1ms;
+    --motion-slow: 1ms;
+    --motion-focus-scale: 1;
+  }
+}

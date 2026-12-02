@@ -1,0 +1,44 @@
+/*
+ * ABYSS – Overlays über dem Spiel: Pausenmenü (später Level-up, Altar).
+ * Nur Token-Variablen aus tokens.css, keine Hex-Werte. Eingebunden über global.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Pausenmenü (Overlay über dem abgedunkelten Spiel)                   */
+/* ------------------------------------------------------------------ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.overlay--pause {
+  z-index: var(--z-pause);
+  display: flex;
+  align-items: center;
+  padding: var(--space-8);
+  background: var(--color-ui-pause-scrim);
+}
+
+.pause-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(100%, calc(560 * var(--dp)));
+  padding: var(--space-7);
+  border: var(--border-thin) solid var(--color-ui-ornament);
+  box-shadow: inset 0 0 0 calc(3 * var(--dp)) var(--color-ui-panel),
+    inset 0 0 0 calc(4 * var(--dp)) var(--color-ui-line-inner);
+  background: var(--color-ui-panel);
+}
+
+.pause-panel__body {
+  color: var(--color-ui-text-secondary);
+}
+
+.pause-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

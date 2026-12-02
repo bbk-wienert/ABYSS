@@ -1,0 +1,142 @@
+import type { AttributeId } from '../canon/attributes';
+import type { ClassId } from '../canon/classes';
+import type { DamageType } from '../canon/combat';
+import type { SchoolId } from '../canon/magic';
+import type { PathId } from '../canon/paths';
+import type { AbilityActivation } from '../canon/progression';
+import type { CostResourceId } from '../canon/resources';
+import type { Tag } from '../canon/tags';
+import type { TargetingMode, WeaponFamilyId } from '../canon/weapons';
+import type { BossId, EnemyRoleId, RegionId } from '../canon/world';
+import type { AbilityId, EnemyId, TextKey, WeaponId } from './ids';
+import type { AttributeModifier } from './modifiers';
+
+/*
+ * M1 core definitions. Units: time in seconds, distances in px, percentages as
+ * decimals (canon 8.1). Fields are camelCase in code; design documents may use
+ * snake_case for the same field. Specialists extend these interfaces only via
+ * the software architect (docs/TECHNICAL_ARCHITECTURE.md, "Datenarchitektur").
+ */
+
+/** Canon 8.3 – base value and cap of a player attribute. */
+export interface AttributeDef {
+  readonly id: AttributeId;
+  readonly base: number;
+  /** `null` = no cap. */
+  readonly cap: number | null;
+}
+
+export interface ClassDef {
+  readonly id: ClassId;
+  readonly path: PathId;
+  readonly nameKey: TextKey;
+  readonly descriptionKey: TextKey;
+  readonly isStarter: boolean;
+  readonly startWeaponId: WeaponId;
+  /** Required from the class milestone on; optional for M1 placeholders. */
+  readonly classAbilityId?: AbilityId;
+  readonly ultimateId?: AbilityId;
+  /** Required for arcane and union classes, forbidden for steel. */
+  readonly primarySchool?: SchoolId;
+  readonly secondarySchool?: SchoolId;
+  readonly attributeModifiers: readonly AttributeModifier[];
+  readonly tags: readonly Tag[];
+}
+
+/** Share of a hit's damage of one type; all shares of a weapon sum to 1. */
+export interface DamageShare {
+  readonly type: DamageType;
+  readonly share: number;
+}
+
+export interface WeaponLevelDef {
+  readonly damage: number;
+  /** Seconds between two automatic attacks. */
+  readonly attackInterval: number;
+  readonly modifiers?: readonly AttributeModifier[];
+}
+
+export interface WeaponDef {
+  readonly id: WeaponId;
+  readonly family: WeaponFamilyId;
+  readonly nameKey: TextKey;
+  readonly descriptionKey: TextKey;
+  readonly targeting: TargetingMode;
+  readonly damageSplit: readonly DamageShare[];
+  /** Index 0 = level 1. Length = max level (≤ canon maximum). */
+  readonly levels: readonly WeaponLevelDef[];
+  readonly tags: readonly Tag[];
+}
+
+export interface AbilityCost {
+  readonly resource: CostResourceId;
+  readonly amount: number;
+}
+
+export interface AbilityLevelDef {
+  readonly damage: number;
+  readonly cooldown: number;
+  readonly cost?: AbilityCost;
+}
+
+interface AbilityDefBase {
+  readonly id: AbilityId;
+  readonly nameKey: TextKey;
+  readonly descriptionKey: TextKey;
+  readonly activation: AbilityActivation;
+  readonly damageTypes: readonly DamageType[];
+  /** Index 0 = level 1. */
+  readonly levels: readonly AbilityLevelDef[];
+  readonly tags: readonly Tag[];
+}
+
+/** Canon 8.7 – a spell always has a school and the `spell` tag (active magic). */
+export interface SpellDef extends AbilityDefBase {
+  readonly category: 'spell';
+  readonly school: SchoolId;
+}
+
+/** Canon 8.7 – a technique has no school; physical or radiant damage only. */
+export interface TechniqueDef extends AbilityDefBase {
+  readonly category: 'technique';
+}
+
+/** Canon 8.7 – only class passives may be neither spell nor technique. */
+export interface NeutralPassiveDef extends AbilityDefBase {
+  readonly category: 'neutral';
+  readonly activation: 'class_passive';
+}
+
+export type AbilityDef = SpellDef | TechniqueDef | NeutralPassiveDef;
+
+export interface EnemyDef {
+  readonly id: EnemyId;
+  readonly role: EnemyRoleId;
+  readonly nameKey: TextKey;
+  readonly baseHealth: number;
+  readonly contactDamage: number;
+  /** px per second */
+  readonly moveSpeed: number;
+  /** Collision radius in px. */
+  readonly radius: number;
+  /** Essence (XP) dropped on death. */
+  readonly essenceValue: number;
+  /** Damage taken reduction per type (formula: COMBAT_SYSTEM.md). Never immune to radiant. */
+  readonly resistances?: Readonly<Partial<Record<DamageType, number>>>;
+  readonly tags: readonly Tag[];
+}
+
+export interface RegionDef {
+  readonly id: RegionId;
+  /** 1-based unlock order (canon 8.16). */
+  readonly order: number;
+  readonly nameKey: TextKey;
+  readonly descriptionKey: TextKey;
+  readonly bossId: BossId;
+  readonly worldWidth: number;
+  readonly worldHeight: number;
+  readonly healthMultiplier: number;
+  readonly damageMultiplier: number;
+  readonly densityMultiplier: number;
+  readonly enemyIds: readonly EnemyId[];
+}
