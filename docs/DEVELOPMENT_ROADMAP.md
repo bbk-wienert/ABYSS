@@ -7,7 +7,7 @@ Phasen und Meilensteine von ABYSS – THE LAST SPARK.
 | Phase | Status |
 |---|---|
 | Phase 0: Setup | abgeschlossen |
-| Phase 1: Game Design | alle Fragen entschieden (`DECISIONS.md`), Korrekturrunde läuft |
+| Phase 1: Game Design | alle Fragen entschieden (`DECISIONS.md`), Korrekturrunde abgeschlossen (2026-12-03); kleine Restabstimmungen offen |
 | Milestone 1: Technische Grundlage | abgeschlossen |
 | Milestone 2: Spielbarer Kern | geplant (Teil 1 der ersten spielbaren Version) |
 | Milestone 3: Verderbnis und Meta | geplant (Teil 2 der ersten spielbaren Version) |

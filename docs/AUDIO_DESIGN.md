@@ -275,7 +275,7 @@ Jeder Boss hat eigene Musik mit folgendem Aufbau (IDs pro Boss, `<boss_id>` nach
 **Regel für The Silent Choir (und für den Choraltakt der Verdammnis):** *Entschieden – siehe DR C12.*
 
 1. **Die Spiellogik besitzt den Takt.** Tempo pro Phase steht in den Bossdaten (`ENEMY_BOSS_DESIGN.md` 6.6), nicht in den Musik-Daten. Die Spiellogik meldet jeden Schlag als Event `boss_beat` (Region: `region_beat`) mit mindestens `beat_index`, `beat_in_bar`, `bpm` und `phase` (Arbeitsnamen; endgültig `TECHNICAL_ARCHITECTURE.md`).
-2. **Die Musik folgt.** Musik-Daten mit `tempo_source: 'boss_beat'` bzw. `'region_beat'` haben kein eigenes Tempo. Der Sequencer übernimmt `bpm` und richtet seine Schlagphase nach den Events aus (Phasenregelung, 8.6): kleine Abweichungen werden über eine Tempo-Korrektur von höchstens ±2 % ausgeglichen, größere (> 50 ms) per hartem Neuansatz am nächsten Taktbeginn. Beim Phasenwechsel übernimmt der Stinger den Tempowechsel; die neue Phase beginnt auf Schlag 1 des neuen Tempos.
+2. **Die Musik folgt.** Musik-Daten mit `tempo: { source: 'boss_beat' }` bzw. `'region_beat'` (8.5) haben kein eigenes Tempo. Der Sequencer übernimmt `bpm` und richtet seine Schlagphase nach den Events aus (Phasenregelung, 8.6): kleine Abweichungen werden über eine Tempo-Korrektur von höchstens ±2 % ausgeglichen, größere (> 50 ms) per hartem Neuansatz am nächsten Taktbeginn. Beim Phasenwechsel übernimmt der Stinger den Tempowechsel; die neue Phase beginnt auf Schlag 1 des neuen Tempos.
 3. **Mitternacht** ändert laut `ENEMY_BOSS_DESIGN.md` die Ankündigungsdauern nicht; die Musik ändert das Tempo nur, wenn die Spiellogik ein anderes `bpm` meldet. Eigene Tempoänderungen hat die Musik in taktgekoppelten Kämpfen nie.
 4. **Pause, Dialog, Hit-Stop:** Während die Spielzeit steht (Pause, Dialog, Hit-Stop 40 ms laut DECISIONS 4, C5), läuft die gedämpfte Musik frei weiter (3.7). Nach dem Fortsetzen richtet der Sequencer sich am nächsten `boss_beat` mit Schlag 1 neu aus (Crossfade 0,3 s). Ein globaler Zeitfaktor (Q22) wirkt über das gemeldete `bpm` automatisch mit.
 5. **Ist Audio stumm oder blockiert, ändert sich am Kampf nichts.** Jede tonale Ankündigung hat ein visuelles Gegenstück (Abschnitt 9; Kanon 8.6, DR C24).
@@ -434,7 +434,9 @@ Die Schichten folgen der **Verderbnisstufe** (`corruption_tier`, mit Hysterese l
 | `sfx_corruption_shadowheart_veil_ready` | Schattenschleier geladen | leises Einatmen, dunkle Hülle | P3 |
 | `sfx_corruption_shadowheart_veil_break` | Treffer negiert | dumpfes Zerplatzen (ersetzt den Treffer-Klang) | P1 |
 | `sfx_corruption_madness_warning` | Madness-Ankündigung | **anschwellendes Flüstern über 2 s** (Kanon) | P1 |
-| `amb_corruption_madness_phase` | Wahnphase (4 s) | Flüstern in beiden Ohren, Stereobild schwankt (bei Mono-Option nur Lautstärke) | P2 |
+| `amb_corruption_madness_phase` | Wahnphase (4 s), Variante `mirror` (Standard) | Flüstern in beiden Ohren, Stereobild schwankt (bei Mono-Option nur Lautstärke) | P2 |
+| `amb_corruption_madness_leaden` | Wahnphase (4 s), Variante `leaden` – „Bleierne Glieder“ (Option `madness_no_mirror`, *DECISIONS Q12*, `CORRUPTION_SYSTEM.md` 6.3.1) | eigener Klang statt des Spiegel-Flüsterns: schweres, zähes Dröhnen und Kettenschleifen, Schritte dumpf und gedehnt; **kein** schwankendes Stereobild. Ankündigung bleibt `sfx_corruption_madness_warning` (2 s), Ende `sfx_corruption_madness_end`. Visuelles Gegenstück: Madness-Widget „Bleierne Glieder“ und gesperrte Dash-Anzeige (UI). | P2 |
+| `sfx_corruption_madness_dash_denied` | Ausweichen während „Bleierne Glieder“ gedrückt | dumpfes, schweres Klirren (nur bei Tastendruck, höchstens alle 0,5 s) | UI |
 | `sfx_corruption_madness_end` | Wahnphase endet | Ausatmen, Stille | P3 |
 | `sfx_corruption_soul_fragment_pickup` | Seelenfragment eingesammelt | kurzes, gläsernes Hauchen, Tonhöhe steigt mit Hunger-Abbau | P3 |
 | `amb_corruption_hunger_high` | Hungerleiste ≥ 70 | **Magenknurren, Puls** (Kanon), Schleife | P1 |
@@ -503,7 +505,7 @@ Abkürzungen in den Tabellen: **Var** = Varianten/Tonhöhe, **VL** = Voice-Limit
 |---|---|---|---|---|---|
 | `sfx_player_step` | Schritt (nur bei Bewegung, gedrosselt auf 3/s) | leise, pro Region andere Oberfläche (`_water` im Versunkenen Königreich) | P4 | 4 / ±6 % | 1 |
 | `sfx_player_dash` | Ausweichen | kurzer Luftstoß mit warmem Funkenschweif | P2 | 3 / ±4 % | 1 |
-| `sfx_player_dash_ready` | Ausweichen wieder bereit | sehr leises Glimmen (Option, Standard aus) | P3 | 1 | 1 |
+| `sfx_player_dash_ready` | Ausweichen wieder bereit (`dash`: 1 Ladung, 3 s, *DECISIONS Q6*) | sehr leises Glimmen (Option `audio_dash_ready_cue`, Standard aus; Schlüssel wie in `UI_UX_GUIDELINES.md`) | P3 | 1 | 1 |
 | `sfx_player_hurt_small` | Treffer < 10 % max. Leben | dumpfer Schlag, Funke flackert | P1 | 3 / ±5 % | 1, `min_interval` 0,15 s |
 | `sfx_player_hurt_large` | Treffer ≥ 10 % max. Leben | schwerer Schlag, kurzes Absacken der Höhen in der gesamten Mischung (0,2 s) | P1 | 2 | 1 |
 | `amb_player_low_health` | Leben < 30 % | Schleife: flackernder Funke, schwerer Atem; Musik −2 dB mit Tiefpass 5 kHz. **Bewusst kein Herzschlag** (der gehört der Verderbnisstufe 3). | P0 | 1 | 1 |
@@ -839,122 +841,243 @@ Gemessen wird mit einem LUFS-Messgerät an einem Mitschnitt des Browser-Ausgangs
 
 ## 8. Technische Umsetzung
 
+*Entschieden – siehe DECISIONS Q16 (ersetzt Q15):* Musik und Klänge entstehen vollständig zur Laufzeit über die Web Audio API. Es gibt **keine Audiodateien, keine Audio-Sprites, kein Streaming, kein Dekodieren und keine neue Abhängigkeit**. Klänge und Musik sind Daten; eine eigene Synth- und Sequencer-Schicht spielt sie ab. Die früheren Unterabschnitte „Formate und Browser-Kompatibilität“, „Audio-Sprites“, „Lazy Loading und Ladeplan“ und „Speicherbudget“ sind durch 8.3–8.9 ersetzt (Änderungsprotokoll, Abschnitt 16).
+
 ### 8.1 Architektur (Vorschlag, Abstimmung mit `TECHNICAL_ARCHITECTURE.md`)
 
-- **`AudioDirector`** (Modul im Audiobereich, Besitzer audio-designer): einziger Ort, der Klänge startet. Er abonniert Events vom Event-Bus und setzt sie in Klänge um. Spiellogik, Gegner, Waffen und React-UI rufen **nie** direkt Audio auf (CLAUDE.md: Kommunikation nur über den Event-Bus).
-- **`AudioManifest`** (Daten): pro Sound-ID Datei oder Sprite-Eintrag, Bus, Priorität, `volume_db`, Variation, `voice_limit`, `steal`, `min_interval`, Schleife (`loop`, `loop_start`, `loop_end`), räumlich ja/nein, Bündelung ja/nein, `caption_key`, `visual_cue`.
-- **Sound-Schlüssel in fremden Daten:** Waffen, Zauber, Gegner, Bosse, Klassen und Verderbnis-Verbesserungen tragen nur Schlüssel (z. B. `sfx_attack`, `sfx_hit`, `sfx_cast`, `sfx_death`) – keine Lautstärken oder Dateipfade. Diese stehen ausschließlich im Manifest.
-- **Musiksteuerung:** `MusicController` (Teil des AudioDirectors) hält den Takt (Musikuhr auf Basis von `AudioContext.currentTime`), schaltet Schichten zu Taktgrenzen und berechnet die Intensität (3.5).
-- **Testbarkeit:** Intensitätsberechnung, Prioritäts- und Stimmenverwaltung, Bündelung und Fallback-Kette sind reine Logik ohne Web-Audio-Abhängigkeit und werden mit Unit-Tests geprüft (Abschnitt 12).
+Module (Arbeitsnamen, Code englisch; Ordner laut TA, Vorschlag `src/audio/` für die Laufzeit und `src/data/audio/` für die Daten):
 
-### 8.2 Web Audio API und Phaser Sound
+| Modul | Aufgabe | Braucht Web Audio? |
+|---|---|---|
+| `AudioDirector` | **Einziger Ort, der Klänge startet.** Abonniert Events vom Event-Bus und setzt sie in Klang- und Musikbefehle um; besitzt den `AudioContext` (8.2). Spiellogik, Gegner, Waffen und React-UI rufen **nie** direkt Audio auf (CLAUDE.md: Kommunikation nur über den Event-Bus). | dünn |
+| `SoundRegistry` (Daten) | Klang-Patches pro Sound-ID (8.4): Bus, Priorität, Variation, Limits, Synthese-Aufbau, Render-Modus, `captionKey`, `visualCue`. Ersetzt das frühere „AudioManifest“ mit Dateipfaden. | nein |
+| `MusicLibrary` (Daten) | Instrumente, Patterns, Schichten, Stücke und Stinger (8.5) | nein |
+| `VoiceAllocator` | Stimmenbudget, Prioritäten, Verdrängung, `minInterval`, Bündelung (7.3) | nein (reine Logik) |
+| `SynthEngine` | baut aus einem Patch zur Startzeit t einen Knotengraph auf bzw. spielt einen vorgerenderten Puffer ab; Voice-Kanäle aus dem Pool (8.3) | ja |
+| `PatchBaker` | rendert Patches mit `render: 'baked'` per `OfflineAudioContext` in `AudioBuffer` (8.8) | ja |
+| `MusicSequencer` | Musikuhr, Lookahead-Scheduling, Schichten, Variantenwahl, Taktkopplung (8.6) | Planung nein, Ausgabe über `SynthEngine` |
+| `IntensityModel` | Intensität und Stufen (3.5) | nein |
+| `MixGraph` | Busse, Ducking, Filter, Hall, Limiter (7.1–7.4) | ja |
 
-| Aufgabe | Umsetzung |
+- **Sound-Schlüssel in fremden Daten:** Waffen, Zauber, Gegner, Bosse, Klassen und Verderbnis-Verbesserungen tragen nur Schlüssel (`sound:`-Referenzen wie `sfx_attack`, `sfx_hit`, `sfx_cast`, `sfx_death`; Verderbnis: `sfx_keys`, `CORRUPTION_SYSTEM.md` 13) – keine Lautstärken und keine Syntheseparameter. Diese stehen ausschließlich in den Audio-Daten.
+- **Testbarkeit:** Alles außer `SynthEngine`, `PatchBaker` und `MixGraph` ist reine Logik ohne Web-Audio-Abhängigkeit und wird mit Unit-Tests und einer künstlichen Uhr geprüft (Abschnitt 12). Die Web-Audio-Schicht liegt hinter einer kleinen Schnittstelle (Arbeitsname `AudioBackend`), die in Tests durch eine Attrappe ersetzt wird.
+- **Zufall:** Audio nutzt einen **eigenen Zufallsgenerator**, getrennt vom Spielzufall. Variantenwahl und generative Musik verändern so nie den Spielverlauf (Seed-Runs, DECISIONS 4 P5; deterministische Tests).
+
+### 8.2 AudioContext: eigene Schicht statt Phaser-Sound (Empfehlung)
+
+*Empfehlung audio-designer, Abstimmung mit software-architect (DECISIONS 6: AF7, PERF P-I6).*
+
+| Option | Bewertung |
 |---|---|
-| Laden und Dekodieren | Phaser-Loader (`load.audio`, `load.audioSprite`); für vorab geholte Bossmusik `WebAudioSoundManager.decodeAudio` mit selbst geladenem `ArrayBuffer` (8.6) |
-| Abspielen | Phaser `WebAudioSoundManager`; pro Sound-ID ein Pool vorab erzeugter Sound-Instanzen in Größe des `voice_limit` (keine Instanz-Erzeugung im Spielverlauf) |
-| Busse | eigene `GainNode`s pro Bus; Sound-Instanzen werden an ihren Bus statt an den Phaser-Master angeschlossen (**zu prüfen:** Zugriff auf die internen Knoten der Phaser-Sound-Instanz; Alternative: eigene schlanke Abspielschicht direkt auf Web Audio mit Phasers dekodierten Puffern aus dem Cache) |
-| Panning | `pan` der Phaser-Sounds (`StereoPannerNode`) |
-| Filter, Verstimmung | `BiquadFilterNode` pro Bus (Tiefpass für Pause, Dialoge, Verderbnis, wenig Leben); `detune` der Quellen |
-| Limiter | `DynamicsCompressorNode` vor dem Ausgang |
-| Telegraph-Rampen | `AudioParam`-Automatisierung (`linearRampToValueAtTime`) auf Tonhöhe und Filter, gestreckt auf die Ankündigungsdauer |
-| Menümusik (Stream) | `HTMLAudioElement` → `MediaElementAudioSourceNode` → Bus `music`; außerhalb des Phaser-Soundmanagers |
-| Abtastrate | `AudioContext` mit 44,1 kHz anfordern und Phaser per Spielkonfiguration übergeben (spart gegenüber 48 kHz etwa 8 % Speicher, Abschnitt 8.7) |
+| **A – eigener `AudioContext` im AudioDirector, Phaser-Sound abgeschaltet** (`audio: { noAudio: true }` in der Phaser-Spielkonfiguration) | **Empfohlen.** Phaser-Sound ist für Dateien gebaut (Loader, Dekodieren, Sound-Instanzen); ohne Dateien bringt er nichts. Ein einziger Kontext, unabhängig vom Lebenszyklus der Phaser-Instanz und von React; Menümusik läuft auch ohne Spielszene. Beseitigt die Warnung „AudioContext was not allowed to start“ (PERF P-I6), weil der Kontext erst bei der ersten Geste entsteht. |
+| B – den Kontext von Phasers `WebAudioSoundManager` mitbenutzen | möglich, aber der Kontext entsteht beim Start von Phaser (vor der Geste) und hängt an der Phaser-Instanz. Phaser schaltet bei Fokusverlust eigenständig stumm; das kollidiert mit der Option „Ton im Hintergrund“ (8.7). |
+| C – Phaser einen eigenen Kontext übergeben (`audio: { context }`) | nur nötig, falls später doch Phaser-Sound gebraucht wird; derzeit kein Bedarf |
 
-### 8.3 Formate und Browser-Kompatibilität
+Regeln für Option A:
+- Genau **ein** `AudioContext` für die ganze App, erzeugt vom AudioDirector in der ersten Benutzergeste (8.7), `latencyHint: 'interactive'`, Abtastrate = Gerätestandard (kein Resampling am Ausgang; 32 kHz als Hebel prüft der performance-engineer, 8.9).
+- Der AudioDirector lebt außerhalb von React und Phaser (ein Modul, gestartet vom App-Einstieg) und hört Events beider Seiten über den Event-Bus.
+- Die Spielzeit (Pause, Hit-Stop, globaler Zeitfaktor Q22) gehört der Spiellogik. Audio nutzt `AudioContext.currentTime` als eigene Uhr und richtet sich über Events aus (8.6).
 
-Zielbrowser: aktuelle Chrome, Edge, Firefox; Safari nur ohne Mehraufwand (Kanon 2.2).
+### 8.3 Synth-Schicht
 
-| Format | Rolle | Begründung |
+**Bausteine** (alle aus der Web Audio API, keine Bibliothek):
+
+| Baustein | Web Audio | Verwendung |
 |---|---|---|
-| **OGG (Vorbis)** | Primärformat für alles | in Chrome, Edge und Firefox unterstützt, gute Qualität pro Byte, sauberere Schleifen als MP3 |
-| **M4A (AAC)** | Fallback, vor allem für Safari | breite Unterstützung |
-| MP3 | nicht verwendet | Encoder-Lücken am Dateianfang stören Schleifen; kein Vorteil gegenüber AAC |
-| WAV | nur Arbeitsdateien, nie ausgeliefert | zu groß |
+| Oszillatoren | `OscillatorNode` (`sine`, `triangle`, `sawtooth`, `square`); `PeriodicWave` für eigene Wellenformen (Orgel, Chor-Quellen: viele Teiltöne in **einem** Knoten) | Töne, Drones, LFOs, FM-Modulatoren |
+| Rauschen | ein gemeinsamer, beim Start einmal erzeugter Rausch-Puffer je Farbe (weiß, rosa, braun; 2 s, Schleife), abgespielt über `AudioBufferSourceNode` mit zufälligem Startversatz | Wind, Atem, Anschläge, Perkussion, Flüstern |
+| Hüllkurven | `AudioParam`-Automatisierung: ADSR auf Gain, Tonhöhe (`frequency`/`detune`) und Filterfrequenz; exponentiell für Abklingen (`setTargetAtTime`), linear für Rampen | jede Stimme |
+| Filter | `BiquadFilterNode` (lowpass, highpass, bandpass, peaking, notch); Formantbank = 2–3 parallele Bandpässe | Klangfarbe, Formanten, Dämpfung |
+| Modulation | LFO (`OscillatorNode` → `GainNode` als Tiefe → Ziel-`AudioParam`), FM (Modulator → Gain → `frequency` des Trägers), Ringmodulation (Oszillator → `gain`) | Vibrato, Tremolo, Glocken, Abgrund-Klänge |
+| Sättigung | `WaveShaperNode` mit wenigen vorberechneten, geteilten Kennlinien (sanft, hart) | Verfall, Blech, Verzerrung |
+| Hall | `ConvolverNode` mit prozedural erzeugter Impulsantwort (2.2), **einer pro Bus**, nie pro Stimme | Raum |
+| Delay | `DelayNode` mit Rückkopplung (Echo); mit LFO auf `delayTime` (Chorus, Wow) | Weite, Verfall |
+| Panning | `StereoPannerNode` pro Voice-Kanal | Position |
+| Dynamik | `DynamicsCompressorNode` (Master-Limiter, Option „Dynamik reduzieren“) | Mischung |
 
-- Der Phaser-Loader erhält beide URLs (`[ogg, m4a]`) und wählt die erste unterstützte.
-- **Qualität (Startwerte):** Musik Vorbis q5 Stereo (ca. 160 kbit/s), Schichten in Mono q4; SFX Mono q4 (ca. 64–80 kbit/s); Ambiente Mono q3. AAC entsprechend 128 / 96 / 64 kbit/s.
-- **Schleifen:** Schleifenpunkte stehen in Sekunden im Manifest (`loop_start`, `loop_end`) und werden über Web-Audio-Pufferschleifen umgesetzt. So stören Encoder-Vor- und Nachlauf nicht. Alle Schichten einer Region werden aus demselben Projekt mit identischer Länge exportiert.
-- **Arbeitsdateien:** 48 kHz / 24 bit WAV im Quellordner, getrennt vom ausgelieferten Ordner (Pfade: `TECHNICAL_ARCHITECTURE.md`; Vorschlag: Quellen außerhalb von `public/`).
+**Voice-Pool:** Quellknoten (`OscillatorNode`, `AudioBufferSourceNode`) sind in Web Audio Einweg-Objekte und werden pro Klangstart neu erzeugt. Wiederverwendet werden die **Voice-Kanäle**: vorab angelegte Ketten aus `GainNode` (Hüllkurve, Lautstärke) → `StereoPannerNode` → Bus, je nach Patch mit einem `BiquadFilterNode`. Die Anzahl der Kanäle folgt den Stimmenlimits (7.3, 8.9). Nach dem Ende (`ended` bzw. geplante Stoppzeit) trennt der Pool die Quelle und gibt den Kanal frei.
 
-### 8.4 Audio-Sprites
+**Render-Modi pro Patch:**
 
-Viele kurze Effekte werden zu wenigen Sprite-Dateien zusammengefasst (weniger Anfragen, ein Dekodiervorgang):
-
-| Sprite | Inhalt | Geschätzte Länge (Mono) |
+| Modus | Bedeutung | Typisch für |
 |---|---|---|
-| `sprite_ui` | alle `ui_*` | 10 s |
-| `sprite_core` | Spieler, Pickups, Level-up, Ressourcen, Telegraph-Grundklänge, Schadensarten, Statuseffekte, Formen, Verderbnis-Ereignisse | 50 s |
-| `sprite_path_steel` / `_arcane` / `_union` | Waffenfamilien, Schulen und Techniken, die dem Pfad erlaubt sind (Kanon 8.2, 8.14) | je 60–70 s |
-| `sprite_region_<region_id>` | Gegner, Miniboss, Umgebungsmechanik, Regionsereignis | 50 s |
-| `sprite_boss_<boss_id>` | Bossklänge | 20 s |
+| `baked` | beim Laden einmal per `OfflineAudioContext` in einen `AudioBuffer` gerendert (je Variante ein Puffer). Abspielen = 1 `AudioBufferSourceNode` + Voice-Kanal; Tonhöhenvariation über `detune`/`playbackRate`. | häufige, kurze SFX (P2–P4): Treffer, Kills, Pickups, Waffen, Schritte, UI, Spot-Klänge, Stinger-Anschläge |
+| `live` | Knotengraph wird bei jedem Start aufgebaut und automatisiert | Telegraphs (Dauer gestreckt), parametrische Schleifen (Orbit-Tempo, Sog-Stärke, Devourer-Wachstum), Funkenleiter, Musikinstrumente, Ambiente-Generatoren, Verderbnis-Schichten |
 
-- 50 ms Stille zwischen Einträgen, damit Encoder-Überhänge nicht in den Nachbarklang laufen.
-- Format der Sprite-Beschreibung: Phaser-kompatibles JSON. Das Werkzeug zum Erzeugen der Sprites wäre eine **neue Entwicklungsabhängigkeit** und braucht die Freigabe des Projektinhabers (Offene Frage AF4).
-- Musik, Ambiente-Betten und Stinger sind **keine** Sprites (eigene Dateien, eigene Schleifen).
+Q16 erlaubt das einmalige Vorrendern; Umfang und Zeitpunkt bestätigt der performance-engineer (8.9). Vorrendern ist eine reine Leistungsmaßnahme: Klang und Daten sind dieselben wie live.
 
-### 8.5 Autoplay-Regel
+**Klickfreiheit:** Jede Hüllkurve beginnt und endet bei 0; Stopp und Verdrängung blenden in 10–20 ms aus. Weil Firefox `cancelAndHoldAtTime` nicht unterstützt, nutzt die Synth-Schicht `cancelScheduledValues` plus `setValueAtTime` mit dem aktuellen Wert.
 
-- Browser erlauben Ton erst nach einer Benutzerinteraktion. Der `AudioContext` startet „suspended“.
+### 8.4 Datenformat Klang-Patches
+
+Ein Klang-Patch pro Sound-ID. Werte sind Startwerte; Schema und Strukturprüfung legt der software-architect fest (TA T7, T9). Beispiel (TypeScript-Objekt in den Audio-Daten; Feldnamen im Code camelCase, IDs `snake_case`):
+
+```ts
+// src/data/audio/sfx/weapons.ts (Pfad: Vorschlag)
+export const sfxWeaponSwordAttack: SoundPatch = {
+  id: 'sfx_weapon_sword_attack',
+  bus: 'player',              // 7.1
+  priority: 'player',         // P2, 6.2
+  render: 'baked',            // 8.3
+  variants: 3, pitchRange: 0.06, volumeDb: -6, volumeRangeDb: 1.5,
+  voiceLimit: 3, steal: 'oldest', minInterval: 0.1,
+  duration: 0.28,             // Sekunden, inkl. Ausklingen
+  layers: [
+    { source: { kind: 'noise', color: 'white' },
+      filter: { type: 'bandpass', freq: 2400, q: 1.2, sweep: { to: 6000, time: 0.08 } },
+      amp: { a: 0.004, d: 0.18, s: 0, r: 0.05 }, gainDb: 0 },
+    { source: { kind: 'osc', wave: 'sine', freq: 1800, glide: { to: 900, time: 0.12 } },
+      amp: { a: 0.002, d: 0.10, s: 0, r: 0.03 }, gainDb: -12 },
+  ],
+  fx: [{ kind: 'saturate', curve: 'soft', amount: 0.2 }],
+  variation: { 'layers.0.filter.freq': 0.15 },   // ±15 % je Variante
+  captionKey: null, visualCue: null,
+};
+```
+
+| Feld | Inhalt |
+|---|---|
+| `id`, `bus`, `priority` | Sound-ID (6.1), Bus (7.1), Priorität (6.2) |
+| `render` | `baked` oder `live` (8.3) |
+| `variants`, `pitchRange`, `volumeDb`, `volumeRangeDb`, `noRepeat`, `minInterval`, `voiceLimit`, `steal` | Variation und Grenzen (6.3) |
+| `duration` / `loop` | feste Dauer oder Schleife (Schleifen sind immer `live` und laufen, bis sie gestoppt werden) |
+| `layers[]` | je Schicht: `source` (`osc`, `noise`, `fm`, `periodic` mit Teiltönen), optional `filter` (mit `sweep`), `amp` (ADSR), `pitch` (Hüllkurve, Gleiten), `lfo[]`, `gainDb`, `delay` (Versatz in s) |
+| `fx[]` | `saturate`, `delay`, `ring`, `reverbSend` (Anteil in den Hall des Busses) |
+| `params` | nur `live`: benannte Eingänge, die das Event liefert (z. B. `duration` bei Telegraphs, `intensity`, `step` bei der Funkenleiter), und ihre Abbildung auf Felder |
+| `variation` | welche Felder je Variante wie stark streuen |
+| `cluster` | optionaler Verweis auf den `_cluster`-Patch (7.3) |
+| `spatial`, `aggregate` | räumlich ja/nein, Bündelung ja/nein (7.3) |
+| `captionKey`, `visualCue` | Barrierefreiheit (9) |
+| `qualityLow` | optionale vereinfachte Fassung für `audio_quality: low` (weniger Schichten, keine Formantbank) |
+
+Instrumente der Musik sind Patches mit Tonhöhen-Eingang und Sustain (8.5). Gemeinsame Bausteine (z. B. „Funkenglocke“, „Knochenklick“) werden einmal als benannte Schicht-Vorlagen definiert und in Patches referenziert; das hält die Klangfamilien einheitlich (Säule A3).
+
+### 8.5 Datenformat Musik (Patterns und Schichten)
+
+| Datenart | Inhalt |
+|---|---|
+| **Instrument** (`inst_*`) | Klang-Patch mit Tonhöhen-Eingang, Hüllkurve mit Sustain, Polyphonie-Grenze (`maxVoices`) und Regel für Stimmenklau |
+| **Pattern** | Noten einer Schicht über eine ganze Zahl von Takten als kompakte Tupel `[schritt, tonstufe, oktave, länge, stärke]`. Tonstufen relativ zu Grundton und Modus; Motive werden einmal notiert (z. B. `spark_motif` = Stufen 1–5–6–5–8). Optional `swing`, `humanize` (zufällige Verschiebung in ms). |
+| **Schicht** | Instrument + Pattern-Liste + Auswahlregel (`sequence`, `weighted_no_repeat`, `random`) + `gainDb` + Stereo-Spreizung + Hall-Anteil; `pulse: true` nur für die Schicht mit Pulsfunktion (`l1`) |
+| **Stück** (`music_*`, `stinger_*`) | `key`, `mode`, `meter`, `stepsPerBeat`, `phraseBars`, `tempo` (`{ bpm }` oder `{ source: 'region_beat' }` bzw. `{ source: 'boss_beat' }`), Schichten (`l0`–`l3` sowie Guardian-, Enrage-, Echo- und Corrupted-Schichten), Übergangsregeln (3.6) |
+
+Beispiel (gekürzt, Startwerte):
+
+```ts
+export const musicDamnation: MusicPiece = {
+  id: 'music_damnation',
+  key: 'G', mode: 'mixolydian', meter: [4, 4], stepsPerBeat: 4, phraseBars: 4,
+  tempo: { source: 'region_beat' },          // 72 BPM aus der Spiellogik (3.3.5)
+  layers: {
+    l0: { instrument: 'inst_organ_pedal', patterns: ['dam_l0_a', 'dam_l0_b'], pick: 'sequence', gainDb: -6 },
+    l1: { instrument: 'inst_bell_toll', patterns: ['dam_l1_a'], pick: 'sequence', pulse: true },
+    l2: { instrument: 'inst_choir_mixed', patterns: ['dam_l2_a', 'dam_l2_b', 'dam_l2_7over8'], pick: 'weighted_no_repeat' },
+    l3: { instrument: 'inst_vocalise_soprano', patterns: ['dam_l3_a', 'dam_l3_spark'], pick: 'weighted_no_repeat' },
+  },
+};
+
+export const patternDamL1A: Pattern = {
+  id: 'dam_l1_a', bars: 4,
+  notes: [[0, 1, 2, 4, 1.0], [4, 5, 1, 2, 0.6], [8, 1, 2, 2, 0.7], [12, 5, 1, 2, 0.6] /* … */],
+};
+```
+
+- **Größe:** Patches und Musik sind kleine Daten (Schätzung 100–250 KB unkomprimiert für das ganze Spiel). Sie können pro Region per dynamischem Import nachgeladen werden (Vite, keine neue Abhängigkeit); Entscheidung beim software-architect.
+- **Adaptive Schichten (3.5):** Die Intensitätsstufe schaltet Schichten an Taktgrenzen ein (Gain-Rampe 2 s) und an Phrasengrenzen aus (4 s). Guardian-, Enrage- und Corrupted-Schichten ersetzen bzw. ergänzen Schichten nach denselben Regeln.
+- **Variation:** Am Ende jeder Phrase wählt jede aktive Schicht ihr nächstes Pattern nach ihrer Auswahlregel mit dem Audio-Zufall (8.1).
+
+### 8.6 Sequencer und Lookahead-Scheduling
+
+Prinzip „zwei Uhren“: Ein grober JavaScript-Takt plant Noten **im Voraus** auf die präzise Audiouhr (`AudioContext.currentTime`). So bleiben Noten auch bei Ruckeln im Hauptthread sampelgenau.
+
+| Parameter | Startwert |
+|---|---|
+| Planungs-Takt | alle 25 ms (`setInterval` im AudioDirector, unabhängig vom Phaser-Game-Loop, damit Menümusik auch ohne Spielszene läuft und der schlafende Loop in der Pause (PERF O5) nichts stört) |
+| Vorlauf (Lookahead) | 120 ms. Ist der Tab im Hintergrund und `audio_in_background` an: 1,5 s (Browser drosseln Timer) oder Timer in einem kleinen Web Worker (Vorschlag, Prüfung web-platform-engineer) |
+| Arbeit pro Planungs-Takt | nur Noten bis `currentTime + Vorlauf`; Noten in der Vergangenheit werden übersprungen, nicht nachgeholt |
+
+**Ablauf je Planungs-Takt:** (1) Musikuhr fortschreiben (Schlagnummer ↔ Audiozeit), (2) Intensitätswechsel und Übergänge auf die nächste Takt- bzw. Phrasengrenze legen, (3) für jede aktive Schicht die Noten im Fenster an die `SynthEngine` geben (`start(t)`, `stop(t + Länge + Ausklingen)`), (4) Stinger einplanen.
+
+**Taktkopplung** (`tempo.source`, 3.3.5, 3.4; *entschieden – siehe DR C12*):
+- Die Spiellogik meldet `region_beat` bzw. `boss_beat` in Spielzeit. Der AudioDirector setzt jedes Event mit der aktuellen Audiozeit (abzüglich der Ausgabelatenz `outputLatency`, falls verfügbar) in Beziehung und erhält so den beobachteten Schlagzeitpunkt.
+- **Phasenregelung:** Abweichung zwischen geplantem und beobachtetem Schlag, geglättet über 4 Schläge. Bis 50 ms → Tempo-Korrektur von höchstens ±2 %, bis die Abweichung ausgeglichen ist; über 50 ms oder neuer `bpm`-Wert → harter Neuansatz auf Schlag 1 des nächsten Takts (Crossfade 0,3 s, wenn hörbar).
+- Weil die Events einmal pro Frame ankommen (Schwankung bis ca. 17 ms), plant der Sequencer immer aus seiner eigenen Uhr; die Events korrigieren nur. **Ziel: hörbarer Schlag höchstens ±20 ms neben dem sichtbaren Schlag** (Abnahme, Abschnitt 12).
+- **Freie Stücke** (`tempo: { bpm }`) laufen ohne Kopplung nur nach der Audiouhr.
+
+### 8.7 Autoplay-Regel
+
+- Browser erlauben Ton erst nach einer Benutzergeste. Der AudioDirector erzeugt den `AudioContext` deshalb **erst in der ersten echten Geste** (`pointerdown`, `keydown`) und ruft dort `resume()` auf (PERF P-I6). Vorher existiert kein Kontext, also gibt es auch keine Konsolenwarnung.
 - Der **Titelbildschirm** verlangt ohnehin eine Interaktion („Taste drücken oder klicken“). Diese entsperrt den Ton; als Belohnung entzündet sich der Funke hörbar (`ui_title_ignite`), danach startet `music_main_theme`.
-- Bis zur Entsperrung werden keine Klänge gestartet und keine Fehler geworfen. Ereignisse in dieser Zeit werden verworfen (Musik wird nachgeholt, SFX nicht).
-- Wird der Kontext später erneut angehalten (z. B. Browser-Energiesparen), zeigt die Oberfläche einen kleinen Hinweis „Ton pausiert – klicken zum Fortsetzen“ (Umsetzung UI).
-- **Tab im Hintergrund:** Ton aus (Option „Ton im Hintergrund“), Spiel pausiert laut Gameplay-Regeln.
+- Bis zur Entsperrung werden keine Klänge gestartet und keine Fehler geworfen. Ereignisse in dieser Zeit werden verworfen (Musik wird nachgeholt, SFX nicht). Vorrendern (`OfflineAudioContext`) braucht keine Geste und darf schon vorher laufen (8.8).
+- Wird der Kontext später erneut angehalten (z. B. Energiesparen des Browsers, Zustand `suspended` oder `interrupted`), zeigt die Oberfläche einen kleinen Hinweis „Ton pausiert – klicken zum Fortsetzen“ (Umsetzung UI, AN8).
+- **Tab im Hintergrund:** Ton aus (Option „Ton im Hintergrund“, Standard aus); das Spiel pausiert laut Gameplay-Regeln (Kanon 2.4: Auto-Pause bei Fokusverlust). Ist die Option aus, wird der Kontext angehalten (spart CPU, 7.1).
+- **Taste M** (Stumm, *DECISIONS Z5*) wirkt schon vor der Entsperrung: Der Zustand wird gespeichert und beim Erzeugen des Kontexts angewendet.
 
-### 8.6 Lazy Loading und Ladeplan
+### 8.8 Vorrendern und Ladeplan
 
-| Zeitpunkt | Laden | Freigeben |
+An die Stelle von Download, Dekodieren und Lazy Loading tritt das **Vorrendern** (`render: 'baked'`). Es läuft im Renderthread des `OfflineAudioContext`; im Hauptthread kostet nur der Aufbau der Graphen. Deshalb wird in kleinen Paketen gerendert (höchstens ca. 2 ms Hauptthread pro Frame) und nur in ruhigen Momenten.
+
+| Zeitpunkt | Vorrendern bzw. vorbereiten | Freigeben |
 |---|---|---|
-| Start der App | `sprite_ui`; `music_main_theme` als Stream | – |
-| Refugium | `music_sanctum` (Grundschicht + Flammenschichten), Refugium-Ambiente | – |
-| Ladebildschirm vor dem Run | `sprite_core`, `sprite_path_<path>`, `sprite_region_<region_id>`, `music_<region_id>_l0`–`l3`, Guardian-Variante, Ambiente der Region, Verderbnis-Schichten (nur wenn Verderbnis freigeschaltet), allgemeine Stinger | Refugium-Musikschichten |
-| Run ab 6:00 (Regionsereignis) | Bossmusik und `sprite_boss_<boss_id>` werden **nur heruntergeladen** (komprimiert, kein Dekodieren) | – |
-| Vorbote (8:15) | Regionsmusik blendet aus → Regionsschichten freigeben → Bossmusik und Boss-Sprite dekodieren (typisch < 1 s) | `music_<region_id>_*` |
-| Verderbnisstufe 3 erreicht | `music_<region_id>_corrupted` laden und dekodieren | – |
-| Rückkehr ins Refugium | – | alle Run-Assets |
+| Start der App (auch vor der Geste) | UI-Patches, Rausch-Puffer, Hall-Impulsantwort für das Menü | – |
+| Refugium | Refugium-Patches; Instrumente von `music_sanctum` sind `live` (nur vorbereiten) | – |
+| Ladebildschirm vor dem Run | Kern-Patches (Spieler, Pickups, Level-up, Schadensarten, Status, Formen, Verderbnis-Ereignisse – Letztere nur, wenn Verderbnis freigeschaltet ist), Patches der für den Pfad erlaubten Inhalte (Kanon 8.2, 8.14), Regions-Patches (Gegner, Wächter, Umgebungsmechanik, Ereignis), **Boss-Patches**, Hall der Region, Stinger-Anschläge | Refugium-Puffer |
+| Rückkehr ins Refugium | – | alle Run-Puffer (Referenzen lösen) |
 
-- **Fallback:** Ist die Bossmusik beim Schließen der Arena noch nicht dekodiert, laufen `stinger_herald_of_boss` und ein Ambiente-Drone weiter, bis sie bereit ist. Es wird nie auf Audio gewartet.
-- Dekodieren nur in Ladebildschirmen, Dialogpausen oder ruhigen Momenten (Vorbote), nie in Spitzen.
+- **Fallback:** Ist ein Puffer noch nicht fertig, wird der Patch einmal live gespielt oder ausgelassen. Es wird nie auf Audio gewartet.
+- Musik, Ambiente-Generatoren, Verderbnis-Schichten und Telegraphs werden nicht vorgerendert (`live`).
+- **Speicher der Puffer:** Schätzung pro Run ca. 150 Patches × 2 Varianten × 0,4 s Mono ≈ 120 s ≈ **20 MB** (32-bit Float, 44,1 kHz). Startwert-Grenze **32 MB** (8.9). Hebel: weniger Varianten, kürzeres Ausklingen, Rendern mit 22,05 kHz für tieffrequente Klänge.
+- Der Pufferspeicher darf über mehrere Runs nicht wachsen (Abnahme, Abschnitt 12).
+- Der Vorbote wird technisch nicht mehr als Dekodier-Fenster für die Bossmusik gebraucht (K4); die 15 s zwischen Vorbote und Boss bleiben als Gestaltungsmittel (3.5.3).
 
-### 8.7 Speicherbudget
+### 8.9 CPU-Budget (Vorschlag für den performance-engineer)
 
-Dekodierter Ton liegt unkomprimiert im Speicher (32-bit Float): bei 44,1 kHz etwa **10,6 MB pro Minute Mono** und **21,2 MB pro Minute Stereo**.
+*Ersetzt das Speicherbudget von 120 MB (AF3; DECISIONS 6).* Synthese kostet Rechenzeit im Audio-Renderthread statt Speicher. Zielgerät: durchschnittlicher Laptop (Kanon 2.2); Referenzmessung PERF O6. Endgültige Werte legt der performance-engineer fest.
 
-| Posten (im Run, Spitze) | Annahme | Speicher (ca.) |
+| Größe | Startwert | Messung |
 |---|---|---|
-| Regionsmusik `l0`–`l3` | 40 s; `l0`, `l3` Stereo; `l1`, `l2` Mono | 42 MB |
-| Verderbnisvariante `_corrupted` | 40 s Mono, nur ab Stufe 3 | 7 MB |
-| Stinger | ca. 12 × 3 s, Stereo | 13 MB |
-| SFX-Sprites (core, path, region) | ca. 170 s Mono | 30 MB |
-| Ambiente | 30 s Bett + 15 s Spots, Mono | 8 MB |
-| Verderbnis-Schichten | 4 × 20 s Mono | 14 MB |
-| UI | 10 s Mono | 2 MB |
-| **Summe Spitze im Run** | Regionsmusik und Bossmusik nie gleichzeitig (8.6) | **ca. 116 MB** |
-| Bossphase stattdessen | 3 × 32 s Stereo + Intro + Boss-Sprite | ca. 41 MB statt 42 MB |
+| Hauptthread: Audio-Logik, Planung und Graphaufbau | Mittel **≤ 0,5 ms pro Frame**, Spitze ≤ 1,0 ms im Stressszenario (7.3) | Performance-Profil, Zähler im Perf-Panel |
+| Audio-Renderthread: Auslastung (Render Capacity) | Mittel **≤ 35 %**, Spitze ≤ 60 %; keine Aussetzer | Chrome DevTools, Panel „WebAudio“ (Render Capacity, Callback-Intervall) |
+| Gleichzeitige Stimmen Musik | **≤ 24** (eine Chornote zählt als 1 Stimme mit bis zu 5 Oszillatoren) | Zähler im AudioDirector |
+| Gleichzeitige Stimmen Ambiente und Verderbnis | ≤ 10 (Generatoren und Schichten) | Zähler |
+| Gleichzeitige SFX-Stimmen | ≤ 40, davon ≤ 12 live (7.3) | Zähler |
+| UI-Stimmen | ≤ 4 | Zähler |
+| Aktive Quellknoten insgesamt | ≤ 160 | Zähler (Start +1, `ended` −1) |
+| Hallknoten (`ConvolverNode`) | ≤ 2 aktiv, Impulsantwort ≤ 3 s | fest |
+| Neue Web-Audio-Knoten pro Frame | ≤ 60 (Schutz für Hauptthread und Speicherbereinigung) | Zähler |
+| Vorrendern im Ladebildschirm | ≤ 1,5 s gesamt, ≤ 2 ms Hauptthread pro Frame | Zeitmessung |
+| Pufferspeicher (vorgerendert) | ≤ 32 MB (8.8) | Summe der `AudioBuffer`-Größen |
 
-- **Budget (Startwert): höchstens 120 MB dekodierter Ton, Ziel ≤ 100 MB.** Endgültig legt es der Performance Engineer fest.
-- **Hebel**, falls das Budget zu groß ist: kürzere Schleifen (32 s), mehr Mono-Schichten, Stinger in Mono, Abtastrate des Kontexts auf 32 kHz (spart weitere 27 %, kostet Höhen über 16 kHz).
-- **Download-Budget (Startwert):** erster Start ≤ 2 MB Ton (UI-Sprite; Menümusik streamt), pro Region ≤ 8 MB, pro Boss ≤ 3 MB.
-- Speicher darf über mehrere Runs nicht wachsen: Run-Assets werden bei Rückkehr ins Refugium aus dem Phaser-Cache entfernt.
+**Qualitätsstufen** (Option `audio_quality`, Vorschlag; Kopplung an `render_quality` (PERF O7) prüft der performance-engineer):
 
-### 8.8 Leistung
+| Stufe | Maßnahme |
+|---|---|
+| `high` (Standard) | alle Werte oben |
+| `low` | Chor mit 3 statt 5 Stimmen, Formantbank mit 2 statt 3 Bandpässen, Musik ≤ 16 Stimmen, ein Hall statt zwei (SFX trocken), Ambiente ≤ 6, live-SFX ≤ 8, Patches mit `qualityLow` |
+| Notbremse (`auto`) | Werden mehr als 3 Planungs-Takte in Folge Noten übersprungen, schaltet der AudioDirector für den Rest des Runs auf `low` (nur im Entwicklungsmodus mit Meldung) |
 
-- Ziel: Audio-Logik (Event-Auswertung, Bündelung, Stimmenverwaltung) **unter 0,5 ms pro Frame** im Hauptthread bei 300 Gegnern.
+Weitere Hebel: Kontext mit 32 kHz (spart ca. 27 % Rechenzeit, kostet Höhen über 16 kHz; Resampling am Ausgang ist zu messen), mehr Patches vorrendern, weniger Pattern-Dichte in `l3` bei Stufe `surge`.
+
+### 8.10 Leistung im Hauptthread
+
 - Ereignisse aus heißen Pfaden (Treffer, Kills, Pickups) werden **gebündelt** gemeldet oder im AudioDirector ohne Objekt-Erzeugung pro Ereignis gesammelt (vorab angelegte Zähler pro ID).
-- Keine neuen Objekte, Closures oder Arrays pro Klangstart im Spielverlauf; Phaser-Sound-Instanzen kommen aus dem Pool (8.2).
+- Keine neuen Objekte, Closures oder Arrays pro Klangstart außer den unvermeidbaren Web-Audio-Quellknoten; Voice-Kanäle kommen aus dem Pool (8.3), Noten-Tupel werden nicht kopiert.
 - Intensität und Ducking werden höchstens zweimal pro Sekunde bzw. ereignisgesteuert neu berechnet, nicht jeden Frame.
+- `AudioParam`-Automatisierungen werden einmal beim Start geplant und nicht pro Frame nachgeführt. Ausnahme: parametrische Schleifen (Sog, Orbit) höchstens 10-mal pro Sekunde mit `setTargetAtTime`.
 
-### 8.9 Einstellungen und Speicherung
+### 8.11 Einstellungen und Speicherung
 
 Gespeichert werden (Speicherort und Format: `PROGRESSION_SYSTEM.md` / `TECHNICAL_ARCHITECTURE.md`):
 
-`volume_master`, `volume_music`, `volume_sfx`, `volume_ambience`, `volume_ui`, `mute`, `audio_mono`, `audio_in_background`, `audio_highlight_alerts`, `audio_reduce_corruption_layers`, `audio_reduce_dynamics`, `audio_dash_ready_cue`, `sound_captions`.
+`volume_master`, `volume_music`, `volume_sfx`, `volume_ambience`, `volume_ui`, `mute`, `audio_mono`, `audio_in_background`, `audio_highlight_alerts`, `audio_reduce_corruption_layers`, `audio_reduce_dynamics`, `audio_dash_ready_cue`, `sound_captions`, `audio_quality` (neu, Vorschlag: `auto` / `high` / `low`, 8.9).
+
+Gelesen, aber von der UI gespeichert: `blood_display` (*DECISIONS Q10*, AN9).
 
 ---
 
 ## 9. Barrierefreiheit
 
-**Grundsatz (Vorschlag als Kanon-Ergänzung, Abschnitt 14):** Keine spielrelevante Information wird **ausschließlich** über Ton vermittelt. Jeder wichtige Klang hat ein visuelles Gegenstück.
+**Grundsatz (Kanon 1.3 Säule 4 und 8.6; angenommen als K1, DR C24, Kanon 8.18-7):** Keine spielrelevante Information wird **ausschließlich** über Ton vermittelt. Jeder wichtige Klang hat ein visuelles Gegenstück.
 
 ### 9.1 Visuelle Gegenstücke wichtiger Klänge
 
@@ -979,7 +1102,7 @@ Gespeichert werden (Speicherort und Format: `PROGRESSION_SYSTEM.md` / `TECHNICAL
 - Option **„Klang-Hinweise“** (`sound_captions`, Standard aus): kurze Texte für P0- und P1-Klänge sowie Regionsereignisse, z. B. „[Glocke läutet]“, „[Etwas Großes naht ▸]“.
 - Jeder Hinweis hat einen Richtungspfeil (links, rechts, oben, unten), wenn der Klang eine Position hat.
 - Höchstens 3 Hinweise gleichzeitig, Anzeigedauer 2,5 s, gleiche Hinweise werden zusammengefasst („×3“).
-- Texte sind Lokalisierungsschlüssel (`caption_key` im Manifest). Darstellung, Position und Schriftgröße: `UI_UX_GUIDELINES.md`.
+- Texte sind Lokalisierungsschlüssel (`captionKey` im Klang-Patch, 8.4). Darstellung, Position und Schriftgröße: `UI_UX_GUIDELINES.md`.
 
 ### 9.3 Weitere Audio-Optionen
 
@@ -994,7 +1117,7 @@ Gespeichert werden (Speicherort und Format: `PROGRESSION_SYSTEM.md` / `TECHNICAL
 
 **Weitere Regeln:**
 - Keine dauerhaften hohen Töne über 8 kHz, kein Tinnitus-Effekt, keine plötzlichen Lautstärkesprünge über +12 dB gegenüber der laufenden Mischung (außer P0-Signalen, die gewollt hervorstechen).
-- Wahnphase (Madness): Das schwankende Stereobild wird bei Mono durch eine Lautstärkeschwankung ersetzt.
+- Wahnphase (Madness): Das schwankende Stereobild wird bei Mono durch eine Lautstärkeschwankung ersetzt. Mit `madness_no_mirror` („Bleierne Glieder“) gibt es kein schwankendes Stereobild, sondern den eigenen Klang `amb_corruption_madness_leaden` (5.2).
 - Alle Optionen wirken sofort und werden gespeichert.
 
 ---
@@ -1003,14 +1126,19 @@ Gespeichert werden (Speicherort und Format: `PROGRESSION_SYSTEM.md` / `TECHNICAL
 
 ### 10.1 Regeln
 
-1. **Nur eigene oder nachweisbar korrekt lizenzierte Audiodateien** (Skill `game-audio-design`, CLAUDE.md).
-2. **Kein Kopieren und keine Nachahmung** von Musik oder Klängen anderer Spiele, Filme oder Musikstücke. Auch als „Temp-Track“ oder Referenz zum Nachbauen sind sie verboten. Erlaubt sind allgemeine Genre-Mittel (Chor, Orgel, Glocken, Drones).
-3. **Kein Herunterladen fremder Audiodateien ohne Zustimmung des Projektinhabers** (Rollendatei audio-designer). Jede neue Quelle wird vorher genehmigt.
-4. Jede Datei, die ausgeliefert wird, hat einen **Herkunftseintrag** (10.3). Ohne Eintrag wird sie nicht eingebunden.
-5. **KI-generierte Musik oder Klänge** nur mit ausdrücklicher Freigabe des Projektinhabers und nur, wenn die Nutzungsbedingungen des Werkzeugs eine kommerzielle Nutzung erlauben. Werkzeug, Version und Bedingungen werden im Herkunftseintrag dokumentiert.
-6. **Platzhalter:** Für Prototypen und den frühen MVP dürfen Klänge im Code synthetisiert werden (Oszillatoren, Rauschen über Web Audio). Sie sind lizenzfrei und werden im Manifest als `placeholder` markiert.
+*Entschieden – siehe DECISIONS Q1, Q2, Q16 (und 5.2).* Herkunft aller Klänge und aller Musik ist **der Code und die Daten im Repository**. Damit vereinfacht sich dieser Abschnitt stark.
 
-### 10.2 Zulässige Quellen
+1. **Keine Audiodateien.** Alle Klänge und alle Musik entstehen aus Klang-Patches und Musik-Daten im Repository (8.4, 8.5). Auch Impulsantworten für Hall werden prozedural erzeugt, nie aufgenommen oder heruntergeladen.
+2. **Kein Kopieren und keine Nachahmung** von Musik oder Klängen anderer Spiele, Filme oder Musikstücke – das gilt ausdrücklich auch für **notierte Melodien, Harmoniefolgen und markante Rhythmen** in den Musik-Daten. Auch als „Temp-Track“ oder Referenz zum Nachbauen sind sie verboten. Erlaubt sind allgemeine Genre-Mittel (Chor, Orgel, Glocken, Drones, Kirchentonarten).
+3. **Kein Herunterladen fremder Audiodateien** und keine fremden Patches oder Presets ohne Zustimmung des Projektinhabers (Rollendatei audio-designer).
+4. **Herkunftseintrag** entfällt für Patches und Musik-Daten (Quelle ist der Code; Autor über die Versionsverwaltung). Er gilt nur noch für etwaige, vom Projektinhaber freigegebene Ausnahmen (10.3).
+5. **Externe KI-Audiogeneratoren** werden nicht verwendet (DECISIONS 5.2: nur mit gesonderter Freigabe). Patches und Musik-Daten, die Agenten als Code schreiben, sind eigene Inhalte im Sinne von Q1.
+6. **Platzhalter-Regel wird Produktionsregel:** Was früher als synthetisierter Platzhalter galt, ist jetzt der Weg für alle Klänge. Die Markierung `placeholder` entfällt; unfertige Patches tragen stattdessen `status: 'draft'` (nur Entwicklungsanzeige).
+7. **Kommerzielle Veröffentlichung** (*DECISIONS Q2*): keine NC-Lizenzen, auch nicht für Ausnahmen.
+
+### 10.2 Zulässige Quellen (nur für freigegebene Ausnahmen)
+
+Derzeit gibt es **keine** Ausnahme; die Tabelle bleibt als Regel für den Fall, dass der Projektinhaber eine fremde Quelle freigibt.
 
 | Quelle | Zulässig | Bedingungen |
 |---|---|---|
@@ -1020,12 +1148,12 @@ Gespeichert werden (Speicherort und Format: `PROGRESSION_SYSTEM.md` / `TECHNICAL
 | CC BY 4.0 | ja | Namensnennung in den Credits des Spiels, Änderungen kennzeichnen |
 | Gekaufte lizenzfreie Bibliotheken | ja | Lizenz muss Nutzung in einem verbreiteten Spiel erlauben; Lizenztext und Kaufnachweis ablegen; Bibliotheks-Lizenzen, die nur Musikproduktionen erlauben, reichen **nicht** |
 | CC BY-SA | nur mit Freigabe | Weitergabepflicht unter gleicher Lizenz kann das ganze Spiel betreffen |
-| CC BY-NC, CC BY-ND | nein | NC verbietet kommerzielle Nutzung (Pläne offen), ND verbietet Bearbeitung |
+| CC BY-NC, CC BY-ND | nein | NC verbietet kommerzielle Nutzung (kommerzielle Veröffentlichung entschieden, Q2), ND verbietet Bearbeitung |
 | Unklare Lizenz, „frei im Netz gefunden“, Mitschnitte aus Spielen, Filmen oder Streams | **nein** | – |
 
 ### 10.3 Dokumentationsformat
 
-Herkunftseinträge stehen als Daten in einer Liste (Vorschlag: `audio_sources`-Datei neben dem Audio-Manifest, Pfad: `TECHNICAL_ARCHITECTURE.md`). Pro Datei:
+*Gilt nur noch für freigegebene Ausnahmen (10.1 Punkt 4); derzeit nicht benötigt.* Herkunftseinträge stünden dann als Daten in einer Liste (`audio_sources` neben den Audio-Daten, Pfad: `TECHNICAL_ARCHITECTURE.md`). Pro Datei:
 
 | Feld | Inhalt |
 |---|---|
@@ -1041,22 +1169,29 @@ Herkunftseinträge stehen als Daten in einer Liste (Vorschlag: `audio_sources`-D
 | `acquired_on` | Datum |
 | `approved_by` | Freigabe durch den Projektinhaber (Name/Datum) |
 
-Eine automatische Prüfung (QA) stellt sicher, dass jede Datei im Audio-Auslieferungsordner einen Eintrag hat und jeder `cc_by`-Eintrag in den Credits erscheint.
+Eine automatische Prüfung (QA) stellt sicher, dass der Build **keine Audiodateien** enthält (`*.ogg`, `*.mp3`, `*.wav`, `*.m4a`, `*.opus`, `*.flac`, `*.webm` mit Ton). Sollte es je eine freigegebene Ausnahme geben, prüft sie zusätzlich den Herkunftseintrag und die Credits.
 
 ---
 
-## 11. MVP-Umfang Audio (Vorschlag)
+## 11. MVP-Umfang Audio
 
-Passend zum MVP-Umfang in `GAME_DESIGN.md` 11:
+*Entschieden – siehe DECISIONS Q21:* Die erste spielbare Version ist der MVP aus `GAME_DESIGN.md` 11, erreicht über **Milestone 2** (spielbarer Kern) und **Milestone 3** (Verderbnis und Meta). Gegner im MVP: Region 1 plus Abgrundbote und Wiedergänger.
 
-- Hauptmenü- und Refugiumsmusik (Refugium zunächst nur Grundschicht + erste Flammenschicht), Ergebnis-Stücke.
-- Verlorener Wald: vier Musikschichten, Guardian-Variante, Ambiente, Regionsereignis Nebelwand.
-- Bone King: Intro, 2 Phasen, Phasen- und Sieges-Stinger, Enrage-Schicht.
-- SFX: Spieler, Pickups, Level-up, UI, alle Schadensarten, alle Statuseffekte, Telegraph-Klangsprache, alle Gegnerrollen außer `abyss_herald`-Feinschliff.
-- Waffenfamilien und Schulen der drei Startklassen (Warrior, Elementalist, Magic Swordsman) und der MVP-Waffen.
-- Verderbnis: alle vier Stufen-Schichten (Variante `_corrupted` zunächst nur über Filter), Altar, die Ereignisse von Bloodlust, Shadowheart, Madness, Soul Hunger.
-- Mixing mit allen Bussen, Stimmenbudget, Bündelung, Ducking, Mono-Option, Klang-Hinweise.
-- Bis echte Assets vorliegen: synthetisierte Platzhalter (10.1, Punkt 6).
+**Milestone 2 – spielbarer Kern**
+- **Technik:** AudioDirector mit eigenem Kontext (8.2), Synth-Schicht mit Voice-Pool, Vorrendern, Sequencer mit Lookahead, Mix-Graph mit allen Bussen, Stimmenbudget, Bündelung, Ducking, Limiter; Autoplay-Regel; Stumm mit **M** (Z5); Mono-Option, Klang-Hinweise; Messpunkte für das CPU-Budget (8.9).
+- **Musik:** Hauptmenü, Refugium (Grundschicht + erste Flammenschicht), Ergebnis-Stücke; **Verlorener Wald** (`l0`–`l3`, Guardian-Variante für `barrow_warden`); **Bone King** (Intro, 2 Phasen, Phasen- und Sieges-Stinger, Enrage-Schicht); allgemeine Stinger der Zeitleiste.
+- **Ambiente:** `lost_forest` (Grundbett, Spots, Nebelbänke), Regionsereignis Nebelwand.
+- **SFX:** Spieler, Pickups, **Level-up** und Level-up-Auswahl, **UI**, alle Schadensarten, alle Statuseffekte, Telegraph-Klangsprache, alle Gegnerrollen und Gegner der Region 1, Bossklänge `bone_king`.
+- **Inhalte der drei Startklassen** (Warrior, Elementalist, Magic Swordsman): Waffenfamilien der MVP-Waffen, die MVP-Zauber laut MAGIC M8 (Q21 c), Klassenfähigkeiten und Ultimates.
+
+**Milestone 3 – Verderbnis und Meta**
+- Verderbnis: alle vier Stufen-Schichten (Variante `_corrupted` zunächst nur über die Filterkette), Altar, die Ereignisse von Bloodlust, Shadowheart, Madness (inkl. „Bleierne Glieder“) und Soul Hunger.
+- **Abgrundbote** (`abyss_herald`: Annäherung mit Origin-Motiv, Präsenz, Telegraph, Tod) und **Wiedergänger** (`revenant`: Erheben, Filter-Variante).
+- Meta-Klänge im Refugium (`ui_purchase`, `ui_unlock`) und Refugiumsmusik mit Flammenschichten nach Bedarf.
+
+**Nicht im MVP:** Regionen 2–6 samt Bossen (auch Verdammnis-Takt und Silent Choir), Gamepad-Klänge (Z3), Zauberfusionen (Q9).
+
+Es gibt keine Platzhalter-Phase mehr: Die synthetisierten Klänge sind der Produktionsweg (10.1 Punkt 6); Patches reifen von `draft` zu fertig.
 
 ---
 
@@ -1066,17 +1201,19 @@ Für den QA & Test Engineer und für eigene Prüfungen:
 
 | Bereich | Kriterium |
 |---|---|
-| Unit-Tests | Intensitätsberechnung inkl. Hysterese (3.5.2); Stimmenbudget und Verdrängung nach Priorität; Bündelungsformel; `min_interval`; Fallback-Kette; Stinger-Rangfolge; Verderbnis-Stufe → Schichten (inkl. 2-s-Sperre für Stinger) |
+| Unit-Tests | Intensitätsberechnung inkl. Hysterese (3.5.2); Stimmenbudget und Verdrängung nach Priorität; Bündelungsformel; `minInterval`; Fallback-Kette; Stinger-Rangfolge; Verderbnis-Stufe → Schichten (inkl. 2-s-Sperre für Stinger); **Sequencer mit künstlicher Uhr** (Lookahead-Fenster, Taktgrenzen, Variantenwahl, Übergänge); **Phasenregelung** der Taktkopplung (Korrektur ≤ ±2 %, Neuansatz > 50 ms, Tempowechsel bei Phasenwechsel); Tonstufen → Frequenz je Modus; Strukturprüfung aller Patches und Musik-Daten (Referenzen, Wertebereiche) |
+| Determinismus | Audio-Zufall berührt den Spielzufall nicht: gleicher Seed → gleicher Spielverlauf mit und ohne Audio |
 | Stresstest | Minute 8, 300 Gegner, Flächenbuild, Verderbnisstufe 4: kein Übersteuern (Master-Spitze ≤ −1 dBTP), Limiter-Reduktion ≤ 3 dB, nie mehr als 40 SFX-Stimmen |
 | Hörbarkeit | Im Stresstest ist jeder `sfx_telegraph_major` hörbar (Pegel mindestens 6 dB über `world`) |
-| Leistung | Audio-Logik < 0,5 ms pro Frame; keine GC-Spitzen durch Audio |
-| Speicher | dekodierter Ton ≤ Budget (8.7); kein Anstieg über 5 aufeinanderfolgende Runs |
-| Autoplay | vor der ersten Interaktion keine Fehler in der Konsole; Ton startet nach der Interaktion |
-| Browser | Chrome, Edge, Firefox: alle Dateien laden (OGG); Safari-Stichprobe mit M4A |
-| Schleifen | keine hörbaren Lücken oder Klicks an Schleifenpunkten; Schichten bleiben über 10 Min. synchron |
-| Einstellungen | alle Regler und Optionen wirken sofort und überstehen einen Neustart; Mono summiert korrekt |
+| Leistung (CPU-Budget 8.9) | Hauptthread Audio < 0,5 ms pro Frame im Mittel; Render Capacity ≤ 35 % im Mittel, ≤ 60 % Spitze, keine Aussetzer; Stimmen- und Knotenzähler unter den Grenzen; keine GC-Spitzen durch Audio; Vorrendern ≤ 1,5 s |
+| Speicher | vorgerenderte Puffer ≤ 32 MB (8.8); kein Anstieg über 5 aufeinanderfolgende Runs |
+| Taktkopplung | Verdammnis (`region_beat`) und Silent Choir (`boss_beat`): hörbarer Schlag höchstens ±20 ms neben dem sichtbaren Schlag, auch nach Pause, Dialog und Phasenwechsel; ohne Ton unverändertes Kampfverhalten |
+| Autoplay | vor der ersten Interaktion keine Fehler und keine Warnung „AudioContext was not allowed to start“ in der Konsole (PERF P-I6); Ton startet nach der Interaktion |
+| Browser | Chrome, Edge, Firefox: alle benutzten Web-Audio-Funktionen vorhanden (`OfflineAudioContext`, `StereoPannerNode`, `PeriodicWave`, `ConvolverNode`), Klänge identisch; Safari-Stichprobe der Web-Audio-Funktionen ohne Mehraufwand (AF6) |
+| Klickfreiheit | keine Knackser bei Start, Stopp, Verdrängung und Schichtwechsel; Schichten bleiben über 12 Min. (Abgrund-Run) taktgenau zusammen |
+| Einstellungen | alle Regler und Optionen wirken sofort und überstehen einen Neustart; Mono summiert korrekt; M schaltet stumm (Z5) |
 | Lautheit | Run-Mitschnitt −16 LUFS ±1 |
-| Lizenzen | jede ausgelieferte Datei hat einen vollständigen Herkunftseintrag |
+| Herkunft | Build enthält keine Audiodateien (10.3) |
 
 ---
 
@@ -1084,45 +1221,74 @@ Für den QA & Test Engineer und für eigene Prüfungen:
 
 | # | Annahme | Betrifft |
 |---|---|---|
-| AN1 | Es gibt einen Event-Bus mit Events für alle hier genannten Auslöser. Benötigt werden mindestens (Arbeitsnamen): `run_started`, `run_phase_changed`, `run_ended`, `game_paused`/`game_resumed`, `dialog_opened`/`dialog_closed` (mit Dialogart), `player_damaged` (Menge, Anteil am max. Leben), `player_health_changed`, `player_dashed`, `player_died`, `player_revived`, `weapon_attacked` (Waffen-ID, Position), `damage_dealt` (gebündelt: Schadensart, Krit, Position), `enemy_killed` (gebündelt: Rolle, Position), `status_applied` (Status, Ziel-Rolle, Ziel = Spieler ja/nein), `ability_cast` (Fähigkeits-ID, Schule, Form), `resource_threshold` (Ressource, Schwelle), `spark_ready`, `ultimate_used`, `telegraph_started` (Schwere, Dauer, Position, Quelle), `enemy_spawned` (nur `elite`, `miniboss`, `boss`, `abyss_herald`), `boss_phase_changed`, `boss_beat`, `boss_enraged`, `boss_defeated`, `region_event_started`/`_ended`, `altar_spawned`/`_expiring`/`_vanished`, `corruption_changed`, `corruption_tier_changed`, `boon_state_changed` (Bloodlust-Timer, Hunger usw.), `pickup_collected` (gebündelt), `level_up`, `upgrade_selected` (Seltenheit), `evolution_available`, `settings_changed`. Endgültige Namen: `TECHNICAL_ARCHITECTURE.md`. | software-architect |
+| AN1 | Es gibt einen Event-Bus mit Events für alle hier genannten Auslöser. Benötigt werden mindestens (Arbeitsnamen): `run_started`, `run_phase_changed`, `run_ended`, `game_paused`/`game_resumed`, `dialog_opened`/`dialog_closed` (mit Dialogart), `player_damaged` (Menge, Anteil am max. Leben), `player_health_changed`, `player_dashed`, `player_died`, `player_revived`, `weapon_attacked` (Waffen-ID, Position), `damage_dealt` (gebündelt: Schadensart, Krit, Position), `enemy_killed` (gebündelt: Rolle, Position), `status_applied` (Status, Ziel-Rolle, Ziel = Spieler ja/nein), `ability_cast` (Fähigkeits-ID, Schule, Form), `resource_threshold` (Ressource, Schwelle), `spark_ready`, `ultimate_used`, `telegraph_started` (Schwere, Dauer, Position, Quelle), `enemy_spawned` (nur `elite`, `miniboss`, `boss`, `abyss_herald`), `boss_phase_changed`, `boss_beat` und `region_beat` (je mit `beat_index`, `beat_in_bar`, `bpm`, `phase`; 3.4), `boss_enraged`, `boss_defeated`, `region_event_started`/`_ended`, `altar_spawned`/`_expiring`/`_vanished`, `corruption_changed`, `corruption_tier_changed`, `boon_state_changed` (Bloodlust-Timer, Hunger usw.), `pickup_collected` (gebündelt), `level_up`, `upgrade_selected` (Seltenheit), `evolution_available`, `settings_changed`. Endgültige Namen: `TECHNICAL_ARCHITECTURE.md`. | software-architect |
 | AN2 | Hochfrequente Ereignisse (Treffer, Kills, Pickups) können gebündelt pro Frame gemeldet werden, ohne pro Ereignis Objekte zu erzeugen. | software-architect, performance-engineer |
 | AN3 | Waffen-, Zauber-, Gegner-, Boss-, Klassen- und Verderbnisdaten haben Felder für Sound-Schlüssel (z. B. `sfx_attack`, `sfx_hit`, `sfx_cast`, `sfx_death`, `sfx_telegraph`). | combat-weapon-specialist, magic-ability-specialist, enemy-boss-designer, class-system-specialist, game-designer |
 | AN4 | Telegraph-Dauern stehen in den Gegnerdaten und werden beim Start der Ankündigung mitgeliefert. | enemy-boss-designer |
-| AN5 | Der Kampf von The Silent Choir wird von einem festen, datengetriebenen Takt der Spiellogik gesteuert, nicht von der Musik. | enemy-boss-designer |
-| AN6 | Die Phaser-Instanz (und damit ein einziger `AudioContext`) existiert ab App-Start, auch während der React-Menüs; andernfalls besitzt der AudioDirector den Kontext selbst und reicht ihn an Phaser weiter. | software-architect, web-platform-engineer |
-| AN7 | Einstellungen werden lokal gespeichert; der Settings-Bildschirm stellt die Regler und Optionen aus 8.9 dar. | ui-ux-designer, roguelite-progression-specialist |
+| AN5 | Der Kampf von The Silent Choir und die Gegner der Verdammnis werden von einem festen, datengetriebenen Takt der Spiellogik gesteuert, nicht von der Musik. Tempo: Region 72 BPM, Boss je Phase 72 / 84 / 96 BPM. **Entschieden – siehe DR C12, DECISIONS 4 (AF11).** ENEMY führt den Takt in den Daten und weist die Mindestankündigungen in ganzen Schlägen nach. | enemy-boss-designer |
+| AN6 | ~~Die Phaser-Instanz besitzt den einzigen `AudioContext`.~~ **Geändert (Q16):** Der AudioDirector besitzt den einzigen `AudioContext` selbst und erzeugt ihn bei der ersten Geste; Phaser läuft mit `audio: { noAudio: true }` (Empfehlung 8.2, Bestätigung durch software-architect). | software-architect, web-platform-engineer |
+| AN7 | Einstellungen werden lokal gespeichert; der Settings-Bildschirm stellt die Regler und Optionen aus 8.11 dar (Schlüssel u. a. `mute` mit Taste M, `audio_dash_ready_cue`). | ui-ux-designer, roguelite-progression-specialist |
 | AN8 | Die UI stellt Klang-Hinweise, Randsymbole für Gefahren außerhalb des Bildschirms und den Hinweis „Ton pausiert“ dar. | ui-ux-designer |
-| AN9 | Die Option „Blutdarstellung reduzieren“ (Kanon F12) wird als Einstellung gemeldet; Blutklänge haben dann trockene Varianten. | game-designer, ui-ux-designer |
+| AN9 | Die Option „Blut aus“ (`blood_display`) wird als Einstellung gemeldet; Blutklänge haben dann trockene Varianten (6.7). **Entschieden – siehe DECISIONS Q10.** | game-designer, ui-ux-designer |
 | AN10 | Der Devourer meldet seinen Wachstumswert als Event (für die Musikfilterung). | enemy-boss-designer |
 | AN11 | Die Zahl aktiver Gegner im erweiterten Bildschirmbereich ist günstig abfragbar (z. B. aus dem Spatial Grid) für die Intensitätsberechnung. | gameplay-developer |
-| AN12 | Die visuelle Ankündigung jeder Gefahr gibt es unabhängig vom Ton (Art Direction: Warnfarbe und Formsprache). | art-director |
+| AN12 | Die visuelle Ankündigung jeder Gefahr gibt es unabhängig vom Ton (Art Direction: Warnfarbe und Formsprache). Kanon 8.6 (DR C24). | art-director |
+| AN13 | Die Spiellogik meldet die Wahnphase mit ihrer Variante (`madness_episode`, `variant`: `mirror` oder `leaden`; `CORRUPTION_SYSTEM.md` 6.3.1), damit der passende Klang spielt (5.2). | game-designer, software-architect |
+| AN14 | Spiellogik-Events tragen die Spielzeit; Pause, Hit-Stop und der globale Zeitfaktor (Q22) wirken auf die gemeldeten Schläge, nicht auf die Audiouhr (3.4, 8.6). | software-architect |
 
 ---
 
 ## 14. Kanon-Änderungsvorschläge
 
-| # | Fundstelle | Problem | Vorschlag |
-|---|---|---|---|
-| K1 | `GAME_DESIGN.md` 1.3 Säule 4 / 8.6 Fairnessregel | „Lesbarkeit im Chaos“ ist nur visuell formuliert. The Silent Choir nutzt Ton-Ankündigungen; ohne Regel könnte Spielinformation nur hörbar sein. | Ergänzung: „Keine spielrelevante Information wird ausschließlich über Ton vermittelt. Jede akustische Ankündigung hat ein visuelles Gegenstück.“ |
-| K2 | `GAME_DESIGN.md` 8.1 ID-Konventionen | Sound-IDs sind kein eigener ID-Typ. | Typ `sound` mit dem Schema aus Abschnitt 6.1 aufnehmen (Referenz z. B. `sound:sfx_player_dash`). Die Schreibweise bleibt `snake_case`. |
-| K3 | `CORRUPTION_SYSTEM.md` 13, Feld `sfx_key` | Ein einzelner Schlüssel reicht nicht: Viele Verbesserungen brauchen Auswahl-, Schleifen- und Warnklänge (z. B. Madness: Ankündigung, Phase, Ende). | Feld `sfx_keys` als Objekt (`on_select`, `loop`, `warning`, `end`), Inhalte laut 5.2. |
-| K4 | `GAME_DESIGN.md` 7.2 Vorbote (8:15) | Der Vorbote ist der akustische Übergang zum Boss und der ideale Zeitpunkt zum Dekodieren der Bossmusik (8.6). Wird der Zeitpunkt verkürzt (< 10 s vor dem Boss), reicht das Zeitfenster eventuell nicht. | Festhalten: mindestens 10 s zwischen Vorbote und Boss-Erscheinen. |
-| K5 | `CORRUPTION_SYSTEM.md` 10.4 Stufe 3 „Herzschlag“ | Herzschlag ist eine verbreitete Konvention für „wenig Leben“. Doppelbelegung würde verwirren. | Kein Eingriff in den Kanon nötig, aber festhalten: Der Herzschlag gehört **nur** der Verderbnisstufe 3/4; „wenig Leben“ nutzt flackernden Funken und Atem (6.4). |
+Alle fünf Vorschläge sind **angenommen** (`DESIGN_REVIEW.md` 3.9) und im Kanon bzw. in `CORRUPTION_SYSTEM.md` umgesetzt.
+
+| # | Fundstelle | Problem | Vorschlag | Status |
+|---|---|---|---|---|
+| K1 | `GAME_DESIGN.md` 1.3 Säule 4 / 8.6 Fairnessregel | „Lesbarkeit im Chaos“ ist nur visuell formuliert. The Silent Choir nutzt Ton-Ankündigungen; ohne Regel könnte Spielinformation nur hörbar sein. | Ergänzung: „Keine spielrelevante Information wird ausschließlich über Ton vermittelt. Jede akustische Ankündigung hat ein visuelles Gegenstück.“ | **angenommen** – Kanon 1.3, 5, 8.6 (8.18-7, 8.18-16), DR C24 |
+| K2 | `GAME_DESIGN.md` 8.1 ID-Konventionen | Sound-IDs sind kein eigener ID-Typ. | Typ `sound` mit dem Schema aus Abschnitt 6.1 aufnehmen (Referenz z. B. `sound:sfx_player_dash`). Die Schreibweise bleibt `snake_case`. | **angenommen** – Kanon 8.1 (8.18-5) |
+| K3 | `CORRUPTION_SYSTEM.md` 13, Feld `sfx_key` | Ein einzelner Schlüssel reicht nicht: Viele Verbesserungen brauchen Auswahl-, Schleifen- und Warnklänge (z. B. Madness: Ankündigung, Phase, Ende). | Feld `sfx_keys` als Objekt (`on_select`, `loop`, `warning`, `end`), Inhalte laut 5.2. | **angenommen** – `CORRUPTION_SYSTEM.md` 13 |
+| K4 | `GAME_DESIGN.md` 7.2 Vorbote (8:15) | Der Vorbote war das Zeitfenster zum Dekodieren der Bossmusik. | Festhalten: mindestens 10 s zwischen Vorbote und Boss-Erscheinen. | **angenommen** (aktuell 15 s, Kanon 7.2). Durch Q16 technisch nicht mehr nötig (8.8), bleibt als Gestaltungsregel für den akustischen Übergang (3.5.3). |
+| K5 | `CORRUPTION_SYSTEM.md` 10.4 Stufe 3 „Herzschlag“ | Herzschlag ist eine verbreitete Konvention für „wenig Leben“. Doppelbelegung würde verwirren. | Der Herzschlag gehört **nur** der Verderbnisstufe 3/4; „wenig Leben“ nutzt flackernden Funken und Atem (6.4). | **angenommen** – `CORRUPTION_SYSTEM.md` 10.4 |
 
 ---
 
 ## 15. Offene Fragen
 
-| # | Frage | Arbeitsstand |
+Stand 2026-12-02: **keine offene Frage mehr beim Projektinhaber.** Technische Restpunkte liegen bei den genannten Agenten (DECISIONS 6).
+
+| # | Frage | Status |
 |---|---|---|
-| AF1 | **Wer erstellt Musik und Klänge?** Eigene Produktion des Projektinhabers, Auftragskomposition, gekaufte Bibliotheken oder (mit Freigabe) KI-Werkzeuge? | offen; bis dahin synthetisierte Platzhalter |
-| AF2 | **Kommerzielle Veröffentlichung geplant?** Davon hängt ab, ob CC BY-NC jemals zulässig wäre. | NC ausgeschlossen |
-| AF3 | **Speicherbudget** von 120 MB dekodiertem Ton (Ziel 100 MB): mit dem Performance Engineer bestätigen. | Startwert 120 MB |
-| AF4 | **Werkzeug für Audio-Sprites** (neue Entwicklungsabhängigkeit) oder manuelles Erstellen in einer Audiosoftware? | Freigabe nötig |
-| AF5 | **Opus statt Vorbis** im OGG-Container (kleiner bei gleicher Qualität)? Nur, wenn alle Zielbrowser es in `decodeAudioData` zuverlässig unterstützen; Test in Milestone 1. | Vorbis |
-| AF6 | **Safari-Unterstützung:** Reicht der M4A-Fallback, oder soll Safari gar nicht getestet werden? | M4A-Fallback, Stichprobe |
-| AF7 | **Phaser-Interna:** Können Phaser-Sound-Instanzen sauber an eigene Bus-Knoten angeschlossen werden, oder braucht es eine eigene schlanke Abspielschicht? Prototyp in Milestone 1. | zu prüfen |
-| AF8 | **Refugiumsmusik mit sieben Flammenschichten** (wächst mit den Kronen): gewünscht? | Vorschlag |
-| AF9 | **Stimmen:** Bleibt es bei Vokalisen ohne Worte (kein Sprecher, keine Lokalisierung)? | ja |
-| AF10 | **Stumm-Taste M** als Standardbelegung (kollidiert nicht mit Kanon 2.3)? | Vorschlag |
-| AF11 | **The Silent Choir:** Soll der Bosstakt fest pro Phase sein (72/84/96 BPM), damit Musik und Kampf exakt zusammenpassen? Abstimmung mit dem Enemy & Boss Designer. | Vorschlag |
+| AF1 | **Wer erstellt Musik und Klänge?** | **entschieden – siehe DECISIONS Q1, Q16:** vollständig per Code zur Laufzeit (Synth- und Sequencer-Schicht, Abschnitt 8); keine Fremdquellen, keine externen KI-Generatoren |
+| AF2 | **Kommerzielle Veröffentlichung geplant?** | **entschieden – siehe DECISIONS Q2:** ja; keine NC-Lizenzen (10.1) |
+| AF3 | **Speicherbudget** 120 MB dekodierter Ton | **verändert durch Q16:** Speicherbudget entfällt; dafür **CPU-Budget** (8.9) plus kleines Pufferbudget für Vorgerendertes (≤ 32 MB). Bestätigung: performance-engineer (DECISIONS 6) |
+| AF4 | **Werkzeug für Audio-Sprites** | **erledigt – siehe DECISIONS Q15, Q16:** keine Sprites, kein Werkzeug, keine neue Abhängigkeit |
+| AF5 | **Opus statt Vorbis** | **entfällt – siehe DECISIONS Q16:** keine Audioformate |
+| AF6 | **Safari-Unterstützung** | **verändert durch Q16:** kein Format-Fallback mehr; nur Stichprobe der benutzten Web-Audio-Funktionen ohne Mehraufwand (Abschnitt 12). Zuständig: web-platform-engineer |
+| AF7 | **Phaser-Interna / eigene Abspielschicht** | **Empfehlung (8.2):** eigener `AudioContext` im AudioDirector, Phaser mit `noAudio: true`. Bestätigung: software-architect (DECISIONS 6) |
+| AF8 | **Refugiumsmusik mit sieben Flammenschichten** | **entschieden – siehe DECISIONS 4 (AF8):** ja, wächst mit den Kronen (3.2) |
+| AF9 | **Stimmen ohne Worte** | **entschieden – siehe DECISIONS Z2:** Musik ohne Gesangstexte, Vokalisen ohne Worte, synthetisch (1.4, 2.4) |
+| AF10 | **Stumm-Taste M** | **entschieden – siehe DECISIONS Z5:** Taste M, Einstellung `mute` (7.1, 8.7) |
+| AF11 | **Takt von Verdammnis und Silent Choir** | **entschieden – siehe DECISIONS 4 (AF11), DR C12:** Spiellogik-Takt führt; Region 72 BPM (`region_beat`), Boss 72 / 84 / 96 BPM (`boss_beat`), sobald ENEMY die Mindestankündigungen nachweist; Musik folgt (3.3.5, 3.4, 8.6) |
+
+---
+
+## 16. Änderungsprotokoll
+
+| Datum | Abschnitt | Änderung | Grund |
+|---|---|---|---|
+| 2026-12-02 | Kopf | Status „Entwurf – Entscheidungen eingearbeitet“, Entscheidungsgrundlage, Kennzeichnung „Klangvorbild“ | Korrekturrunde nach `DECISIONS.md` |
+| 2026-12-02 | 2.2, 2.4 (neu) | Hall live mit prozeduraler Impulsantwort statt „eingebrannt“; Zuordnung Klangvorbild → Synthese | Q16 |
+| 2026-12-02 | 3.1–3.3, 3.6 | Schichten als Sequencer-Spuren mit Pattern-Varianten statt Stems/Schleifen gleicher Länge; kein Streaming; Stinger in Tonstufen | Q16 |
+| 2026-12-02 | 3.3.5 | Verdammnis 72 BPM 4/4, gekoppelt an `region_beat`; 7/8 nur in `l2`/`l3`; Totenglocke ohne Tempowechsel (früher 84 BPM, 4/4 und 7/8) | DR C12, DECISIONS 4 (AF11) |
+| 2026-12-02 | 3.4 | Silent Choir 72 / 84 / 96 BPM aus `boss_beat`; Regeln der Taktkopplung (Phasenregelung, Pause, Hit-Stop, Mitternacht); Längen in Takten; Verweis Telegraph auf 6.12 korrigiert | DR C12, Q3 |
+| 2026-12-02 | 3.2, 3.5.3 | Refugium mit Flammenschichten entschieden; Abgrund ca. 12 min | DECISIONS 4 (AF8), Q18 |
+| 2026-12-02 | 4, 5.1 | Ambiente-Grundbett generativ; `_corrupted` als Pattern-Satz | Q16 |
+| 2026-12-02 | 5.2, 9.3 | Klang für Madness-Alternative „Bleierne Glieder“ (`amb_corruption_madness_leaden`, `sfx_corruption_madness_dash_denied`) | Q12, `CORRUPTION_SYSTEM.md` 6.3.1 |
+| 2026-12-02 | 6.1, 6.3, 6.11, 6.12.1 | Varianten als Patch-Parameter (`variants` statt `samples`); Telegraphs immer live | Q16 |
+| 2026-12-02 | 6.4, 6.7, 6.14 | `audio_dash_ready_cue`; „Blut aus“ (`blood_display`) mit trockenen Varianten; Seltenheitsklänge nur für Passive/Relikte | Q6, Q10, Q14 |
+| 2026-12-02 | 7.1, 7.3, 7.4 | Stumm mit M entschieden, Stumm hält Kontext an; live-SFX-Grenze; Lautheit über Patches statt gemasterte Dateien | Z5, Q16 |
+| 2026-12-02 | 8 (neu gegliedert) | **Ersetzt:** 8.2 Phaser-Sound, 8.3 Formate (OGG/M4A), 8.4 Audio-Sprites, 8.6 Lazy Loading, 8.7 Speicherbudget (120 MB). **Neu:** 8.1 Module, 8.2 eigener `AudioContext` (Phaser `noAudio`), 8.3 Synth-Schicht mit Voice-Pool und Render-Modi, 8.4 Klang-Patches, 8.5 Musik-Daten, 8.6 Sequencer mit Lookahead und Taktkopplung, 8.7 Autoplay, 8.8 Vorrendern, 8.9 CPU-Budget, 8.10 Leistung, 8.11 Einstellungen (`audio_quality`) | Q16, Q15, PERF P-I6 |
+| 2026-12-02 | 9, 10 | Grundsatz als Kanon; Lizenzregeln auf Code-Herkunft umgestellt, Quellen nur noch für freigegebene Ausnahmen, Build-Prüfung „keine Audiodateien“ | K1/C24, Q1, Q2, Q16 |
+| 2026-12-02 | 11 | MVP-Umfang nach Milestone 2 und 3 (R1, `barrow_warden`, `bone_king`, Abgrundbote, Wiedergänger, UI, Level-up) | Q21 |
+| 2026-12-02 | 12 | Tests für Sequencer, Taktkopplung, Determinismus, CPU-Budget, Web-Audio-Funktionen; Formattests entfernt | Q16, DR C12 |
+| 2026-12-02 | 13–15 | AN5, AN6, AN9 entschieden bzw. geändert, AN13/AN14 neu; K1–K5 angenommen; AF1–AF11 als entschieden/erledigt/verändert markiert | DECISIONS, DR 3.9, DR 5 |

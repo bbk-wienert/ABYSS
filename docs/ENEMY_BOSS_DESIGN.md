@@ -89,11 +89,15 @@ Verbindliche Regeln:
 ### 1.4 Fairness-Regeln
 
 1. **Kanon 8.6:** Der Spieler wird **nie** betäubt (`stun`), erstarrt (`freeze`) oder in Furcht versetzt (`fear`). Gegner verursachen am Spieler nur die Status `bleed`, `burn`, `chill` (max. −40 %), `slow` (insgesamt max. −50 %), `rot` und `curse`.
-2. **Kein Rückstoß gegen den Spieler.** Gegner stoßen den Spieler nicht weg. Erlaubt sind nur **angekündigte Zugeffekte** (Sog), die schwächer als 60 % des Spieler-Grundtempos sind, so dass der Spieler sich immer herausbewegen kann (siehe Kanon-Änderungsvorschlag K4).
-3. **Ohne Ausweichen vermeidbar.** Jeder angekündigte Angriff ist durch Gehen mit Grundtempo (ohne `dash`, mit bis zu −30 % Verlangsamung) vermeidbar. Der `dash` ist eine Abkürzung, nie eine Pflicht (wichtig für Hollow Crown, `CORRUPTION_SYSTEM.md` 6.5).
+2. **Kein Rückstoß gegen den Spieler.** Gegner stoßen den Spieler **nie** weg (Kanon 8.6; entschieden – DR C07, K4 angenommen; `COMBAT_SYSTEM.md` 7.5). Erlaubt sind nur **angekündigte Zugeffekte** (Sog oder Drift) bis höchstens **120 u/s** (60 % des Spieler-Grundtempos). Ergänzende Regeln dieses Dokuments:
+   - **Summe:** Wirken mehrere Zugeffekte gleichzeitig (z. B. Leerezone + `gravity_well` + Bossog), wird ihre Vektorsumme auf **120 u/s** gedeckelt.
+   - **Bei Verlangsamung:** Der wirksame Zug beträgt höchstens **60 % des aktuellen Spielertempos**. So bleibt auch mit −30 % Verlangsamung (140 u/s → Zug ≤ 84 u/s) immer ein Fluchtweg.
+   - Unangekündigte Zugeffekte gibt es nur als dauerhaft sichtbare Umgebung (Leerezonen) oder Aura (`gravity_well`), beide ≤ 40 u/s.
+3. **Ohne Ausweichen vermeidbar.** Jeder angekündigte Angriff ist durch Gehen mit Grundtempo (ohne `dash`, mit bis zu −30 % Verlangsamung) vermeidbar. Der `dash` (1 Ladung, 3 s Abklingzeit, 0,25 s Unverwundbarkeit; entschieden – DECISIONS Q6) ist eine Hilfe, nie eine Pflicht (wichtig für Hollow Crown, `CORRUPTION_SYSTEM.md` 6.5, und den Dash-Sperre-Nachteil `dash_lock`, `COMBAT_SYSTEM.md` 12.4). Prüfmaß für Planer und Datentest: **Fluchttempo 126 u/s** (Grundtempo × 0,7 × 0,9) innerhalb der Ankündigungsdauer (9.3).
 4. **Ringe haben Lücken.** Sich ausdehnende Ringwellen haben mindestens eine Lücke von 50° oder enden innerhalb einer erreichbaren Distanz.
 5. **Spawnschutz:** Neu erschienene Gegner verursachen 0,4 s lang keinen Kontaktschaden. Spawns innerhalb des Sichtfelds (Horde, Grabausbruch, Riss) haben eine Ankündigung von mindestens 0,6 s und erscheinen mindestens 220 px vom Spieler entfernt.
-6. **Kein Beschuss von außerhalb:** Fernkämpfer feuern nur, wenn sie mindestens 40 px innerhalb des sichtbaren Bereichs stehen.
+6. **Kein Beschuss von außerhalb:** Fernkämpfer feuern nur, wenn sie mindestens 40 px innerhalb des sichtbaren Bereichs stehen. Deshalb liegt jeder `keep_range`-Korridor bei höchstens **500 u** (halbe Sichthöhe 540 u − 40 u).
+6a. **Deckung (entschieden – DECISIONS Q20 a):** Gegnerprojektile (`projectile`) werden von Hindernissen blockiert (`blocked_by_obstacles: true`, `COMBAT_SYSTEM.md` 7.7). Bodenangriffe (Kreise, Linien, Ringe, Strahlen, Bodenwürfe `lob`) werden nicht blockiert, außer der Angriff ist ausdrücklich als blockierbar markiert (z. B. `bone_wave`, 6.2). Fernkämpfer mit Projektilen feuern nur mit freier Schusslinie, sonst wechseln sie die Position (`keep_range` sucht eine freie Linie).
 7. **Höchstens zwei gleichzeitige Großangriffe** (`major`/`critical`) eines Bosses, und es bleibt immer eine erreichbare sichere Fläche.
 8. **Lesbare Gruppen:** Höchstens 20 % der aktiven Gegner sind Fernkämpfer, höchstens 6 Ansturm-Gegner kündigen gleichzeitig an (Abschnitt 8.6).
 9. **Unverwundbarkeit:** Jeder Treffer gegen den Spieler löst die kanonischen 0,5 s Unverwundbarkeit aus. Daraus folgt eine Obergrenze von etwa 2 Treffern pro Sekunde; der „Stillstand-Test“ (Abschnitt 2.5) baut darauf auf.
@@ -116,6 +120,7 @@ damage_final = min(damage, fairness_cap(attack_class, region, t))
 - `miniboss` und `boss` skalieren **nicht** mit der Zeit. Ihre Werte sind feste Endwerte pro Region (Regionsmultiplikator eingerechnet).
 - `modifier_health`: Verderbnisstufe 2+ ×1,15 (`CORRUPTION_SYSTEM.md` 4.1), Abgrundecho ×1,15 (nur Bosse), Elite-Paar ×0,8, Nachtgrade (Hook, Werte in `PROGRESSION_SYSTEM.md`).
 - `damage_per_minute` ist pro Gegner gesetzt: `swarm` 0,25, alle anderen 0,19 (Startwerte).
+- **Rüstung** der Gegner wirkt gegen Treffer **aller Schadensarten**, nicht gegen DoT-Ticks (entschieden – DECISIONS Q20 b; Formel `COMBAT_SYSTEM.md` 4.6). Time-to-Kill-Rechnungen in diesem Dokument rechnen deshalb mit dem effektiven DPS `DPS × (1 − A)`, `A = armor / (armor + 100)`.
 
 ### 2.2 Zeitkurve Leben (`health_curve`)
 
@@ -124,8 +129,11 @@ Stützpunkte, dazwischen linear:
 | Zeit | 0:00 | 1:00 | 2:00 | 3:00 | 4:00 | 5:00 | 6:00 | 7:00 | 8:00 | 9:00 | 10:00 | danach |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Faktor | 1,0 | 1,6 | 2,5 | 3,6 | 5,0 | 7,0 | 9,5 | 12,0 | 15,0 | 17,0 | 19,0 | +2,0 / min |
+| Faktor `swarm` (`health_curve_swarm`) | 1,0 | 1,5 | 2,0 | 3,4 | 5,0 | ab 4:00 wie oben | | | | | | |
 
 Die Kurve folgt dem Referenz-DPS aus `GAME_DESIGN.md` 9.3 mit etwa 5 % Abschlag, damit die Time-to-Kill über den Run konstant bleibt.
+
+**Schwarmkurve:** Kanon 9.4 verlangt, dass `swarm` bis 2:00 mit **einem** Treffer der Startwaffe fällt. Die Startwaffen treffen auf Stufe 2 mit etwa 20 (`COMBAT_SYSTEM.md`, Annahme an ENEMY: `swarm`-Leben bei 2:00 ≤ ~20). Mit der allgemeinen Kurve hätte `rootling` um 2:00 25 Leben. Deshalb gilt für `swarm` bis 4:00 eine flachere Kurve (2:00: 10 × 2,0 = 20). TTK `swarm` um 2:30 (×2,7, DPS 60): 0,45 s – im Ziel.
 
 ### 2.3 Regionsmultiplikatoren (Kanon 9.6)
 
@@ -142,7 +150,7 @@ Normale Gegner und Elites werden in Abschnitt 5 mit **Basiswerten** angegeben (v
 
 ### 2.4 Fairness-Obergrenzen (`fairness_cap`)
 
-`GAME_DESIGN.md` 9.5 begrenzt Treffer relativ zum maximalen Leben des Referenz-Builds. Dafür braucht es eine Referenzkurve des maximalen Lebens (Annahme A3, mit Progression und Klassen abzustimmen):
+`GAME_DESIGN.md` 9.5 begrenzt Treffer relativ zum maximalen Leben des Referenz-Builds. Bezugsgröße ist die folgende Referenzkurve des maximalen Lebens (entschieden – Kanon 9.5, DR C07, K2 angenommen; Startwert, mit `PROGRESSION_SYSTEM.md` und `CLASS_SYSTEM.md` zu prüfen, Annahme A3). Die Deckel haben **Vorrang vor allen Multiplikatoren** (Region, Zeit, Nachtgrad, Verderbnis, Mitternacht, Sättigung des Devourer, Gegner-Verstärkungen):
 
 ```
 reference_max_health(region, t) = (100 + 6,25 × t_minutes) × (1 + 0,07 × (region_index − 1))
@@ -162,9 +170,9 @@ reference_max_health(region, t) = (100 + 6,25 × t_minutes) × (1 + 0,07 × (reg
 | Kontaktschaden, Projektile ohne Bodenmarke, Zonen-Ticks | **15 %** von `reference_max_health(region, t)` |
 | `minor` | 25 % |
 | `major`, `critical` | **40 %** |
-| unter Mitternacht (Enrage) | 60 % (siehe Kanon-Änderungsvorschlag K3) |
+| unter Mitternacht (Enrage) | **60 %** für `major`/`critical` (entschieden – Kanon 9.5, DR C07, K3 angenommen); kein Sofort-Tod |
 
-Der Deckel wird beim Spawn angewendet. In R1–R3 greift er praktisch nie; in R5–R6 begrenzt er den Regions-Schadensmultiplikator für Kontaktschaden (siehe K2).
+Der Deckel wird beim Spawn angewendet, bei Bossen zusätzlich, wenn Mitternacht oder Sättigung den Schaden verändert. In R1–R3 greift er praktisch nie; in R5–R6 begrenzt er den Regions-Schadensmultiplikator für Kontaktschaden. Kontrolle Mitternacht: Der größte Bossangriff (Endwert × 1,5) liegt bei 45–48 % der Referenzkurve um 11:30 (Abgrund 13:30), also unter 60 %.
 
 ### 2.5 Kontrollrechnungen
 
@@ -177,7 +185,11 @@ Der Deckel wird beim Spawn angewendet. In R1–R3 greift er praktisch nie; in R5
 | `support` | 35 | 1,8 s | 1,8 s | 1,6 s | 1,7 s | 1,7 s | 1–3 s |
 | `charger` | 40 | 2,0 s | 2,0 s | 1,8 s | 1,9 s | 1,9 s | 1–3 s |
 | `brute` | 55 | 2,8 s | 2,8 s | 2,5 s | 2,6 s | 2,6 s | 1–3 s |
+| `brute` mit Rüstung 10 (A 9 %) | 55 | – | – | 2,7 s | 2,9 s | 2,9 s | 1–3 s |
 | `elite` | 220 | – | 11,2 s | (5:45: 10,3 s) | 10,6 s | – | 8–15 s |
+| `elite` mit Rüstung 25 (A 20 %) | 220 | – | 14,0 s | (12,9 s) | 13,3 s | – | 8–15 s |
+
+Rüstung gilt gegen alle Schadensarten (DECISIONS Q20 b). Damit `brute` im Zielfenster bleibt, trägt der R1-Tank `hollow_woodsman` Rüstung 10 (vorher 15); Tanks späterer Regionen mit Rüstung 30 liegen bewusst über 3 s und sind das Ziel von `armor_break` (Simulation).
 
 **Stillstand-Test (R1, 5:00):** Ein stillstehender Spieler mit etwa 130 Leben wird von dichten Gegnern mit bis zu 2 Treffern pro Sekunde getroffen (Unverwundbarkeit 0,5 s). Kontaktschaden um 5:00: Schwarm 9, Standard 15,6; Mischung etwa 12 im Mittel, plus Projektile → 24–26 Schaden pro Sekunde → Tod nach **5,0–5,4 s**; mit leichter Rüstung 6–7 s. Liegt im Ziel 5–8 s.
 
@@ -199,10 +211,10 @@ Datenschema und Typen legt `TECHNICAL_ARCHITECTURE.md` fest. Fachlich gelten die
 | `name_key`, `description_key` | string | Lokalisierungsschlüssel |
 | `base_health` | number | Basisleben (vor Kurve und Region); bei `miniboss`/`boss` Endwert |
 | `time_scaling` | boolean | `true` für alle außer `miniboss`, `boss` |
-| `move_speed` | number | px/s (Annahme A1: Spieler-Grundtempo 200 px/s) |
-| `radius` | number | Kollisionsradius in px |
+| `move_speed` | number | u/s (Kanon 8.1: Spieler-Grundtempo 200 u/s) |
+| `radius` | number | Kollisionsradius in u |
 | `mass` | number | 0–1, Widerstand gegen Rückstoß (0 = voll, 1 = immun) |
-| `armor` | number | Rüstungswert, gleiche Skala wie beim Spieler (Formel: `COMBAT_SYSTEM.md`); Ziel von `armor_break` |
+| `armor` | number | Rüstungswert, gleiche Skala wie beim Spieler (Formel: `COMBAT_SYSTEM.md` 4.6); wirkt gegen Treffer aller Schadensarten, nicht gegen DoT-Ticks (DECISIONS Q20 b); Ziel von `armor_break` |
 | `resistances` | Map<DamageType, number> | −0,5 … 0,5 (normal/Elite), −0,5 … 0,25 (Regionswächter, Bosse); positiv = weniger Schaden; `radiant` nie > 0 |
 | `status_modifiers` | Map<StatusId, number> | Dauer-Multiplikator pro Status (0 = immun); siehe 3.5 |
 | `contact_damage` | number | Basis-Kontaktschaden |
@@ -213,7 +225,8 @@ Datenschema und Typen legt `TECHNICAL_ARCHITECTURE.md` fest. Fachlich gelten die
 | `buffs_granted` | EnemyBuffRef[] | nur `support` und einzelne Elites (3.3) |
 | `phases` | PhaseDefinition[] | nur `miniboss`/`boss` (Abschnitt 6.1) |
 | `on_death` | EffectRef, optional | z. B. Todesexplosion (`death_burst`) |
-| `essence_drop` | `small` \| `medium` \| `large` \| Liste | Größe der Essenzkugeln; Mengen: `PROGRESSION_SYSTEM.md` |
+| `essence_drop` | `small` \| `medium` \| `large` \| Liste | Größe der Essenzkugeln. Standard je Rolle verbindlich aus `PROGRESSION_SYSTEM.md` 2.3.2 (`swarm` `small`; `ranged`, `charger`, `support` `medium`; `brute` 2 × `medium`; `elite` 4 × `large`; `miniboss` 12 × `large`; Boss-Adds `small`; Abgrundbote 4 × `large`; Wiedergänger doppelte Liste). Mengen und Zeit-/Regionsfaktor: PROGRESSION 2.3 (entschieden – DR C11). Alle Gegner dieses Dokuments nutzen den Rollenstandard. |
+| `targetable_allies` | boolean | darf Verbündete des Spielers als Ziel wählen (Zielmodell 9.5); `true` für normale Gegner und Elites, `false` für Regionswächter, Bosse, Abgrundbote |
 | `drop_table_id` | string, optional | Truhe, Heilphiole, Lichtscherben (Tabellen: `PROGRESSION_SYSTEM.md`) |
 | `spark_value` | number | Funke für den Spieler (Kanon 8.4: 0,5 / 10 / 25) |
 | `threat_cost` | number | Gewicht für das Spawn-Budget (Abschnitt 8) |
@@ -231,19 +244,21 @@ Datenschema und Typen legt `TECHNICAL_ARCHITECTURE.md` fest. Fachlich gelten die
 | `damage` | number | Basisschaden (bzw. Endwert bei Bossen) |
 | `damage_type` | DamageType | aus Kanon 8.5; Gegner nutzen nie `radiant` |
 | `status_on_hit` | {`id`, `chance`, `stacks`}, optional | nur die am Spieler erlaubten Status (1.4) |
-| `telegraph` | {`class`, `duration`, `marker_key`, `sfx_key`} | Abschnitt 1.3 |
+| `telegraph` | {`class`, `duration` \| `beats`, `duration_by_distance`, `marker_key`, `sfx_key`} | Abschnitt 1.3. `beats` statt `duration` bei taktgebundenen Angriffen (5.5, 6.6). `duration_by_distance` (optional): {`speed`: 126, `extra`: s} verlängert die Ankündigung auf `max(duration, Fluchtweg ÷ speed + extra)` (z. B. `split_sentence`, 6.4) |
 | `active_time` | number | Dauer der Trefferphase |
 | `recovery` | number | Erholung nach dem Angriff (Strafzeitfenster für den Spieler) |
 | `cooldown` | number | Abklingzeit |
 | `conditions` | object | Reichweite, Sichtlinie, Phase, „nur auf Bildschirm“ |
-| `staggerable` | boolean | nur Bosse/Regionswächter: kann durch volle Stagger-Leiste abgebrochen werden |
+| `staggerable` | boolean | nur Bosse/Regionswächter: kann durch volle Stagger-Leiste abgebrochen werden. Standard `true`; `false` bei `critical` (Datentest erzwingt das) und während Phasenwechseln (entschieden – DR C06, `COMBAT_SYSTEM.md` 7.6; ersetzt `stagger_immune`) |
+| `blocked_by_obstacles` | boolean | Standard `true` bei `shape: projectile` (DECISIONS Q20 a), sonst `false`; Abweichungen nur dokumentiert (z. B. `bone_wave` `true`) |
+| `hits_enemies` | boolean | Angriff trifft auch Gegner (z. B. Erbfeinde 5.3, `split_sentence` 6.4); Standard `false`. Ausnahme zur Regel „Gegner-Effekte treffen nie Gegner“ (`COMBAT_SYSTEM.md` 3, Schritt 2) – mit COMBAT abzustimmen |
 | `projectile` | object, optional | Tempo, Lebensdauer, Zielsuche (Wendegeschwindigkeit), Durchschlag |
 | `zone` | object, optional | Dauer, Tick, Wirkung (Schaden, `slow`), trifft auch Gegner ja/nein |
 | `summon` | object, optional | `enemy_id`, Anzahl, Muster, `max_alive` |
 
 ### 3.3 Gegner-Verstärkungen (`enemy_buff`)
 
-Verstärkungen, die Unterstützer oder Elites auf andere Gegner legen. Sie sind **keine Statuseffekte** im Sinne von Kanon 8.6 (keine `status_`-Tags, nicht vom Spieler nutzbar). Siehe Kanon-Änderungsvorschlag K5.
+Verstärkungen, die Unterstützer oder Elites auf andere Gegner legen. Sie sind **keine Statuseffekte** im Sinne von Kanon 8.6 (keine `status_`-Tags, nicht vom Spieler nutzbar). Entschieden – Kanon 8.6 (DR 3.5, K5 angenommen).
 
 | ID | Quelle | Wirkung (Startwert) | Stapelung |
 |---|---|---|---|
@@ -283,9 +298,18 @@ Die Statuswerte legt `COMBAT_SYSTEM.md` fest. Dieses Dokument legt nur die Empf�
 | `miniboss` | nur Stagger-Leiste (wie Boss) | −30 % Tempo statt Erstarren | immun | Wirkung ×0,5 | voll |
 | `boss` | nur Stagger-Leiste (Kanon) | −30 % Tempo (Kanon) | immun (Kanon) | Wirkung ×0,5 | voll |
 
-Die Regeln für `elite` und `miniboss` sind ein Vorschlag (Kanon-Änderungsvorschlag K1).
+Die Regeln für `elite`, `abyss_herald` und `miniboss` sind **entschieden** – Kanon 8.6, DR C16 (K1 angenommen), `COMBAT_SYSTEM.md` 6.2 angeglichen; `fear` auf Elites ×0,5 (DECISIONS 4, MAGIC M10).
 
-**Stagger-Leiste** (Bosse und Regionswächter): Betäubungsanwendungen füllen die Leiste (Menge pro Anwendung: `COMBAT_SYSTEM.md`). Ist sie voll, wird ein laufender Angriff mit `staggerable: true` abgebrochen und der Gegner ist **2,0 s** handlungsunfähig. Danach steigt die Schwelle um ×1,5. Während Phasenwechseln und `critical`-Angriffen ist der Gegner nicht staggerbar.
+**Stagger-Leiste** (`stagger`, Bosse und Regionswächter; Mechanik: `COMBAT_SYSTEM.md` 7.6, entschieden – DR C06): Treffer von Instanzen mit `stun` geben deterministisch `stagger_power × stun-Chance` Punkte; `freeze` und andere Status geben keine. Ist die Leiste voll, wird ein laufender Angriff mit `staggerable: true` abgebrochen und der Gegner ist **2,0 s** handlungsunfähig (+15 % erlittener Schaden). Danach fällt die Leiste auf 0 und die Schwelle steigt um **×1,5** (`stagger_escalation`, auch über Phasenwechsel); keine Sperre. Abbau nach 4 s ohne Punkte mit 5 % der Schwelle pro Sekunde. Während Phasenwechseln und `critical`-Angriffen ist der Gegner nicht staggerbar; eine volle Leiste löst dann direkt danach aus.
+
+**Schwellen (`stagger_threshold`, Skala COMBAT 7.6):** Bezug ist der Referenz-Betäubungsbuild (eine Hammer- oder Schildwaffe Stufe 3–5) mit etwa **22–25 Punkten/s in R1**. In späteren Regionen steigt die Punktrate durch Meta, Angriffstempo und zweite Betäubungsquellen; angenommen werden +8 % je Region (R6 ≈ 35 Punkte/s, mit COMBAT/WEAPON per Simulation zu prüfen). Ziel: erster Stagger nach etwa 24–27 s, zweiter nach weiteren 36–40 s (Eskalation).
+
+| Gegner | R1 | R2 | R3 | R4 | R5 | R6 |
+|---|---|---|---|---|---|---|
+| Regionswächter (Kampf 25–40 s) | 300 | 325 | 350 | 375 | 400 | 420 |
+| Boss | `bone_king` 600 | `fallen_queen` 650 | `blood_judge` 700 | `devourer` 750 | `silent_choir` 800 | `the_origin` 850 |
+
+Nachweis R1 (Werte aus COMBAT 7.6, 80 % Trefferquote): `pyrrhen_forgehammer` Stufe 3–5 = 22,2–24,7 Punkte/s → Bone King: 1. Stagger nach 24–27 s, 2. nach weiteren 36–41 s; im Bosskampf von etwa 80 s also 2 Stagger, im Mittel alle 25–35 s (Kanon 8.6). `barrow_warden` (300) bei Stufe 3: 1. Stagger nach ~14 s, 2. nach weiteren ~20 s – ein bis zwei Stagger pro Kampf. Ohne Betäubungsquelle: nie. Die Schwellen späterer Regionen sind gegenüber dem Entwurf gesenkt (vorher 700–1 200 bzw. 350–550), weil die Bosskämpfe dort länger dauern und die Eskalation sonst nur einen Stagger zuließe.
 
 ---
 
@@ -301,8 +325,8 @@ Die Rollen-IDs sind kanonisch (8.15). Startwerte sind Basiswerte für R1 bei 0:0
 | Ansturm | `charger` | bricht Positionen auf, zwingt zu Seitwärtsbewegung | nähert sich, kündigt eine Linie an, stürmt, erholt sich verwundbar | 40–44 | 85–95 (Ansturm 480–560) | 8 | Ansturm `minor` (0,7–0,8 s), Basis 12–13 | `physical` |
 | Unterstützer | `support` | Prioritätsziel, verstärkt andere | bleibt hinter seiner Gruppe, meidet den Spieler (≥ 250 px) | 35–42 | 70–75 | 6 | keiner (nur Verstärkung) | `physical` |
 | Elite | `elite` | Höhepunkt, Mini-Prüfung, Elite-Truhe | Grundrolle verstärkt, 2 Angriffe | 200–230 | 70–90 | 12 | 2 Angriffe, Schwerangriff `major` | Regionsart |
-| Regionswächter | `miniboss` | Zwischenprüfung bei 4:30, Relikt-Truhe | Zustandsmaschine, 3 Angriffe, Wut bei 50 % | 4 200 × Region (Endwert) | 75–90 | 15 | 3 Angriffe | Regionsart |
-| Boss | `boss` | Finale des Runs, Krone | Zustandsmaschine mit Phasen (Abschnitt 6) | 24 000 (R1) | eigen | 18–20 | eigen | eigen |
+| Regionswächter | `miniboss` | Zwischenprüfung bei 4:30, Relikt-Truhe | Zustandsmaschine, 3 Angriffe, Wut bei 50 % | 4 200 × Region × (1 − A) (Endwert, Rüstungsausgleich; R1 3 500) | 75–90 | 15 | 3 Angriffe | Regionsart |
+| Boss | `boss` | Finale des Runs, Krone | Zustandsmaschine mit Phasen (Abschnitt 6) | 20 000 (R1) | eigen | 18–20 | eigen | eigen |
 
 **Einführung im Run (alle Regionen):** Phase I nur `swarm`; Phase II zusätzlich `ranged` und `charger`; Phase III zusätzlich `brute` und `support`; ab Phase IV volle Mischung (Kanon 7.2).
 
@@ -314,13 +338,15 @@ Die Rollen-IDs sind kanonisch (8.15). Startwerte sind Basiswerte für R1 bei 0:0
 
 Format jeder Region: Umgebungsmechanik, Regionsereignis, normale Gegner (Tabelle mit Basiswerten), Verhalten im Detail, Elites, Regionswächter. Tempo in px/s. „Kontakt“ und „Angriff“ sind Basisschaden vor Zeit- und Regionsfaktor. Endwerte für Regionswächter stehen bei diesem.
 
-### 5.1 Verlorener Wald (`lost_forest`) – Region 1
+**Regionswächter und Rüstung:** Weil Rüstung gegen alle Schadensarten wirkt (DECISIONS Q20 b), wird das Leben der Regionswächter mit `(1 − A)` ausgeglichen; so bleibt die Time-to-Kill gleich wie im Entwurf (R1 bei DPS 130: 32 s reine Zeit, mit Bewegung ~38 s; Ziel 25–40 s).
 
-**Thema:** verfluchte Bäume, Wurzelgräber, Nebel, Irrlichter. Grundlagen lernen.
+### 5.1 Verlorener Wald (`lost_forest`) – Region 1 · **MVP**
+
+**Thema:** verfluchte Bäume, Wurzelgräber, Nebel, Irrlichter. Grundlagen lernen. Gesamte Region inkl. Elites, `barrow_warden` und `bone_king` gehört zum MVP (DECISIONS Q21 b; Milestone 2).
 
 **Umgebungsmechanik – Nebelbänke** (`fog_bank`, Vorschlag aus Kanon 4.3): 6–10 Nebelfelder (Radius 300–500 px) auf der Karte. Darin sinkt der Sichtradius des Spielers auf 70 % des Bildschirmradius; Gegner bleiben als Umriss sichtbar, Angriffsankündigungen und Projektile immer voll. Stapelt sich nicht mit Abyss Gaze (es gilt die stärkste Sichtreduktion).
 
-**Regionsereignis – Nebelwand** (`fog_wall`, 6:00, 40 s): Ein Nebelring (Radius 1 100 px um die Spielerposition, weltfest) erscheint mit 3 s Ankündigung und zieht sich in 30 s auf 500 px zusammen, danach löst er sich in 10 s auf. Gegner außerhalb werden mit 60 px/s nach innen geschoben; neue Spawns erscheinen am Nebelrand. Steht der Spieler im Nebel: `slow` (−30 %) und Sicht wie im Nebelfeld, **kein** Schaden.
+**Regionsereignis – Nebelwand** (`fog_wall`, 6:00, 40 s): Ein Nebelring (Radius 1 100 px um die Spielerposition, weltfest; liegt knapp außerhalb der Sichtfläche und ist in den Bildecken sowie über den Bildrandhinweis sichtbar) erscheint mit 3 s Ankündigung und zieht sich in 30 s auf 500 px zusammen, danach löst er sich in 10 s auf. Gegner außerhalb werden mit 60 px/s nach innen geschoben; neue Spawns erscheinen am Nebelrand. Steht der Spieler im Nebel: `slow` (−30 %) und Sicht wie im Nebelfeld, **kein** Schaden.
 
 | ID | Rolle | Aussehen (ein Satz) | Leben | Tempo | Kontakt | Angriff | Schadensart | Art |
 |---|---|---|---|---|---|---|---|---|
@@ -336,7 +362,7 @@ Verhalten im Detail:
 - `rootling`: `seek` (direkter Weg). Grundfutter des Runs.
 - `bog_wisp`: `flock` in Gruppen zu 6–8 mit Wellenbewegung (`weave`, Amplitude 40 px); schnell, aber zerbrechlich. Erscheint ab 0:40.
 - `barrow_skeleton`: `seek`; erscheint über das Muster `grave_burst` (Bodenriss, Ankündigung 0,6 s, ≥ 220 px vom Spieler). Auch als Beschwörung des Regionswächters und des Bone King.
-- `hollow_woodsman`: `seek`; `axe_chop`: Kegel 110 px / 70°, `minor` 0,8 s, Erholung 0,8 s, Abklingzeit 3 s. Rüstung 15, Masse 0,6.
+- `hollow_woodsman`: `seek`; `axe_chop`: Kegel 110 px / 70°, `minor` 0,8 s, Erholung 0,8 s, Abklingzeit 3 s. Rüstung 10 (vorher 15, wegen DECISIONS Q20 b, siehe 2.5), Masse 0,6.
 - `thorn_spitter`: `keep_range` 360–460 px; `thorn_shot`: Projektil 220 px/s, Ankündigung `minor` 0,6 s (Knolle schwillt an), Abklingzeit 2,5 s. Max. 3 eigene Projektile.
 - `antler_hound`: `seek` bis 420 px; `antler_charge`: Linie 450 × 50 px, `minor` 0,7 s (Scharren, Kopf gesenkt), Ansturm 500 px/s für 0,8 s, danach 1,0 s Erholung (steht still, verwundbar), Abklingzeit 4 s.
 - `fog_weaver`: `follow_allies` (Schwerpunkt der nächsten Gruppe, hält ≥ 250 px zum Spieler); `fog_veil` auf alle Gegner im Radius 180 px. Max. 4 gleichzeitig.
@@ -352,10 +378,10 @@ Verhalten im Detail:
 
 | Wert | Endwert |
 |---|---|
-| Leben | **4 200** (TTK bei DPS 130: 32 s) |
+| Leben | **3 500** (vorher 4 200; Rüstungsausgleich; TTK bei DPS 130 × 0,83: 32 s) |
 | Tempo / Kontakt | 80 / 15 `physical` |
 | Rüstung / Resistenzen | 20 / `radiant` −0,25 (`undead`) |
-| Stagger-Schwelle | 300 |
+| Stagger-Schwelle | 300 (geprüft gegen COMBAT 7.6) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
@@ -404,10 +430,10 @@ Verhalten im Detail:
 
 | Wert | Endwert |
 |---|---|
-| Leben | **5 460** (4 200 × 1,3) |
+| Leben | **4 370** (4 200 × 1,3 × 0,80; vorher 5 460) |
 | Tempo / Kontakt | 85 / 18 `physical` |
 | Rüstung / Resistenzen | 25 / `frost` 0,25, `radiant` −0,25 |
-| Stagger-Schwelle | 350 |
+| Stagger-Schwelle | 325 (vorher 350) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
@@ -422,6 +448,8 @@ Verhalten im Detail:
 
 **Thema:** Schlachtfelder, Pfähle, zerbrochene Banner, blutroter Mond. Neue Anforderung: aggressive Gegner, Bestrafungen.
 
+**Darstellung (entschieden – DECISIONS Q10, E6):** Blut und Leichen sind stilisiert; mit der Option „Blut aus“ (`blood_display`) werden Blutlachen, Blutspuren und Bluteffekte zu schwarzem Ichor. Alle Mechaniken (Lachen, Blutmond, Pfähle) bleiben in beiden Einstellungen gleich gut lesbar.
+
 **Umgebungsmechanik – Blutlachen** (`blood_pool`, Kanon 4.3): 15–25 Blutlachen (Radius 80–160 px). Gegner, die darin stehen, verursachen +15 % Schaden; sie glühen dabei sichtbar rot. Kein Effekt auf den Spieler.
 
 **Regionsereignis – Blutmond** (`blood_moon`, 6:00, 40 s, Kanon 4.3): +30 % Gegnerdichte und +30 % Essenz. Der Mond färbt sich mit 3 s Ankündigung rot. `war_drummer` erhält in dieser Zeit doppeltes Spawn-Gewicht (Rollenobergrenze bleibt).
@@ -433,7 +461,7 @@ Verhalten im Detail:
 | `stake_bearer` | `brute` | Hüne mit Kettenhemd, der einen angespitzten Pfahl wie einen Spieß trägt. | 62 | 60 | 8 | `impale` 16 | `physical` (25 % `bleed`) | `cursed_mortal` |
 | `war_archer` | `ranged` | Skelettschütze mit zerbrochenem Helm und einem Köcher voller schwarzer Pfeile. | 28 | 78 | 6 | `arrow_volley` 7 | `physical` | `undead` |
 | `blood_hound` | `charger` | Kriegshund in Stachelgeschirr, mit Blut statt Speichel am Maul. | 40 | 95 | 8 | `twin_charge` 12 | `blood` (25 % `bleed`) | `beast` |
-| `war_drummer` | `support` | Skelettjunge mit einer Kriegstrommel aus gespannter Menschenhaut. | 40 | 70 | 6 | – (`war_drum`) | – | `undead` |
+| `war_drummer` | `support` | Skelettjunge mit einer Kriegstrommel aus gespannter Tierhaut (DECISIONS 5.1, E6). | 40 | 70 | 6 | – (`war_drum`) | – | `undead` |
 
 Verhalten im Detail:
 - `fallen_conscript`: `seek`; 25 % erscheinen im Muster `line` (Phalanx aus 6 nebeneinander).
@@ -450,16 +478,16 @@ Verhalten im Detail:
 | `karvath_champion` | `brute` | Gefallener Champion Karvaths in schwarzroter Plattenrüstung mit einer gewaltigen Doppelaxt. | 230 | 70 | 12 | `whirl`: dreht sich 2,0 s und bewegt sich dabei mit 60 px/s auf den Spieler zu, Kreis 150 px, Ankündigung `major` 1,0 s, 10 Schaden pro 0,5 s `physical`. `cleave`: Kegel 220 px / 100°, `major` 1,0 s, 26 `physical`. |
 | `ostrel_champion` | `charger` | Gefallene Lanzenreiterin Ostrels auf einem skelettierten Pferd, mit zerrissenem Banner. | 210 | 90 | 12 | `lance_charge`: Linie 700 × 80 px, `major` 1,0 s, 24 `physical`. `standard_rally`: rammt das Banner in den Boden, Zone 250 px, 8 s, `standard_rally` für Gegner darin (Ankündigung 0,6 s). |
 
-**Paar-Regel „Erbfeinde“** (Vorschlag, gilt für Elite 3 um 7:00): Die beiden Champions treffen sich gegenseitig mit ihren Angriffen (50 % Schaden). Stirbt einer, erhält der andere `grudge`: +25 % Angriffstempo bis zum Tod (sichtbar durch rote Aura). Gegenstrategie: einen Champion in die Angriffe des anderen locken.
+**Paar-Regel „Erbfeinde“** (entschieden – DECISIONS 4, E5; gilt für Elite 3 um 7:00): Die beiden Champions treffen sich gegenseitig mit ihren Angriffen (50 % Schaden; Angriffe mit `hits_enemies: true` nur gegen den Rivalen, Ausnahme zu `COMBAT_SYSTEM.md` 3). Stirbt einer, erhält der andere `grudge`: +25 % Angriffstempo bis zum Tod (sichtbar durch rote Aura). Gegenstrategie: einen Champion in die Angriffe des anderen locken.
 
 **Regionswächter – `field_headsman` (Scharfrichter des Feldes):** Der Henker des Blood Judge, gesichtslos unter einer Kapuze aus Kettenringen, mit einem Richtbeil an langer Kette.
 
 | Wert | Endwert |
 |---|---|
-| Leben | **6 720** (4 200 × 1,6) |
+| Leben | **5 380** (4 200 × 1,6 × 0,80; vorher 6 720) |
 | Tempo / Kontakt | 85 / 20 `physical` |
 | Rüstung / Resistenzen | 25 / `blood` 0,25 |
-| Stagger-Schwelle | 400 |
+| Stagger-Schwelle | 350 (vorher 400) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
@@ -506,10 +534,10 @@ Verhalten im Detail:
 
 | Wert | Endwert |
 |---|---|
-| Leben | **7 980** (4 200 × 1,9) |
+| Leben | **5 910** (4 200 × 1,9 × 0,74; vorher 7 980) |
 | Tempo / Kontakt | 75 / 20 `fire` |
 | Rüstung / Resistenzen | 35 / `fire` 0,25 |
-| Stagger-Schwelle | 450 |
+| Stagger-Schwelle | 375 (vorher 450) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
@@ -524,11 +552,11 @@ Verhalten im Detail:
 
 **Thema:** verfallene Kathedralen, Käfige voller Seelen, gefallene Heilige. Neue Anforderung: Rhythmus und Muster lesen.
 
-**Choraltakt** (`region_beat`, Vorschlag): Die Region hat einen festen Takt von 75 Schlägen pro Minute (0,8 s pro Schlag, 4 Schläge pro Takt). Gegner mit `beat_sync` bewegen sich und greifen auf Schläge an. Der Takt ist sichtbar (pulsierende Glockentürme, leichtes Pulsieren der Bodenmarken) und hörbar (Abstimmung mit `AUDIO_DESIGN.md`). Ankündigungen dauern immer ganze Schläge (≥ 1 Schlag = 0,8 s ≥ 0,6 s).
+**Choraltakt** (`region_beat`; entschieden – DR C12, DECISIONS 4 AF11): Die Region hat einen festen Takt von **72 Schlägen pro Minute, 4/4** (0,83 s pro Schlag, 3,33 s pro Takt). Der **Spiellogik-Takt führt**; die Musik folgt über das Event `region_beat` (`AUDIO_DESIGN.md` 3.3.5, 8.6). Gegner mit `beat_sync` bewegen sich und greifen auf Schläge an. Der Takt ist sichtbar (pulsierende Glockentürme, leichtes Pulsieren der Bodenmarken) und hörbar; ohne Ton bleibt er vollständig lesbar (Kanon 8.6). Ankündigungen dauern immer ganze Schläge: `minor` 1 Schlag = 0,83 s ≥ 0,6 s; `major` 2 Schläge = 1,67 s ≥ 1,0 s; `critical` 3 Schläge = 2,5 s ≥ 1,5 s. Totenglocke, Mitternacht und Gegner-Buffs ändern das Tempo nie (1.3.2).
 
-**Umgebungsmechanik – Glockentürme** (`bell_tower`, Kanon 4.3): 5–8 Türme auf der Karte. Jeder Turm läutet alle 12 s (auf Schlag 1 eines Takts): Ringwelle bis 400 px, Ankündigung `major` 2 Schläge (1,6 s, Turm glüht), 15 `soul`, 1 Lücke 60°. Trifft auch Gegner (Schaden 40 × Zeitfaktor).
+**Umgebungsmechanik – Glockentürme** (`bell_tower`, Kanon 4.3): 5–8 Türme auf der Karte. Jeder Turm läutet alle **4 Takte** (13,3 s, auf Schlag 1): Ringwelle bis 400 px, Ankündigung `major` 2 Schläge (1,67 s, Turm glüht), 15 `soul`, 1 Lücke 60°. Trifft auch Gegner (Schaden 40 × Zeitfaktor; Umgebung, Kill-Regel Kanon 8.7).
 
-**Regionsereignis – Totenglocke** (`death_knell`, 6:00, 20 s, Kanon 4.3): Nach 3 Glockenschlägen Ankündigung (2,4 s) bewegen sich alle Gegner 20 s lang +25 % schneller. Ankündigungsdauern bleiben unverändert (Regel 1.3.2).
+**Regionsereignis – Totenglocke** (`death_knell`, 6:00, 20 s, Kanon 4.3): Nach 3 Glockenschlägen Ankündigung (3 Schläge = 2,5 s) bewegen sich alle Gegner 20 s lang +25 % schneller. Ankündigungsdauern und Takt bleiben unverändert (Regel 1.3.2).
 
 | ID | Rolle | Aussehen (ein Satz) | Leben | Tempo | Kontakt | Angriff | Schadensart | Art |
 |---|---|---|---|---|---|---|---|---|
@@ -540,11 +568,11 @@ Verhalten im Detail:
 | `hymnist` | `support` | Sängerin ohne Mund, deren Lied als goldene Fäden aus ihrer Kehle steigt. | 40 | 70 | 6 | – (`hymn_mend`) | – | `spirit` |
 
 Verhalten im Detail:
-- `caged_soul`: `beat_step` – bewegt sich in Schlag 1–3 vorwärts (125 px/s), auf Schlag 4 hält sie an (Mittel ≈ 100 px/s). Lesbarer Puls der Masse.
+- `caged_soul`: `beat_step` – bewegt sich in Schlag 1–3 vorwärts (130 px/s), auf Schlag 4 hält sie an (Mittel ≈ 100 px/s). Lesbarer Puls der Masse.
 - `flagellant`: `seek` in Gruppen zu 6.
-- `fallen_saint`: `seek`; `halo_slam`: Kreis 160 px, Ankündigung 2 Schläge (1,6 s), Treffer auf dem nächsten Schlag 1. Rüstung 30.
-- `censer_bearer`: `keep_range` 380–460 px; `incense_orb`: Bodenkreis 80 px, Ankündigung 1 Schlag (0,8 s), Zone 3 s (`curse`).
-- `penitent_knight`: `seek` bis 450 px; `downbeat_charge`: Ankündigung über Schlag 3–4 (1,6 s), Ansturm auf Schlag 1 (520 px/s, 0,8 s), Erholung 1 Takt (3,2 s). Sehr lesbar, aber gefährlich in Gruppen.
+- `fallen_saint`: `seek`; `halo_slam`: Kreis 160 px, Ankündigung 2 Schläge (1,67 s), Treffer auf dem nächsten Schlag 1. Rüstung 30.
+- `censer_bearer`: `keep_range` 380–460 px; `incense_orb`: Bodenkreis 80 px, Ankündigung 1 Schlag (0,83 s), Zone 3 s (`curse`).
+- `penitent_knight`: `seek` bis 450 px; `downbeat_charge`: Ankündigung über Schlag 3–4 (1,67 s), Ansturm auf Schlag 1 (520 px/s, 0,8 s), Erholung 1 Takt (3,33 s). Sehr lesbar, aber gefährlich in Gruppen.
 - `hymnist`: `follow_allies`; `hymn_mend` im Radius 220 px. Max. 3. Prioritätsziel.
 
 **Elites:**
@@ -558,14 +586,14 @@ Verhalten im Detail:
 
 | Wert | Endwert |
 |---|---|
-| Leben | **9 240** (4 200 × 2,2) |
+| Leben | **6 850** (4 200 × 2,2 × 0,74; vorher 9 240) |
 | Tempo / Kontakt | 70 / 20 `soul` |
 | Rüstung / Resistenzen | 35 / `soul` 0,25, `radiant` −0,10 |
-| Stagger-Schwelle | 500 |
+| Stagger-Schwelle | 400 (vorher 500) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
-| `relic_beam` | 2 gegenüberliegende Strahlen (700 × 60 px), die sich pro Schlag um 30° drehen, 8 Schläge lang; Drehrichtung vorher als Pfeil sichtbar | `major` 2 Schläge (1,6 s) | 26 `soul` pro Treffer | 14 s | mit dem Strahl mitlaufen |
+| `relic_beam` | 2 gegenüberliegende Strahlen (700 × 60 px), die sich pro Schlag um 30° drehen, 8 Schläge lang (6,7 s); Drehrichtung vorher als Pfeil sichtbar | `major` 2 Schläge (1,67 s) | 26 `soul` pro Treffer | 14 s | mit dem Strahl mitlaufen |
 | `release_souls` | öffnet die Türen: 10 `caged_soul` (Muster `cluster`) | `minor` 1 Schlag | – | 16 s | Flächenschaden |
 | `ossuary_slam` | Kreis 220 px um sich, auf Schlag 1 | `major` 2 Schläge | 32 `physical` | 6 s | Abstand |
 | Wut (≤ 50 %) | `relic_beam` mit 3 Strahlen (120° Abstand) | | | | |
@@ -578,7 +606,9 @@ Verhalten im Detail:
 
 **Umgebungsmechanik – Leerezonen** (`void_zone`, Kanon 4.3): 6–10 sichtbar verzerrte Bereiche (Radius 250–400 px), die Spieler und Gegner mit 40 px/s zur Mitte ziehen (20 % des Spieler-Grundtempos). Kein Schaden.
 
-**Regionsereignis – Riss** (`rift`, 6:00, 30 s, Kanon 4.3): Zwei sich kreuzende Risslinien teilen das Gebiet um den Spieler (weltfest) in 4 Zonen. Jede Zone zieht abwechselnd 5 s lang zur Risslinie (50 px/s) oder stößt sanft davon weg (30 px/s). Der Wechsel wird 1,0 s vorher durch Pfeilpartikel angekündigt.
+**Regionsereignis – Riss** (`rift`, 6:00, 30 s, Kanon 4.3): Zwei sich kreuzende Risslinien teilen das Gebiet um den Spieler (weltfest) in 4 Zonen. Jede Zone zieht abwechselnd 5 s lang zur Risslinie (50 px/s) oder lässt sanft davon wegtreiben (Drift 30 px/s). Der Wechsel wird 1,0 s vorher durch Pfeilpartikel angekündigt. Beides sind angekündigte Zugeffekte der Umgebung, **kein Rückstoß** (Kanon 8.6).
+
+**Zug-Summe in R6:** Leerezonen, `gravity_well`, `gravity_slam`, `gravity_shift` und der Riss können sich überlagern. Es gilt die Summenregel aus 1.4.2 (höchstens 120 u/s und höchstens 60 % des aktuellen Spielertempos).
 
 | ID | Rolle | Aussehen (ein Satz) | Leben | Tempo | Kontakt | Angriff | Schadensart | Art |
 |---|---|---|---|---|---|---|---|---|
@@ -608,10 +638,10 @@ Verhalten im Detail:
 
 | Wert | Endwert |
 |---|---|
-| Leben | **10 920** (4 200 × 2,6) |
+| Leben | **8 090** (4 200 × 2,6 × 0,74; vorher 10 920) |
 | Tempo / Kontakt | 65 / 22 `corruption` |
 | Rüstung / Resistenzen | 35 / `shadow` 0,25, `radiant` −0,25 |
-| Stagger-Schwelle | 550 |
+| Stagger-Schwelle | 420 (vorher 550) |
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
@@ -628,36 +658,38 @@ Verhalten im Detail:
 
 **Arena:** Um 8:30 (Abgrund 9:00) bildet sich um die Spielerposition ein Runenring mit Radius **900 px** (Kanon 4.4), Aufbau 2,0 s. Hindernisse der Karte innerhalb des Rings werden ausgeblendet und durch das **Arena-Layout** des Bosses ersetzt (Daten relativ zum Mittelpunkt). Normale Gegner im Ring lösen sich in 1,5 s auf (ohne Beute), Gegner außerhalb werden entfernt. Ein noch stehender Verderbnis-Altar verschwindet (`CORRUPTION_SYSTEM.md` 5.2).
 
+Bei der Sichtfläche 1920 × 1080 u ist die Arena (Ø 1 800 u) in der Breite fast ganz, in der Höhe zu etwa 60 % sichtbar; Angriffe, die die ganze Arena betreffen, sind deshalb mindestens `critical` mit Bildrandhinweis.
+
 **Auftritt:** Der Boss erscheint 450 px vom Spieler entfernt mit einem **Auftritt von 3,0 s** (unverwundbar, kein Angriff, Name und Lore-Zeile). Danach beginnt Phase 1.
 
 **Phasen:** Schwellen bei 66 % und 33 % (3 Phasen) bzw. 50 % (2 Phasen), Kanon 5. Schaden über eine Schwelle hinaus verfällt; das Leben bleibt an der Schwelle stehen, bis der Wechsel abgeschlossen ist. **Phasenwechsel:** 2,5 s unverwundbar, laufende Ankündigungen werden abgebrochen, die neue Mechanik wird mit einer eigenen Geste und einem Ton vorgestellt. Jede Phase führt höchstens **eine** neue Mechanik ein; Wertänderungen bekannter Angriffe (Abklingzeit, Anzahl) zählen nicht als neue Mechanik.
 
 **Angriffsplanung:** Gewichtete Auswahl mit Abklingzeiten, nie derselbe Großangriff zweimal hintereinander, nach jeweils 3 Angriffen eine **Atempause** von 1,5 s, höchstens 2 gleichzeitige `major`/`critical`-Ankündigungen (Abschnitt 9.3).
 
-**Beschworene Gegner (Adds):** Nur durch Bossmechaniken (Kanon 7.2). Sie haben die Werte ihres Gegnertyps zum Zeitpunkt 8:30 (Zeitkurve), geben Funke 0,5 und kleine Essenz, aber nie Lichtscherben oder Truhen. Beim Tod des Bosses sterben alle Adds.
+**Beschworene Gegner (Adds):** Nur durch Bossmechaniken (Kanon 7.2). Sie haben die Werte ihres Gegnertyps zum Zeitpunkt 8:30 (Zeitkurve), geben Funke 0,5 und kleine Essenz (`small`, 1 × Zeitfaktor; außerhalb des Budgets, PROGRESSION 2.3.2; entschieden – DECISIONS 4, E9), aber nie Lichtscherben oder Truhen. Beim Tod des Bosses sterben alle Adds.
 
-**Mitternacht** (`midnight`, Kanon 7.2): Läuft der Bosskampf um 11:30 (Abgrund 13:30) noch, erhält der Boss +50 % Schaden und +25 % Tempo (Bewegung, Abklingzeiten, Erholung). Ankündigungsdauern bleiben unverändert (Regel 1.3.2). Add-Beschwörungen −25 % Abklingzeit. Kein Sofort-Tod. Der Himmel wird schwarz, die Bossleiste glüht rot.
+**Mitternacht** (`midnight`, Kanon 7.2): Läuft der Bosskampf um 11:30 (Abgrund 13:30) noch, erhält der Boss +50 % Schaden und +25 % Tempo (Bewegung, Abklingzeiten, Erholung). Ankündigungsdauern und ein Bosstakt (6.6) bleiben unverändert (Regel 1.3.2). Add-Beschwörungen −25 % Abklingzeit. Deckel für angekündigte Angriffe 60 % der Referenzkurve (entschieden – Kanon 9.5, DR C07). Kein Sofort-Tod. Der Himmel wird schwarz, die Bossleiste glüht rot.
 
 **Abgrundecho** (`abyss_echo`, `CORRUPTION_SYSTEM.md` 9.3): Bei Verderbnisstufe 4 beim Erscheinen: +15 % Leben. Bei Stufe 4 beim Erscheinen oder bei einem Phasenwechsel: eine **zusätzliche Angriffsvariante** pro Boss (unten bei jedem Boss), die ab dann im Angriffspool liegt.
 
 **Belohnung (alle Bosse, Kanon 7.4):** Sieg mit 10 s Ernte, Siegbonus Lichtscherben (+150 × Regionsstufe), Funkenkerne (erster Sieg 3, danach 1, Verderbnis-Bonus laut `CORRUPTION_SYSTEM.md` 8.2), Krone beim ersten Sieg (Blood Judge: zwei), Lore-Eintrag. Freischalt-Hook `boss_defeated:<boss_id>` für `PROGRESSION_SYSTEM.md`.
 
-**Time-to-Kill-Kontrolle** (Annahme A4: erwarteter Spieler-DPS bei Bossbeginn in Region n = 350 × Faktor durch Meta, Build und Können):
+**Time-to-Kill-Kontrolle** (Annahme A4: erwarteter Spieler-DPS bei Bossbeginn in Region n = 350 × Faktor durch Meta, Build und Können). Seit DECISIONS Q20 b wirkt die Bossrüstung gegen alle Schadensarten; das Leben ist deshalb mit `(1 − A)` ausgeglichen, die TTK bleibt wie im Entwurf. `armor_break` (5 Stapel = −50 % Rüstung) verkürzt die TTK um etwa 8–12 %.
 
-| Boss | Region | Leben (Endwert) | Basis × Region | erwarteter DPS | reine TTK | mit ~85 % Trefferzeit | Ziel |
-|---|---|---|---|---|---|---|---|
-| `bone_king` | R1 | 24 000 | 24 000 × 1,0 | 350 (×1,00) | 69 s | 81 s | 60–90 s |
-| `fallen_queen` | R2 | 31 200 | 24 000 × 1,3 | 400 (×1,15) | 78 s | 92 s | 75–120 s |
-| `blood_judge` | R3 | 40 000 | 25 000 × 1,6 | 455 (×1,30) | 88 s | 103 s | 75–120 s |
-| `devourer` | R4 | 47 500 | 25 000 × 1,9 | 510 (×1,45) | 93 s | 110 s | 75–120 s |
-| `silent_choir` | R5 | 52 800 | 24 000 × 2,2 | 560 (×1,60) | 94 s | 111 s | 75–120 s |
-| `the_origin` | R6 | 104 000 | 40 000 × 2,6 | 665 (380 × 1,75) | 156 s | 184 s | 150–210 s |
+| Boss | Region | Leben (Endwert) | vorher | Rüstung (A) | erwarteter DPS | effektiver DPS | reine TTK | mit ~85 % Trefferzeit | Ziel |
+|---|---|---|---|---|---|---|---|---|---|
+| `bone_king` | R1 | **20 000** | 24 000 | 20 (16,7 %) | 350 (×1,00) | 292 | 69 s | 81 s | 60–90 s |
+| `fallen_queen` | R2 | **27 100** | 31 200 | 15 (13,0 %) | 400 (×1,15) | 348 | 78 s | 92 s | 75–120 s |
+| `blood_judge` | R3 | **32 000** | 40 000 | 25 (20,0 %) | 455 (×1,30) | 364 | 88 s | 103 s | 75–120 s |
+| `devourer` | R4 | **36 500** | 47 500 | 30 (23,1 %) | 510 (×1,45) | 392 | 93 s | 110 s | 75–120 s |
+| `silent_choir` | R5 | **44 000** | 52 800 | 20 (16,7 %) | 560 (×1,60) | 467 | 94 s | 111 s | 75–120 s |
+| `the_origin` | R6 | **83 200** | 104 000 | 25 (20,0 %) | 665 (380 × 1,75) | 532 | 156 s | 184 s | 150–210 s |
 
 **Schaden:** Alle Boss-Schadenswerte unten sind **Endwerte** (Regionsfaktor eingerechnet) und liegen unter den Deckeln aus 2.4 (größter Angriff je Boss 35–38 % des Referenzlebens).
 
 ---
 
-### 6.2 Bone King (`bone_king`) – Verlorener Wald
+### 6.2 Bone King (`bone_king`) – Verlorener Wald · **MVP**
 
 > *Der letzte König von Veyrwald schlief unter den Wurzeln, bis die Dunkelheit ihm eine Krone aus seinen eigenen Knochen schenkte.*
 
@@ -665,7 +697,7 @@ Verhalten im Detail:
 
 **Arena – Wurzelgrab:** Radius 900 px, Boden aus Grabhügeln. **4 Wurzelsäulen** (Radius 50 px) auf 450 px vom Mittelpunkt, im Quadrat. Sie blockieren Bewegung und **halten Knochenwellen auf** (Deckung).
 
-**Startwerte:** Leben 24 000 · Tempo 85 · Kontakt 18 `physical` · Rüstung 20 · Resistenzen `radiant` −0,25 · Stagger-Schwelle 600 · 2 Phasen (Wechsel bei 50 %).
+**Startwerte:** Leben 20 000 (vorher 24 000, Rüstungsausgleich 6.1) · Tempo 85 · Kontakt 18 `physical` · Rüstung 20 · Resistenzen `radiant` −0,25 · Stagger-Schwelle 600 (Eskalation ×1,5; geprüft gegen COMBAT 7.6) · 2 Phasen (Wechsel bei 50 %). `bone_wave` ist ausdrücklich `blocked_by_obstacles: true` (Wurzelsäulen als Deckung).
 
 **Phase 1 (100–50 %) – Der König erwacht.** Grundvokabular: Linie, Kreis, Beschwörung.
 
@@ -698,7 +730,7 @@ Verhalten im Detail:
 
 **Arena – Überflutetes Kirchenschiff:** Radius 900 px. **Flachwasser** (−15 % Tempo, wie Regionsmechanik) auf etwa 25 % der Fläche in vier Becken. **Zwei Reihen gebrochener Säulen** (je 3, Radius 40 px) als Deckung.
 
-**Startwerte:** Leben 31 200 · Tempo 110 (Phase 2 in der Klingenhaltung 150) · Kontakt 18 `frost` · Rüstung 15 · Resistenzen `frost` 0,25, `radiant` −0,15 · Stagger-Schwelle 700 · 2 Phasen (Wechsel bei 50 %).
+**Startwerte:** Leben 27 100 (vorher 31 200) · Tempo 110 (Phase 2 in der Klingenhaltung 150) · Kontakt 18 `frost` · Rüstung 15 · Resistenzen `frost` 0,25, `radiant` −0,15 · Stagger-Schwelle 650 (vorher 700) · 2 Phasen (Wechsel bei 50 %). `tide_lances` werden von den Säulen blockiert (Q20 a).
 
 **Phase 1 (100–50 %) – Hof der Gezeiten.** Sie schwebt auf 450 px Abstand und kontrolliert den Raum.
 
@@ -706,7 +738,7 @@ Verhalten im Detail:
 |---|---|---|---|---|---|
 | `tide_lances` | Fächer aus 3 Wasserlanzen (Projektile, 260 px/s) | `minor` 0,7 s | 16 `frost` + 1 Stapel `chill` | 3 s | zwischen die Lanzen |
 | `drowning_pool` | Kreis 150 px auf dem Spieler; danach 8 s Becken (`slow` −30 %); max. 4 Becken | `major` 1,0 s | 22 `frost` | 6 s | Becken in Randzonen legen lassen |
-| `tidal_wave` | Wasserwand quer über die ganze Arena vom Rand aus (450 px/s), **2 Lücken à 160 px** | `critical` 1,5 s (Wand und Lücken sichtbar) | 45 `frost` | 14 s | zur nächsten Lücke laufen |
+| `tidal_wave` | Wasserwand quer über die ganze Arena vom Rand aus (450 px/s), **2 Lücken à 160 px**; eine Lücke liegt höchstens **180 u** seitlich vom Spieler (Fluchttempo 126 u/s, 1.4.3) | `critical` 1,5 s (Wand und Lücken sichtbar) | 45 `frost` | 14 s | zur nächsten Lücke laufen |
 
 **Phase 2 (50–0 %) – Die Klinge des Gemahls.** Neue Mechanik: **Haltungswechsel** (`stance_shift`). Alle 15 s wechselt sie zwischen „Hof“ (Phase-1-Angriffe) und „Klinge“ (Nahkampf). Der Wechsel wird 1,0 s vorher angekündigt (sie zieht oder steckt das Schwert, eigener Ton).
 
@@ -733,7 +765,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 **Arena – Richtplatz:** Radius 900 px. Eine sichtbare **Grenzlinie** (die alte Grenze zwischen Karvath und Ostrel) teilt die Arena in zwei Hälften. Zerbrochene Banner als Dekoration (keine Hindernisse).
 
-**Startwerte:** Leben 40 000 · Tempo 75 · Kontakt 20 `physical` · Rüstung 25 · Resistenzen `blood` 0,25 · Stagger-Schwelle 800 · 3 Phasen (66 % / 33 %).
+**Startwerte:** Leben 32 000 (vorher 40 000) · Tempo 75 · Kontakt 20 `physical` · Rüstung 25 · Resistenzen `blood` 0,25 · Stagger-Schwelle 700 (vorher 800) · 3 Phasen (66 % / 33 %).
 
 **Phase 1 (100–66 %) – Die Anklage.** Grundvokabular: Hammer, Pfähle, erstes Urteil.
 
@@ -747,7 +779,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
-| `split_sentence` | halbe Arena | `critical` 2,0 s | 62 `blood` | 15 s | auf die andere Seite der Grenzlinie. Während der Ankündigung entstehen keine Pfähle im Abstand von 100 px zur Grenzlinie, damit der Weg frei bleibt |
+| `split_sentence` | halbe Arena (`hits_enemies: true`) | `critical` mindestens 2,0 s, verlängert nach Abstand zur Grenzlinie: `max(2,0 s; Abstand ÷ 126 u/s + 0,3 s)` (`duration_by_distance`; bei 900 u ≈ 7,4 s) | 62 `blood` | 15 s | auf die andere Seite der Grenzlinie. Während der Ankündigung entstehen keine Pfähle im Abstand von 100 px zur Grenzlinie, damit der Weg frei bleibt. Ohne die Verlängerung wäre der Angriff aus der Arenamitte des verdammten Halbkreises nicht ohne `dash` vermeidbar (DECISIONS Q6) |
 
 **Phase 3 (33–0 %) – Das Urteil der Flucht.** Neue Mechanik: **Urteil der Flucht** (`verdict_of_flight`). Wechselt sich mit dem Urteil der Ruhe ab (nie beide gleichzeitig). Verkündung 1,5 s, dann 8 s: Jedes Ausweichen (`dash`) hinterlässt am Endpunkt eine Marke (Kreis 90 px), aus der nach der Ankündigung ein Pfahl bricht.
 
@@ -771,9 +803,9 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 **Arena – Erloschene Großschmiede:** Radius 900 px. **3 Glutrisse** (Regionsmechanik) kreuzen die Arena. **4 Ambosse** (Radius 45 px) als Hindernisse.
 
-**Startwerte:** Leben 47 500 · Tempo 70 · Kontakt 20 `fire` · Rüstung 30 · Resistenzen `fire` 0,25, `radiant` −0,25 · Stagger-Schwelle 900 · 3 Phasen.
+**Startwerte:** Leben 36 500 (vorher 47 500) · Tempo 70 · Kontakt 20 `fire` · Rüstung 30 · Resistenzen `fire` 0,25, `radiant` −0,25 · Stagger-Schwelle 750 (vorher 900) · 3 Phasen.
 
-**Sättigung** (`satiation`, bossinterner Wert): 0–10 Stapel. Jeder Stapel: +4 % Schaden, +4 % Größe (und Reichweite seiner Angriffe). Er erhält einen Stapel pro gefressenem Add und pro 20 gefressenen Essenzkugeln. Alle 15 s verliert er einen Stapel. Anzeige: Ring um die Bossleiste.
+**Sättigung** (`satiation`, bossinterner Wert): 0–10 Stapel. Jeder Stapel: +4 % Schaden, +4 % Größe (und Reichweite seiner Angriffe). Der Schaden bleibt unter den Deckeln aus 2.4 (z. B. `maw_snap` 66 × 1,4 = 92 wird in R4 auf 74 begrenzt). Er erhält einen Stapel pro gefressenem Add und pro 20 gefressenen Essenzkugeln. Alle 15 s verliert er einen Stapel. Anzeige: Ring um die Bossleiste.
 
 **Phase 1 (100–66 %) – Der Hunger.** Grundvokabular: Biss, Atem, Brut. Er bewegt sich zum nächsten Add oder zur nächsten Essenzansammlung im Radius 400 px, sonst zum Spieler, und frisst bei Kontakt (0,5 s Kauen, verwundbar).
 
@@ -787,7 +819,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 | Angriff | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|
-| `devouring_inhale` | 3 s Sog im Radius 700 px, 110 px/s zum Maul (55 % des Spieler-Grundtempos); Adds und Essenz werden angezogen und gefressen; endet mit `maw_snap`: Kegel 250 px / 90° vor dem Maul | Sog: `major` 1,2 s (Windlinien); `maw_snap`: Kegel ist ab Sogbeginn markiert, Füllanzeige endet mit dem Sog | 66 `physical` | 18 s | vom Maul weglaufen; vorher Adds und Essenz räumen, damit er nicht wächst |
+| `devouring_inhale` | 3 s Sog im Radius 700 px, 110 px/s zum Maul (55 % des Spieler-Grundtempos; bei Verlangsamung höchstens 60 % des aktuellen Tempos, 1.4.2; seitliches Ausweichen aus dem Kegel wird vom Sog nicht gebremst); Adds und Essenz werden angezogen und gefressen; endet mit `maw_snap`: Kegel 250 px / 90° vor dem Maul | Sog: `major` 1,2 s (Windlinien); `maw_snap`: Kegel ist ab Sogbeginn markiert, Füllanzeige endet mit dem Sog | 66 `physical` | 18 s | vom Maul weglaufen; vorher Adds und Essenz räumen, damit er nicht wächst |
 
 **Phase 3 (33–0 %) – Glutboden.** Neue Mechanik: **Glühender Boden** (`molten_aura`). Der Boden um ihn (Radius 200 px + 15 px pro Sättigungsstapel) pulsiert: 4 s aktiv, 3 s ruhig. Übergang zu aktiv: `major` 1,0 s (Risse glühen auf).
 
@@ -803,39 +835,49 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 ---
 
-### 6.6 The Silent Choir (`silent_choir`, Vorschlag) – Verdammnis
+### 6.6 The Silent Choir (`silent_choir`) – Verdammnis
+
+Bestätigter sechster Boss (entschieden – DECISIONS Q3, E1). Geteilter Lebenspool mit Solo-Regel (entschieden – DECISIONS 4, E4). Takt 72 / 84 / 96 BPM (entschieden – DR C12, DECISIONS 4 AF11; Nachweis unten).
 
 > *Die Priester von Auralis sangen gegen die Dunkelheit, bis sie ihnen die Stimmen nahm. Jetzt singen sie ohne Ton, und die Welt bebt im Takt.*
 
 **Aussehen:** Drei überlebensgroße, verschleierte Gestalten ohne Münder, die an goldenen Fäden über dem Boden hängen, als seien sie Teile eines einzigen Körpers.
 
-**Körper:** `dirge_voice` (Grabgesang, tief), `lament_voice` (Klage, mittel), `requiem_voice` (Totenmesse, hoch). Sie teilen sich **einen gemeinsamen Lebenspool**. Die Körper treiben auf einem Kreis (Radius 500 px um den Arenamittelpunkt) mit 40 px/s und halten 120° Abstand.
+**Körper:** `dirge_voice` (Grabgesang, tief), `lament_voice` (Klage, mittel), `requiem_voice` (Totenmesse, hoch). Sie teilen sich **einen gemeinsamen Lebenspool**. Die Körper treiben auf einem Kreis (Radius **350 px** um den Arenamittelpunkt, vorher 500) mit 40 px/s und halten 120° Abstand (≈ 600 u zwischen zwei Stimmen, alle gleichzeitig auf dem Bildschirm).
 
-**Solo-Regel:** Immer eine Stimme singt das **Solo** (hell erleuchtet). Das Solo wechselt alle 2 Takte (6,4 s) im Uhrzeigersinn; der Wechsel wird 1 Schlag vorher durch Aufleuchten der nächsten Stimme angekündigt. Die Solostimme erleidet vollen Schaden, die beiden anderen **20 %** (keine Immunität). So zählt Flächenschaden nicht dreifach.
+**Solo-Regel:** Immer eine Stimme singt das **Solo** (hell erleuchtet). Das Solo wechselt alle **4 Takte** im Uhrzeigersinn (Phase 1: 13,3 s, Phase 2: 11,4 s, Phase 3: 10,0 s; vorher 2 Takte); der Wechsel wird **1 Takt** vorher durch Aufleuchten der nächsten Stimme angekündigt. Die Solostimme erleidet vollen Schaden, die beiden anderen **20 %** (keine Immunität). So zählt Flächenschaden nicht dreifach. Kreis und Wechseltakt sind so gewählt, dass Nahkämpfer der Solostimme folgen können (≈ 3 s Laufweg pro Wechsel, statt vorher ≈ 4,3 s alle 6,4 s); Klassenziel ±20 % per Simulation prüfen (Kanon 9.8).
 
-**Takt:** 75 Schläge pro Minute (0,8 s pro Schlag), wie der Choraltakt der Region. Alle Ankündigungen dauern ganze Schläge; Großangriffe mindestens 2 Schläge (1,6 s).
+**Takt (`boss_beat`):** Die Spiellogik führt (DR C12); die Musik folgt über das Event `boss_beat` (`AUDIO_DESIGN.md` 3.4). Tempo fest je Phase, steht in den Bossdaten (`phases[].bpm`). Mitternacht und andere Tempo-Modifikatoren ändern das Tempo nie (1.3.2). Alle Ankündigungen dauern ganze Schläge.
+
+| Phase | BPM | 1 Schlag | 1 Takt | `minor` (1 Schlag, ≥ 0,6 s) | `major` (2 Schläge, ≥ 1,0 s) | `critical` (≥ 3 Schläge, ≥ 1,5 s) |
+|---|---|---|---|---|---|---|
+| 1 Choral | 72 | 0,833 s | 3,33 s | 0,83 s ✓ | 1,67 s ✓ | 3 Schläge 2,50 s ✓ |
+| 2 Kanon | 84 | 0,714 s | 2,86 s | 0,71 s ✓ | 1,43 s ✓ | 3 Schläge 2,14 s ✓ |
+| 3 Tutti | 96 | 0,625 s | 2,50 s | 0,63 s ✓ | 1,25 s ✓ | `tutti` 4 Schläge 2,50 s ✓ |
+
+Nachweis erbracht: Bei jedem Tempo erfüllen alle Ankündigungen die Mindestdauern aus Kanon 9.5 und 1.3. Damit gilt 72 / 84 / 96 BPM endgültig (Bedingung aus DECISIONS 4 AF11 erfüllt). Der Tempowechsel liegt im Phasenwechsel (2,5 s unverwundbar); die neue Phase beginnt auf Schlag 1.
 
 **Arena – Verstummter Chor:** Radius 900 px, Steinboden mit eingelassenen Notenlinien, keine Hindernisse. Die Glockentürme der Region sind in der Arena still.
 
-**Startwerte:** Leben 52 800 (gemeinsam) · Tempo 40 (Drift) · Kontakt 20 `soul` · Rüstung 20 · Resistenzen `soul` 0,25, `radiant` −0,25 · Stagger-Schwelle 900 (nur die Solostimme) · 3 Phasen.
+**Startwerte:** Leben 44 000 (gemeinsam; vorher 52 800) · Tempo 40 (Drift) · Kontakt 20 `soul` · Rüstung 20 · Resistenzen `soul` 0,25, `radiant` −0,25 · Stagger-Schwelle 800 (gemeinsame Leiste; Punkte von jeder Stimme zählen voll, vorher 900 nur Solostimme) · 3 Phasen. Ein Stagger lässt alle drei Stimmen 2,0 s verstummen; der Takt läuft weiter, der nächste Angriff setzt auf dem folgenden Schlag 1 ein.
 
 **Phase 1 (100–66 %) – Der Choral.** Jede Stimme hat einen Angriff, den sie **nur im Solo** singt.
 
 | Angriff | Stimme | Form | Ankündigung | Schaden | Takt | Gegenstrategie |
 |---|---|---|---|---|---|---|
-| `dirge_ring` | `dirge_voice` | Ringwelle von der Stimme bis 700 px, 2 Lücken à 60° | `major` 2 Schläge (1,6 s) | 40 `soul` | jeder Takt, Schlag 1 | in eine Lücke |
-| `lament_lanes` | `lament_voice` | 3 parallele Bahnen (120 px breit) quer durch die Arena | `major` 2 Schläge | 45 `soul` | jeder Takt, Schlag 3 | zwischen die Bahnen |
-| `requiem_notes` | `requiem_voice` | 4 langsame Notenprojektile (180 px/s, Wendung 60°/s, 4 s Lebensdauer) | `minor` 1 Schlag (0,8 s) | 18 `soul` | jeder Takt, Schlag 2 | ausmanövrieren |
+| `dirge_ring` | `dirge_voice` | Ringwelle von der Stimme bis 700 px, 2 Lücken à 60° | `major` 2 Schläge (1,67 s) | 40 `soul` | jeder Takt, Schlag 1 | in eine Lücke |
+| `lament_lanes` | `lament_voice` | 3 parallele Bahnen (120 px breit) quer durch die Arena | `major` 2 Schläge (1,67 s) | 45 `soul` | jeder Takt, Schlag 3 | zwischen die Bahnen |
+| `requiem_notes` | `requiem_voice` | 4 langsame Notenprojektile (180 px/s, Wendung 60°/s, 4 s Lebensdauer) | `minor` 1 Schlag (0,83 s) | 18 `soul` | jeder Takt, Schlag 2 | ausmanövrieren |
 
-**Phase 2 (66–33 %) – Der Kanon.** Neue Mechanik: **Kanon** (`canon`). Jeder Soloangriff wird **einen Takt später** (3,2 s) von der nächsten Stimme exakt an derselben Stelle wiederholt. Die Wiederholung ist sofort als blasse Kontur sichtbar und wird 2 Schläge vor dem Treffer voll ausgefüllt.
+**Phase 2 (66–33 %) – Der Kanon** (84 BPM). Neue Mechanik: **Kanon** (`canon`). Jeder Soloangriff wird **einen Takt später** (2,86 s) von der nächsten Stimme exakt an derselben Stelle wiederholt. Die Wiederholung ist sofort als blasse Kontur sichtbar und wird 2 Schläge vor dem Treffer voll ausgefüllt.
 
-**Phase 3 (33–0 %) – Tutti.** Neue Mechanik: **Tutti** (`tutti`). Alle 4 Takte singen alle drei Stimmen gemeinsam: Die ganze Arena wird getroffen, außer **3 Pausenkreisen** (Radius 130 px), von denen mindestens einer höchstens 400 px vom Spieler entfernt liegt. Während des Tutti erleiden alle Stimmen 50 % Schaden.
+**Phase 3 (33–0 %) – Tutti** (96 BPM). Neue Mechanik: **Tutti** (`tutti`). Alle 4 Takte (10 s) singen alle drei Stimmen gemeinsam: Die ganze Arena wird getroffen, außer **3 Pausenkreisen** (Radius 130 px), von denen mindestens einer mit dem Mittelpunkt höchstens **350 px** vom Spieler entfernt liegt (vorher 400; Fluchtweg ≤ 240 u bei 126 u/s ≈ 1,9 s < 2,5 s). Während des Tutti erleiden alle Stimmen 50 % Schaden.
 
 | Angriff | Form | Ankündigung | Schaden | Gegenstrategie |
 |---|---|---|---|---|
-| `tutti` | Arena ohne Pausenkreise | `critical` 3 Schläge (2,4 s) | 70 `soul` | in einen Pausenkreis; der Kanon setzt während des Tutti aus |
+| `tutti` | Arena ohne Pausenkreise | `critical` **4 Schläge** (2,5 s bei 96 BPM; vorher 3 Schläge à 0,8 s) | 70 `soul` | in einen Pausenkreis; der Kanon setzt während des Tutti aus |
 
-**Abgrundecho – `abyssal_chord`:** Zusätzliche Bahn (120 px), die **zwischen** zwei Schlägen trifft (Nachschlag), Ankündigung 2 Schläge, violett. 30 `corruption`. Einmal pro Takt.
+**Abgrundecho – `abyssal_chord`:** Zusätzliche Bahn (120 px), die **zwischen** zwei Schlägen trifft (Nachschlag), Ankündigung 2 Schläge (≥ 1,25 s), violett. 30 `corruption`. Einmal pro Takt.
 
 **Gegenstrategie gesamt:** Den Takt lernen und Schaden auf die Solostimme bündeln. In Phase 2 auf Konturen achten, in Phase 3 die Pausenkreise rechtzeitig ansteuern.
 
@@ -853,7 +895,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 **Arena – Herz des Abgrunds:** Radius 900 px um den Kern. Schwebende Trümmer am Rand (Dekoration). Die Arena verändert sich in Phase 2.
 
-**Startwerte:** Leben 104 000 · Tempo 0 (Kern) · Kontakt 22 `corruption` · Rüstung 25 · Resistenzen `corruption` 0,25, `radiant` −0,25 · Stagger-Schwelle 1 200 · 3 Phasen. Boss erscheint um 9:00, Mitternacht um 13:30 (Kanon 7.2).
+**Startwerte:** Leben 83 200 (vorher 104 000) · Tempo 0 (Kern) · Kontakt 22 `corruption` · Rüstung 25 · Resistenzen `corruption` 0,25, `radiant` −0,25 · Stagger-Schwelle 850 (vorher 1 200) · 3 Phasen. Boss erscheint um 9:00, Kampf 150–210 s, Run also ca. 12 Minuten (entschieden – DECISIONS Q18 a); Mitternacht um 13:30 (Kanon 7.2).
 
 **Echo-Regel:** The Origin greift Mechaniken der früheren Bosse auf und verzerrt sie (Kanon 5). Diese **Echos** sind dem Spieler bereits bekannt und zählen nicht als neue Mechanik. Jede Phase hat genau eine **eigene** neue Mechanik.
 
@@ -869,7 +911,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 | Angriff | Herkunft | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|---|
-| `shattered_ground` | eigen | 3 Arenasektoren (je 1/8 der Fläche, nie alle nebeneinander, nie der Kernbereich) stürzen ein und bleiben 12 s **brüchig** | `critical` 2,0 s | beim Einsturz 45 `corruption`; danach 10 `corruption` pro 0,5 s im brüchigen Sektor | 20 s | Sektor vor dem Einsturz verlassen |
+| `shattered_ground` | eigen | 3 Arenasektoren (je 1/8 der Fläche, nie alle nebeneinander, nie der Kernbereich) stürzen ein und bleiben 12 s **brüchig**; ein Sektor, in dem der Spieler steht, wird nur gewählt, wenn er höchstens 280 u vom Sektorrand entfernt ist (Fluchttempo 126 u/s) | `critical` **2,5 s** (vorher 2,0 s) | beim Einsturz 45 `corruption`; danach 10 `corruption` pro 0,5 s im brüchigen Sektor | 20 s | Sektor vor dem Einsturz verlassen |
 | `echo_verdict` | Blood Judge | Urteil der Ruhe (6 s), Speere 1,0 s | `major` 1,0 s | 40 `shadow` | 22 s | in Bewegung bleiben |
 | `echo_inhale` | Devourer | Sog zum Kern 2,5 s, 100 px/s, endet mit Kreis 260 px um den Kern | `major` 1,2 s | 60 `corruption` | 20 s | weglaufen |
 
@@ -878,7 +920,7 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 | Angriff | Herkunft | Form | Ankündigung | Schaden | Abklingzeit | Gegenstrategie |
 |---|---|---|---|---|---|---|
 | `hollow_spark` | eigen | folgt der Spielerspur (Radius 30 px) | dauerhaft sichtbar, Spur 2,5 s voraus | 30 `corruption` | – | nicht auf dem eigenen Weg zurücklaufen; Kreise statt Hin-und-her |
-| `echo_tutti` | Silent Choir | ganze Arena außer 3 Pausenkreisen (130 px) | `critical` 2,4 s | 75 `soul` | 25 s | Pausenkreis ansteuern, dabei den Schattenfunken nicht kreuzen |
+| `echo_tutti` | Silent Choir | ganze Arena außer 3 Pausenkreisen (130 px), einer mit dem Mittelpunkt ≤ 350 u vom Spieler und nicht auf der Spur des Schattenfunkens | `critical` 2,5 s | 75 `soul` | 25 s | Pausenkreis ansteuern, dabei den Schattenfunken nicht kreuzen |
 
 **Abgrundecho – `seven_crowns`:** Sieben Kronen der gefallenen Reiche fallen nacheinander auf die jeweils aktuelle Spielerposition (Kreise 100 px, je `major` 1,0 s, Abstand 0,4 s). 28 `corruption` je Treffer. Abklingzeit 20 s. Gegenstrategie: in Bewegung bleiben, die Kreise bilden eine Spur.
 
@@ -892,14 +934,14 @@ Becken aus Phase 1 bleiben bestehen; in der Klingenhaltung entstehen keine neuen
 
 Rahmen verbindlich aus `CORRUPTION_SYSTEM.md` Abschnitt 9. Hier stehen Werte und Verhalten.
 
-### 7.1 Abgrundbote (`abyss_herald`)
+### 7.1 Abgrundbote (`abyss_herald`) · **MVP** (Milestone 3, mit der Verderbnis)
 
 **Aussehen:** Eine hochgewachsene, hagere Gestalt in einem Mantel aus Rauch, mit einer zerbrochenen Krone aus schwarzer Flamme über dem Kopf und einer Sense aus erstarrter Dunkelheit.
 
 **Erscheinen** (Rahmen aus 9.1):
 - Solange Verderbnisstufe 3 oder 4 aktiv ist: das erste Mal 10 s nach Erreichen der Stufe, danach alle 75 s. Höchstens 3 pro Run, nie während des Bosskampfs.
-- 3 s vorher: eigener Ton und HUD-Hinweis mit Richtung. Er erscheint 600–800 px vom Spieler entfernt außerhalb des Sichtfelds.
-- **Ergänzende Regeln (Vorschlag):** Höchstens **1** Abgrundbote gleichzeitig; der 75-s-Takt startet nach seinem Tod neu. Kein neuer Abgrundbote ab 7:45 (Abgrund 8:15), damit er vor dem Boss besiegt werden kann. Ist ein Regionswächter aktiv, verschiebt sich das Erscheinen um bis zu 30 s. Lebt er noch, wenn sich die Arena schließt, verschwindet er ohne Beute.
+- 3 s vorher: eigener Ton und HUD-Hinweis mit Richtung (visuelles Gegenstück zum Ton, Kanon 8.6). Er erscheint außerhalb des Sichtfelds auf dem `edge_ring` (Sichtrand + 80 bis + 300 u, also 620–840 u ober- bzw. unterhalb oder 1 040–1 260 u seitlich; vorher 600–800 u, was bei 1920 × 1080 u seitlich im Bild läge, DR C05).
+- **Ergänzende Regeln** (in `CORRUPTION_SYSTEM.md` 9.1 übernommen): Höchstens **1** Abgrundbote gleichzeitig; der 75-s-Takt startet nach seinem Tod neu. Kein neuer Abgrundbote ab 7:45 (Abgrund 8:15), damit er vor dem Boss besiegt werden kann. Ist ein Regionswächter aktiv, verschiebt sich das Erscheinen um bis zu 30 s. Lebt er noch, wenn sich die Arena schließt, verschwindet er ohne Beute.
 - Er belegt einen reservierten Platz (Abschnitt 8.9) und erscheint deshalb auch bei vollem Gegnerlimit.
 
 **Werte:**
@@ -911,7 +953,9 @@ Rahmen verbindlich aus `CORRUPTION_SYSTEM.md` Abschnitt 9. Hier stehen Werte und
 | Kontakt | 12 `corruption`, Wachstum 0,19/min |
 | Rüstung / Resistenzen | 20 / `corruption` 0,25, `radiant` −0,25 (`abyssal`) |
 | Status | wie Elite (3.5) |
-| Funke | +10 (wie Elite, Annahme) |
+| Funke | +10 (wie Elite; entschieden – DECISIONS 4, E8) |
+| Essenz | 4 × `large` = 40, außerhalb des Budgets (PROGRESSION 2.3.2) |
+| Ziel | immer der Spieler; wählt keine Verbündeten, kein `target_lost` (9.5) |
 
 **Angriffe** (alle mindestens `major`-nah angekündigt, Rahmen „alle Angriffe angekündigt“):
 
@@ -923,9 +967,9 @@ Rahmen verbindlich aus `CORRUPTION_SYSTEM.md` Abschnitt 9. Hier stehen Werte und
 
 **Verhalten:** `hunt` – folgt dem Spieler gezielt (kein Schwarmverhalten, ignoriert Separation gegenüber normalen Gegnern, schiebt sie leicht beiseite). Wird nie über die Leinenregel versetzt, sondern nutzt `herald_shadowstep`.
 
-**Beute:** Verderbte Truhe (`chest_corrupted`): ein verderbtes Relikt (1 aus 2) und 25 % Chance auf 1 Funkenkern (Rahmen 9.1); Meta-Freischaltung verderbter Relikte (`CORRUPTION_SYSTEM.md` 8.2).
+**Beute:** Verderbte Truhe (`chest_corrupted`): ein verderbtes Relikt (1 aus 2) und 25 % Chance auf 1 Funkenkern (Rahmen 9.1); 15 % Chance auf ein Lore-Fragment (DECISIONS 4, V7/P7); Meta-Freischaltung verderbter Relikte (`CORRUPTION_SYSTEM.md` 8.2).
 
-### 7.2 Wiedergänger (`revenant`)
+### 7.2 Wiedergänger (`revenant`) · **MVP** (Milestone 3, mit der Verderbnis)
 
 Nur aus **Restless Dead** (`CORRUPTION_SYSTEM.md` 6.6).
 
@@ -935,7 +979,8 @@ Nur aus **Restless Dead** (`CORRUPTION_SYSTEM.md` 6.6).
 | Aufstehen | nach 2,0 s; violettes Glühen am Boden über die ganze Zeit (Ankündigung), danach 0,4 s Spawnschutz |
 | Werte | 50 % des **maximalen** Lebens des Originals, +20 % Tempo (Fairness-Deckel: höchstens 95 % des Spieler-Grundtempos, außer Ansturm/Teleport), gleicher Kontaktschaden, gleiche Angriffe und Ankündigungen |
 | Darstellung | Original-Sprite mit violetter Färbung und dunklem Umriss |
-| Beute | doppelte Essenz des Originals; keine weiteren Drops |
+| Beute | doppelte Essenz des Originals (doppelte `essence_drop`-Liste, außerhalb des Budgets, PROGRESSION 2.3.2); keine weiteren Drops |
+| Ziel | wie das Original (normaler Gegner: Verbündete wählbar, `target_lost` möglich, 9.5) |
 | Grenzen | erhebt sich nicht erneut; zählt zum Gegnerlimit; ist das Limit für normale Gegner erreicht, erhebt sich niemand; während des Bosskampfs keine Wiedergänger |
 | Necromancer | beim zweiten Tod garantiert eine Leiche (`CORRUPTION_SYSTEM.md` 6.6) – Ereignis `enemy_killed` mit Merkmal `is_revenant` |
 | Rolle in den Daten | `revenant`, Verweis auf `source_enemy_id` |
@@ -946,7 +991,7 @@ Die Boss-Varianten stehen bei jedem Boss (6.2–6.7). Zusammenfassung:
 
 | Boss | Variante | Kurzbeschreibung |
 |---|---|---|
-| `bone_king` | `black_marrow` | Knochenwelle hinterlässt 3 s Abgrunddornen |
+| `bone_king` | `black_marrow` (**MVP**, Milestone 3) | Knochenwelle hinterlässt 3 s Abgrunddornen |
 | `fallen_queen` | `abyssal_undertow` | neue Becken ziehen zur Mitte |
 | `blood_judge` | `sentence_of_the_abyss` | Countdown-Mal, dann Pfahlring mit 2 Lücken |
 | `devourer` | `abyss_vomit` | 3 Abgrundklumpen als Zonen, fressbar für +2 Sättigung |
@@ -1010,6 +1055,7 @@ while budget ≥ 1 and alive_normal < alive_max and alive_total < cap_normal:
 ```
 
 - Zufall läuft über einen **Seed-RNG** des Runs (deterministisch testbar).
+- Der Direktor liest die Zeit aus der zentralen Spielzeit (globaler Zeitfaktor, DECISIONS Q22); er hat keine eigene Uhr.
 - Werte (Leben, Schaden) werden beim Spawn mit `t` als Schnappschuss berechnet (2.1).
 - `budget` wird bei 2 × `rate` gedeckelt, damit nach Pausen keine Lawine entsteht.
 
@@ -1017,32 +1063,32 @@ while budget ≥ 1 and alive_normal < alive_max and alive_total < cap_normal:
 
 | ID | Beschreibung | Regeln |
 |---|---|---|
-| `edge_ring` | einzelner Gegner auf einem Ring knapp außerhalb des Sichtfelds | Abstand: Sichtrand + 80 px bis Sichtrand + 300 px; 60 % in Laufrichtung des Spielers (±60°), sonst gleichverteilt; nicht in Hindernissen |
+| `edge_ring` | einzelner Gegner auf einem Band knapp außerhalb des Sichtfelds | Abstand: Sichtrand + 80 u bis Sichtrand + 300 u, gemessen am Rechteck 1920 × 1080 u (seitlich 1 040–1 260 u, ober-/unterhalb 620–840 u vom Spieler; DR C05); 60 % in Laufrichtung des Spielers (±60°), sonst gleichverteilt; nicht in Hindernissen |
 | `cluster` | Gruppe von 4–8 an einem Punkt des Rings | Gruppe hat gemeinsame Startrichtung |
 | `flock` | Gruppe mit Anführer und festen Versätzen (z. B. `bog_wisp`, `carrion_crow`) | Nur der Anführer berechnet Steuerung; Folger übernehmen sie mit Versatz |
 | `line` | Phalanx aus 6 nebeneinander (Abstand 40 px), senkrecht zur Richtung zum Spieler | R3 |
-| `encircle` | voller Ring um den Spieler, Radius = Sichtrand − 40 px, eine Lücke von 30° | nur Horde-Ereignis; Ankündigung: Bodenrisse 1,0 s, Gegner erscheinen mit 0,6 s Spawnanimation |
+| `encircle` | voller Ring um den Spieler, Radius **500 u** (halbe Sichthöhe − 40 u, damit der ganze Ring sichtbar ist; vorher 410 u bei 1600 × 900), eine Lücke von 30° (≈ 260 u Bogen) | nur Horde-Ereignis; Ankündigung: Bodenrisse 1,0 s, Gegner erscheinen mit 0,6 s Spawnanimation |
 | `grave_burst` | Erscheinen aus dem Boden im Sichtfeld | nur `swarm`; Ankündigung 0,6 s; ≥ 220 px vom Spieler; max. 8 gleichzeitig |
 | `beat_edge` | wie `edge_ring`, aber nur auf Schlag 1 eines Takts | R5 |
 | `rift_tear` | Riss knapp innerhalb des Sichtrands (40 px), Ankündigung 1,0 s, 3–6 Gegner | R6, ≥ 300 px vom Spieler |
 
-**Leinenregel (Recycling):** Ein normaler Gegner, der länger als 3 s weiter als 1,6 × Sichtradius vom Spieler entfernt ist, wird an eine neue `edge_ring`-Position in Laufrichtung versetzt (Leben bleibt erhalten). Elites werden genauso versetzt, aber mit sichtbarem Erscheinen. Das vermeidet Gegnerfriedhöfe hinter dem Spieler und hält die Dichte dort, wo gespielt wird.
+**Leinenregel (Recycling):** Ein normaler Gegner, der länger als 3 s weiter als 1,6 × Sichtradius (Sichtradius = halbe Diagonale ≈ 1 100 u, also **1 760 u**; vorher ≈ 1 470 u) vom Spieler entfernt ist, wird an eine neue `edge_ring`-Position in Laufrichtung versetzt (Leben bleibt erhalten). Elites werden genauso versetzt, aber mit sichtbarem Erscheinen. Das vermeidet Gegnerfriedhöfe hinter dem Spieler und hält die Dichte dort, wo gespielt wird.
 
-### 8.5 Wellenplan Region 1 (`lost_forest`)
+### 8.5 Wellenplan Region 1 (`lost_forest`) · **MVP**
 
-Entlang der Zeitleiste aus `GAME_DESIGN.md` 7.2. Gegnerzahlen sind aktive **normale** Gegner (ohne Elites, Regionswächter, Abgrundbote). Dichte R1 = 1,0.
+Entlang der Zeitleiste aus `GAME_DESIGN.md` 7.2 (Run ca. 10 Minuten, entschieden – DECISIONS Q18 a). Gegnerzahlen sind aktive **normale** Gegner (ohne Elites, Regionswächter, Abgrundbote). Dichte R1 = 1,0. Raten an das Essenz-Budget aus `PROGRESSION_SYSTEM.md` 2.3 angepasst (DR C11; vorherige Raten in Klammern).
 
 | # | Abschnitt | Zeit | aktiv min → max | Rate/s | Zusammensetzung (Gewichte) | Muster | Rollen-Obergrenzen |
 |---|---|---|---|---|---|---|---|
 | 1 | I-a Erwachen | 0:00–0:40 | 8–20 → 15–25 | 1,0 | `rootling` 100 | `edge_ring` 100 | – |
-| 2 | I-b Erwachen | 0:40–1:30 | 15–25 → 30–45 | 1,8 | `rootling` 70, `bog_wisp` 30 | `edge_ring` 70, `flock` 30 | – |
-| 3 | II-a Andrang | 1:30–2:30 | 35–50 → 45–65 | 2,5 | `rootling` 55, `bog_wisp` 20, `thorn_spitter` 13, `antler_hound` 12 | `edge_ring` 70, `cluster` 20, `flock` 10 | `ranged` ≤ 8, `charger` ≤ 6 |
-| 4 | II-b Andrang | 2:30–3:00 | 45–65 → 50–70 | 2,5 | wie II-a | wie II-a | wie II-a |
-| 5 | III-a Schwarmflut | 3:00–3:45 | 55–75 → 75–100 | 3,5 | `rootling` 40, `barrow_skeleton` 15, `bog_wisp` 12, `hollow_woodsman` 13, `thorn_spitter` 10, `antler_hound` 10 | `edge_ring` 60, `cluster` 20, `flock` 10, `grave_burst` 10 | `ranged` ≤ 12, `charger` ≤ 8, `brute` ≤ 10 |
-| 6 | III-b Schwarmflut | 3:45–4:30 | 75–100 → 85–110 | 4,0 | wie III-a + `fog_weaver` 4 | wie III-a | + `support` ≤ 4 |
-| 7 | IV-a Belagerung | 5:00–6:00 | 85–110 → 100–120 | 4,5 | `rootling` 35, `barrow_skeleton` 12, `bog_wisp` 12, `hollow_woodsman` 15, `thorn_spitter` 12, `antler_hound` 10, `fog_weaver` 4 | wie III-a | `ranged` ≤ 20 %, `charger` ≤ 12, `brute` ≤ 18, `support` ≤ 4 |
-| 8 | IV-b Belagerung | 6:00–7:00 | 100–120 → 110–130 | 5,0 | wie IV-a | wie IV-a | wie IV-a |
-| 9 | V Letzte Finsternis | 7:00–8:15 | 115–135 → 130–150 | 6,0 | `rootling` 33, `barrow_skeleton` 12, `bog_wisp` 10, `hollow_woodsman` 17, `thorn_spitter` 14, `antler_hound` 10, `fog_weaver` 4 | `edge_ring` 55, `cluster` 25, `flock` 10, `grave_burst` 10 | wie IV-a |
+| 2 | I-b Erwachen | 0:40–1:30 | 15–25 → 30–45 | 1,9 (1,8) | `rootling` 70, `bog_wisp` 30 | `edge_ring` 70, `flock` 30 | – |
+| 3 | II-a Andrang | 1:30–2:30 | 35–50 → 45–65 | 2,6 (2,5) | `rootling` 55, `bog_wisp` 20, `thorn_spitter` 13, `antler_hound` 12 | `edge_ring` 70, `cluster` 20, `flock` 10 | `ranged` ≤ 8, `charger` ≤ 6 |
+| 4 | II-b Andrang | 2:30–3:00 | 45–65 → 50–70 | 2,6 (2,5) | wie II-a | wie II-a | wie II-a |
+| 5 | III-a Schwarmflut | 3:00–3:45 | 55–75 → 75–100 | 3,2 (3,5) | `rootling` 40, `barrow_skeleton` 15, `bog_wisp` 12, `hollow_woodsman` 13, `thorn_spitter` 10, `antler_hound` 10 | `edge_ring` 60, `cluster` 20, `flock` 10, `grave_burst` 10 | `ranged` ≤ 12, `charger` ≤ 8, `brute` ≤ 10 |
+| 6 | III-b Schwarmflut | 3:45–4:30 | 75–100 → 85–110 | 3,8 (4,0) | wie III-a + `fog_weaver` 4 | wie III-a | + `support` ≤ 4 |
+| 7 | IV-a Belagerung | 5:00–6:00 | 85–110 → 100–120 | 4,6 (4,5) | `rootling` 35, `barrow_skeleton` 12, `bog_wisp` 12, `hollow_woodsman` 15, `thorn_spitter` 12, `antler_hound` 10, `fog_weaver` 4 | wie III-a | `ranged` ≤ 20 %, `charger` ≤ 12, `brute` ≤ 18, `support` ≤ 4 |
+| 8 | IV-b Belagerung | 6:00–7:00 | 100–120 → 110–130 | 5,2 (5,0) | wie IV-a | wie IV-a | wie IV-a |
+| 9 | V Letzte Finsternis | 7:00–8:15 | 115–135 → 130–150 | 6,6 (6,0) | `rootling` 33, `barrow_skeleton` 12, `bog_wisp` 10, `hollow_woodsman` 17, `thorn_spitter` 14, `antler_hound` 10, `fog_weaver` 4 | `edge_ring` 55, `cluster` 25, `flock` 10, `grave_burst` 10 | wie IV-a |
 | 10 | Vorbote | 8:15–8:30 | 0 → 0 | 0 | – | – | – |
 
 **Ereignisse Region 1:**
@@ -1052,7 +1098,7 @@ Entlang der Zeitleiste aus `GAME_DESIGN.md` 7.2. Gegnerzahlen sind aktive **norm
 | 2:00 | Verderbnis-Altar 1 | (`CORRUPTION_SYSTEM.md`) | – | – |
 | 2:30 | Elite 1 | `rotbark_colossus` (`edge_ring`, sichtbares Erscheinen) | ×0,8 bis zum Tod | Atempause 15 s, ×0,6 |
 | 3:45 | Horde | `encircle`: 36 `rootling` + 6 `barrow_skeleton`, Radius Sichtrand − 40 px | ×0,5 während 10 s | Atempause 15 s, ×0,5 |
-| 4:30 | Regionswächter | `barrow_warden` | ×0,3 (Kanon) | Atempause 20 s, ×0,5; danach Altar 2 (spätestens 5:30) |
+| 4:30 | Regionswächter | `barrow_warden` | ×0,3 (Kanon) | Atempause 20 s, ×0,6 (vorher ×0,5); danach Altar 2 (spätestens 5:30) |
 | 5:45 | Elite 2 | `wisp_matron` | ×0,8 | Atempause 15 s, ×0,6 |
 | 6:00 | Regionsereignis | Nebelwand (40 s) | ×1,0, Spawns am Nebelrand | – |
 | 6:30 | Verderbnis-Altar 3 | | | |
@@ -1071,22 +1117,34 @@ Regeln:
 | Abschnitt | Dauer | Simulation „alles stirbt sofort“ (Rate bzw. Nachfüllrate) | Simulation „nichts stirbt“ (bis Obergrenze) |
 |---|---|---|---|
 | I-a | 40 s | 40–80 | 25 |
-| I-b | 50 s | 90–180 | 45 |
-| II-a + II-b | 90 s | 200–410 (abzgl. Elite-Phase) | 70 |
-| III-a | 45 s | 158–315 | 100 |
+| I-b | 50 s | 95–190 | 45 |
+| II-a + II-b | 90 s | 234–468 (abzgl. Elite-Phase) | 70 |
+| III-a | 45 s | 144–288 | 100 |
 | Horde | – | 42 | 42 (zusätzlich, über Obergrenze bis zum Gegnerlimit) |
-| III-b | 45 s | 135–360 (abzgl. Atempause) | 110 |
-| Regionswächter (≈ 35 s) | 35 s | 40–85 | 110 |
-| IV-a + IV-b | 120 s | 510–1 140 | 130 |
-| V | 75 s | 400–900 | 150 |
-| **Summe bis 8:15** | | **≈ 1 600–3 500** | – |
+| III-b | 45 s | 171–342 (abzgl. Atempause) | 110 |
+| Regionswächter (≈ 35 s) | 35 s | 40–80 | 110 |
+| IV-a + IV-b | 120 s | 588–1 176 | 130 |
+| V | 75 s | 495–990 | 150 |
+| **Summe bis 8:15** | | **≈ 1 850–3 650** | – |
 
-Ein durchschnittlicher Run liegt erwartungsgemäß bei 1 800–2 300 Kills normaler Gegner. XP-Mengen pro Gegner stimmt `PROGRESSION_SYSTEM.md` auf die Level-Kurve (Kanon 9.2) ab.
+**Essenz-Abgleich R1** (entschieden – DR C11; Mengen und Budget: `PROGRESSION_SYSTEM.md` 2.3, Rollenwerte `swarm` 1, `ranged`/`charger`/`support` 2, `brute` 4, Zeitfaktor ab 6:00 ×1,25, ab 7:00 ×1,5). Modell: Referenz-Build tötet alles, was über der Mitte des Zielkorridors `alive_min…alive_max` liegt; Ereignis-Multiplikatoren wie oben; Elite-TTK ~11 s, Regionswächter ~35 s; im Vorboten wird die Hälfte des Restbestands getötet; Pickups vollständig eingesammelt.
+
+| Minute | 0–1 | 1–2 | 2–3 | 3–4 | 4–5 | 5–6 | 6–7 | 7–8 | 8:00–8:30 | Summe |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kills normaler Gegner (Soll PROGRESSION) | 56 (50) | 113 (120) | 123 (125) | 184 (180) | 122 (140) | 193 (215) | 279 (270) | 306 (285) | 152 (175) | **≈ 1 530** (1 550–1 650) |
+| Essenz inkl. Elites/Wächter (Soll) | 56 (52) | 130 (135) | 194 (198) | 268 (261) | 196 (353) | 491 (412) | 597 (588) | 901 (857) | 407 (473) | ≈ 3 240 (3 329) |
+| Abweichung kumuliert | +8 % | 0 % | −1 % | 0 % | −15 % | −5 % | −3 % | −1 % | −3 % | |
+
+- Level 15 bei **4:00**, Level 20 bei 5:54, Level 25 bei 7:18, Level 29 bei 8:30 – Abnahme PROGRESSION 2.3.6 erfüllt (Level 15 bei 4:00 ± 0:20, Level 28–32 bei 8:30).
+- Minute 3–4 (DR C11, PROGRESSION: vorher ≈ +25 % im einfachen Überschlag „Kills ≈ Rate“): III-a 3,5 → 3,2 und III-b 4,0 → 3,8. Im Bestandsmodell liegt die Minute jetzt bei +3 %; im einfachen Überschlag bleibt ein Rest von etwa +20 %, weil dort der Aufbau des aktiven Bestands (~35 Gegner in dieser Minute) als Kills zählt. Maßgeblich ist die Seed-Simulation (10).
+- Die Delle 4–5 / Spitze 5–6 entsteht, weil der Regionswächter um ~5:05 stirbt (seine 120 Essenz fallen in Minute 5–6). Kumuliert bleibt der Plan innerhalb ±15 %. Die Atempause nach dem Wächter ist deshalb ×0,6 statt ×0,5.
+- Ein durchschnittlicher Run liegt damit bei **≈ 1 500–1 650 Kills** normaler Gegner bis 8:30 (vorher geschätzt 1 800–2 300).
+- Gewollte Ausnahmen außerhalb des Budgets: Blutmond (R3, +30 %), Abgrundbote (40), Wiedergänger (doppelte Essenz), Boss-Adds (PROGRESSION 2.3.2).
 
 ### 8.6 Regeln für die Regionen 2–6
 
 1. **Gleiche Zeitleiste**, gleiche Abschnitte und Ereigniszeitpunkte wie Region 1 (Kanon 7.2). Abweichungen nur für den Abgrund (8.7).
-2. **Dichte:** Alle `alive_*`-Werte und Raten × `density_mult` der Region (1,1 / 1,2 / 1,3 / 1,4 / 1,5). Spitze R6: 150 × 1,5 = 225 aktive normale Gegner (unter dem Limit von 280, 8.9).
+2. **Dichte:** Alle `alive_*`-Werte und Raten × `density_mult` der Region (1,1 / 1,2 / 1,3 / 1,4 / 1,5). Spitze R6: 150 × 1,5 = 225 aktive normale Gegner (unter dem Limit von 280, 8.9). Die Essenz pro Kill sinkt über den Regionsfaktor `essence_region_mult` = 1 ÷ Dichte (PROGRESSION 2.3.3); das Budget bleibt in allen Regionen gleich.
 3. **Zusammensetzung nach Rollenschablone.** Jede Region füllt die Rollen mit ihren Gegnern aus Abschnitt 5:
 
 | Abschnitt | `swarm` | `swarm` (`fast`) | `brute` | `ranged` | `charger` | `support` |
@@ -1117,11 +1175,15 @@ Der Boss erscheint um **9:00** (Kanon 7.2). Abweichungen gegenüber 8.5:
 | 9:00 | Boss `the_origin` |
 | 13:30 | Mitternacht |
 
+Run-Länge: Boss um 9:00 plus 150–210 s Kampf = ca. 12 Minuten (entschieden – DECISIONS Q18 a).
+
+**Essenz-Abgleich Abgrund** (PROGRESSION 2.3.5, Soll 8:00–9:00 = 1 040 Essenz, ≈ 575 Kills): Mit den Raten aus 8.5 (× Dichte 1,5, Essenz × 0,67) und der Horde um 8:00 ergibt das Bestandsmodell **≈ 1 000 Essenz** (−3 %) aus **≈ 595 Kills** in 8:00–9:00; kumuliert bis 9:00 ≈ 3 840 Essenz → Level ≈ 31–32 (Ziel 32, Toleranz 30–34).
+
 ### 8.8 Enrage-Regeln
 
 | Situation | Auslöser | Wirkung |
 |---|---|---|
-| **Mitternacht** (Boss) | 11:30 (Abgrund 13:30) im Bosskampf | Boss +50 % Schaden, +25 % Tempo; Add-Abklingzeiten −25 %; Ankündigungen unverändert; Schadensdeckel 60 % (siehe K3). Kein Sofort-Tod |
+| **Mitternacht** (Boss) | 11:30 (Abgrund 13:30) im Bosskampf | Boss +50 % Schaden, +25 % Tempo; Add-Abklingzeiten −25 %; Ankündigungen und Bosstakt unverändert; Schadensdeckel 60 % (entschieden – Kanon 9.5, DR C07). Kein Sofort-Tod |
 | **Wut des Regionswächters** | 90 s nach seinem Erscheinen | Spawnrate wieder ×1,0; Wächter +25 % Angriffstempo |
 | **Wut-Phase des Regionswächters** | ≤ 50 % Leben | eine Wertänderung pro Wächter (Abschnitt 5) |
 | **Elite-Unruhe** (Vorschlag) | Elite lebt länger als 60 s | Spawnrate wieder ×1,0 (keine Belohnung fürs Hinhalten) |
@@ -1136,7 +1198,8 @@ Abstimmung mit dem Performance Engineer; Zielleistung 60 FPS bei 300 aktiven Geg
 | davon normale Gegner + Wiedergänger + Horde | ≤ **280** |
 | reservierte Plätze (Elites, Regionswächter, Abgrundbote, Boss, Boss-Adds) | **20** |
 | Boss-Adds gleichzeitig | ≤ 16 |
-| Gegnerische Projektile | ≤ 200 (Pool), pro Gegner ≤ 3 |
+| Gegnerische Projektile | ≤ 200 im Normalbetrieb, pro Gegner ≤ 3; Pool-Obergrenze 250 (`COMBAT_SYSTEM.md` 7.7); werden an Hindernissen aufgelöst (Q20 a) |
+| Zielwahl Verbündete (9.5) | gestaffelt alle 1,0 s je Gegner; höchstens 6 Angreifer je Verbündetem |
 | Bodenmarken (Ankündigungen) | ≤ 64 |
 | Gegnerische Zonen (Pfützen, brennender Boden, Becken) | ≤ 40; älteste läuft zuerst aus |
 | Todeseffekte gleichzeitig | ≤ 40, darüber vereinfachte Variante |
@@ -1197,9 +1260,10 @@ ATTACKING ──(active_time abgelaufen)──► RECOVERING
 RECOVERING ──(recovery abgelaufen)──► MOVING
 jeder Zustand ──(stun/freeze/fear)──► DISABLED ──(Ende)──► MOVING   // Abklingzeit des abgebrochenen Angriffs halbiert
 jeder Zustand ──(Leben ≤ 0)──► DYING ──(Todeseffekt)──► POOLED
+MOVING/RECOVERING ──(causes_target_lost / untargetable)──► TARGET_LOST ──(Dauer abgelaufen)──► MOVING   // 9.5
 ```
 
-Gegner ohne Angriff (`swarm`, `support`) kennen nur `SPAWNING`, `MOVING`, `DISABLED`, `DYING`, `POOLED`.
+Gegner ohne Angriff (`swarm`, `support`) kennen nur `SPAWNING`, `MOVING`, `TARGET_LOST`, `DISABLED`, `DYING`, `POOLED`. Das aktuelle Ziel (Spieler oder Verbündeter, 9.5) ist ein Feld des Gegners, kein eigener Zustand.
 
 ### 9.3 Zustandsmaschine von Elites, Regionswächtern und Bossen
 
@@ -1222,7 +1286,7 @@ Parallel:
 3. Gewichtete Ziehung über den Seed-RNG.
 4. Ist kein Kandidat verfügbar: `IDLE/MOVE` bis zur nächsten Prüfung (0,25 s).
 
-**Sicherheitsprüfung:** Vor dem Start einer Ankündigung prüft der Planer, ob zusammen mit den laufenden Ankündigungen eine sichere Fläche existiert, die der Spieler mit 90 % seines Grundtempos innerhalb der kürzesten verbleibenden Ankündigungsdauer erreichen kann. Wenn nicht, wird der Angriff zurückgestellt.
+**Sicherheitsprüfung:** Vor dem Start einer Ankündigung prüft der Planer, ob zusammen mit den laufenden Ankündigungen eine sichere Fläche existiert, die der Spieler **ohne `dash`** mit dem Fluchttempo **126 u/s** (Grundtempo mit −30 % Verlangsamung × 0,9; Regel 1.4.3, DECISIONS Q6) innerhalb der kürzesten verbleibenden Ankündigungsdauer erreichen kann; aktive Zugeffekte werden dabei abgezogen. Wenn nicht, wird der Angriff zurückgestellt oder (bei `duration_by_distance`) die Ankündigung verlängert.
 
 ### 9.4 Staffelung der Updates
 
@@ -1237,11 +1301,46 @@ Parallel:
 | Leinenregel | alle 0,5 s | 8.4 |
 | Spawn-Direktor | alle 0,25 s | 8.3 |
 | Bosse, Regionswächter, Elites, Abgrundbote | jeder Frame | wenige Instanzen |
+| Zielwahl (Spieler oder Verbündeter, 9.5) | alle 1,0 s je Gegner, über 10 Gruppen verteilt | Abfrage über das räumliche Raster; nur wenn Verbündete mit `targetable: true` existieren |
 
 Weitere Regeln:
 - Gegner kommen aus **Pools** pro Gegnertyp (vorgewärmt mit 20 Instanzen, Wachstum bis zum Limit). Im Game Loop werden keine Objekte erzeugt.
 - Keine Allokationen pro Frame (Vektoren wiederverwenden), keine Closures im heißen Pfad.
 - Gegnerlogik (Zustandsmaschinen, Direktor, Planer) ist reine Logik ohne Phaser-Abhängigkeit und damit ohne Spielwelt testbar.
+
+### 9.5 Zielmodell: Spieler, Verbündete und Zielverlust
+
+Entschieden – DR C10 (Schnittstelle zu `COMBAT_SYSTEM.md` 12.2 `ally` und 12.4 `causes_target_lost`, `untargetable`, `blocks_enemies`; MAGIC A5/A6, CLASS A-C3, A-M6). Gilt ab dem MVP; im MVP gibt es nur wenige Verbündete, das Modell ist trotzdem vollständig.
+
+**Wer darf was:**
+
+| Gegner | Ziel Spieler | Verbündete wählen | `target_lost` |
+|---|---|---|---|
+| normale Gegner, Wiedergänger | ja (Standard) | ja | ja |
+| `elite` | ja (Standard) | ja | nein (immun) |
+| `abyss_herald` | immer | nein | nein |
+| `miniboss`, `boss` | immer | nein – nur über eigene Mechaniken (Flächenangriffe treffen Verbündete mit) | nein |
+
+**Verbündete:** Nur Verbündete mit `targetable: true` (Daten des `ally`, COMBAT 12.2) sind wählbar: Zauber-Beschwörungen, Gefährten (Hund des Hunters), Gebundene, Trugbilder. Waffen-Beschwörungen sind nie angreifbar (`targetable: false`; DECISIONS 4, COMBAT C6). `aggro_weight` (Startwert 0,5; Spott-Effekte bis 2,0) steht in den Daten des Verbündeten.
+
+**Zielwahl** (alle 1,0 s, gestaffelt, 9.4):
+1. Kandidaten: der Spieler und alle angreifbaren Verbündeten im Umkreis von **300 u** um den Gegner.
+2. Wertung: `score = aggro_weight ÷ max(Abstand, 50 u)`; der Spieler hat `aggro_weight` 1,0. Ein Verbündeter wird nur gewählt, wenn sein Wert den des Spielers übersteigt.
+3. **Höchstens 6 Gegner** greifen denselben Verbündeten gleichzeitig an (weitere bleiben beim Spieler); das verhindert, dass ein Verbündeter den ganzen Schwarm bindet, und begrenzt die Kosten.
+4. Fernkämpfer wählen Verbündete nur, wenn diese auf dem Bildschirm sind (Regel 1.4.6).
+5. Ein Gegner behält ein gewähltes Ziel mindestens 2,0 s (kein Flackern), außer das Ziel stirbt, wird `targetable: false` oder ist weiter als 600 u entfernt.
+6. Das Ziel wird als Pool-Index mit Generationszähler gespeichert; stirbt oder verschwindet der Verbündete, fällt der Gegner sofort auf den Spieler zurück.
+
+**Regeln für Angriffe auf Verbündete:** Gleiche Ankündigungen wie gegen den Spieler (Marken sind immer sichtbar). Kontaktschaden gegen den Spieler entsteht weiterhin bei Berührung, auch wenn der Gegner einen Verbündeten verfolgt. Schaden an Verbündeten regelt COMBAT; die Fairness-Deckel aus 2.4 gelten nur für den Spieler.
+
+**Zielverlust (`target_lost`)** – ausgelöst durch einen Buff mit `causes_target_lost` (z. B. `night_shroud`, Spiegelflucht, Schattenreigen) oder während `untargetable` des Spielers:
+- Betroffen sind nur normale Gegner (und Wiedergänger), die den **Spieler** als Ziel haben; Gegner mit einem Verbündeten als Ziel behalten es.
+- Der Gegner läuft zur **letzten bekannten Position** des Spielers (Position beim Auslösen) und kreist dort langsam (Radius 80 u, 50 % Tempo), bis die Dauer aus dem Effekt (`duration`) endet.
+- Keine neuen Angriffe auf den Spieler; bereits laufende Ankündigungen werden an ihrer markierten Stelle zu Ende geführt (die Marke steht schon). Kontaktschaden bei Berührung bleibt.
+- Während `target_lost` darf der Gegner Verbündete wählen (Zielwahl oben).
+- Elites, Abgrundbote, Regionswächter und Bosse sind nicht betroffen. Bei `untargetable` (max. 1,5 s, COMBAT 12.4) zielen sie auf die letzte bekannte Position; ihre Treffer werden während `untargetable` verworfen.
+
+**Wall (`blocks_enemies`, COMBAT 12.4):** Wälle sind für normale Gegner (und bei `categories: [normal, elite]` für Elites) Hindernisse im Bewegungsraster; sie umgehen sie wie Kartenhindernisse. Regionswächter und Bosse ignorieren Wälle. Höchstens 3 Wälle gleichzeitig.
 
 ---
 
@@ -1257,8 +1356,19 @@ Für den QA & Test Engineer (Werkzeug laut Skill `testing-strategy`).
 - Endschaden aller Angriffe nach Region und Zeit unter den Deckeln aus 2.4.
 - Jeder `composition`-Eintrag verweist auf einen existierenden Gegner der Region; Rollen-Einführung laut Abschnitt 4 (keine `brute` vor Abschnitt III usw.).
 - Jede Bossphase hat höchstens eine Mechanik mit Merkmal `new_mechanic: true`.
+- `critical`-Angriffe haben `staggerable: false`; `stagger_threshold` und `stagger_escalation` sind bei jedem `miniboss`/`boss` gesetzt.
+- Taktgebundene Angriffe: `telegraph.beats` × Schlagdauer der Phase ≥ Mindestdauer der Klasse bei jedem BPM-Wert (72/84/96, Region 72).
+- `projectile`-Angriffe haben `blocked_by_obstacles: true`, außer dokumentierte Ausnahmen.
+- Jeder Zugeffekt ≤ 120 u/s; kein Angriff verschiebt den Spieler vom Gegner weg.
+- **Vermeidbarkeit ohne `dash`:** Für jeden Angriff ist der längste Fluchtweg (aus Form, Bedingungen, Gnadenrand 90 %) ÷ 126 u/s ≤ Ankündigungsdauer (Datentest mit Grenzfällen; DECISIONS Q6).
+- `essence_drop` entspricht dem Rollenstandard aus PROGRESSION 2.3.2 (Abweichungen nur dokumentiert).
+- `keep_range`-Maximum ≤ 500 u.
 
-**Time-to-Kill-Simulation:** Mit der Referenz-DPS-Kurve (Kanon 9.3) liegen alle Rollen in ihren Zielfenstern (Tabelle 2.5), Regionswächter R1 25–40 s, Bone King 60–90 s.
+**Time-to-Kill-Simulation:** Mit der Referenz-DPS-Kurve (Kanon 9.3) und Rüstung gegen alle Schadensarten (Q20 b) liegen alle Rollen in ihren Zielfenstern (Tabelle 2.5), Regionswächter R1 25–40 s, Bone King 60–90 s. `swarm` fällt bis 2:00 mit einem Treffer der Startwaffe auf Stufe 2.
+
+**Stagger-Simulation** (mit COMBAT 7.6): Referenz-Betäubungsbuild staggert Bone King im Mittel alle 25–35 s, ohne Betäubungsquelle nie; Regionswächter R1 ein- bis zweimal pro Kampf.
+
+**Essenz-Simulation** (mit PROGRESSION 2.3.6): Seed-Simulation R1 trifft das Budget kumuliert ±15 %; Level 15 bei 4:00 ± 0:20, Level 28–32 bei 8:30; Abgrund Level 30–34 bei 9:00. Blutmond, Abgrundbote und Wiedergänger dabei abgeschaltet.
 
 **Wellenplan:**
 - Deterministische Simulation mit Seed: Spawnzahlen pro Abschnitt im Fenster der Tabelle 8.5.
@@ -1273,7 +1383,14 @@ Für den QA & Test Engineer (Werkzeug laut Skill `testing-strategy`).
 - Boss: Übergänge `INTRO → PHASE_ACTIVE → PHASE_TRANSITION → … → DEFEATED`; Schaden über eine Schwelle hinaus verfällt; im Phasenwechsel unverwundbar; Stagger nur bei staggerbaren Angriffen.
 - Mitternacht greift genau um 11:30 (13:30), verändert keine Ankündigungsdauer.
 - Abgrundecho: +15 % Leben nur bei Stufe 4 beim Erscheinen; Variante bei Erscheinen oder Phasenwechsel.
-- Planer startet nie mehr als 2 gleichzeitige Großangriffe; Sicherheitsprüfung findet immer eine sichere Fläche.
+- Planer startet nie mehr als 2 gleichzeitige Großangriffe; Sicherheitsprüfung findet immer eine sichere Fläche (mit 126 u/s, ohne `dash`).
+- Stagger: Eskalation ×1,5 bleibt über Phasenwechsel; volle Leiste während `critical`/Phasenwechsel löst direkt danach aus.
+- Silent Choir: Tempowechsel 72 → 84 → 96 BPM nur im Phasenwechsel; Mitternacht ändert das BPM nicht.
+
+**Zielmodell (9.5):**
+- Normale Gegner wählen einen Verbündeten nur bei höherem Wert als der Spieler; höchstens 6 Angreifer je Verbündetem; Rückfall auf den Spieler beim Tod des Verbündeten im selben Takt.
+- `target_lost`: normale Gegner laufen zur letzten bekannten Position und starten keine neuen Angriffe; Elites, Abgrundbote, Regionswächter, Bosse unverändert.
+- Waffen-Beschwörungen werden nie gewählt.
 
 **Sondergegner:**
 - Abgrundbote: erstes Erscheinen 10 s nach Stufe 3, dann 75 s, max. 3, max. 1 gleichzeitig, nicht im Bosskampf, nicht nach 7:45; Ankündigung 3 s vorher; Beute `chest_corrupted`.
@@ -1282,7 +1399,8 @@ Für den QA & Test Engineer (Werkzeug laut Skill `testing-strategy`).
 **Fairness:**
 - Stillstand-Test R1 5:00: Tod nach 5–8 s.
 - Fernkämpfer feuern nicht außerhalb des Bildschirms.
-- Spawns im Sichtfeld haben Ankündigung und Mindestabstand 220 px.
+- Spawns im Sichtfeld haben Ankündigung und Mindestabstand 220 px; `edge_ring`-Spawns liegen außerhalb der Sichtfläche 1920 × 1080 u.
+- Gegnerprojektile enden an Hindernissen.
 - Ereignis „Boss-Großangriff angekündigt“ wird für Madness gesendet.
 
 **Performance (mit dem Performance Engineer):** Stresstest mit 300 aktiven Gegnern, 200 Projektilen und 64 Marken bei 60 FPS auf dem Referenzlaptop; keine Allokationen im Gegner-Update.
@@ -1291,23 +1409,23 @@ Für den QA & Test Engineer (Werkzeug laut Skill `testing-strategy`).
 
 ## 11. Annahmen über andere Systeme
 
-| # | Annahme | Betrifft | Besitzer |
-|---|---|---|---|
-| A1 | Spieler-Grundtempo **200 px/s**; alle Gegnertempi sind darauf bezogen | Spieler | gameplay-developer |
-| A2 | Der sichtbare Weltausschnitt ist unabhängig von der Auflösung etwa **1 600 × 900 px** (Kamera-Zoom), damit Spawnabstände und Fairness bei allen Auflösungen gleich sind | Kamera | gameplay-developer, ui-ux-designer |
-| A3 | Referenzkurve max. Leben: 100 + 6,25 × Minute, × (1 + 0,07 × (Region − 1)) für Meta-Fortschritt | Deckel 2.4 | class-system-specialist, roguelite-progression-specialist |
-| A4 | Erwarteter Spieler-DPS beim Boss in Region n: 350 × (1,00 / 1,15 / 1,30 / 1,45 / 1,60 / 1,75 bei 380 Basis um 9:00) | Boss-TTK | combat-weapon-specialist, roguelite-progression-specialist |
-| A5 | Startwaffen treffen auf Stufe 1 mit ≥ 10 Schaden und um 2:00 mit ≥ 25, damit Schwarmgegner bis 2:00 mit einem Treffer fallen | TTK `swarm` | combat-weapon-specialist |
-| A6 | Die 0,5 s Unverwundbarkeit gilt für **jeden** Gegnertreffer inkl. Kontakt, Projektil und Zonen-Tick; Statusschaden über Zeit am Spieler löst sie nicht aus | Stillstand-Test | combat-weapon-specialist |
-| A7 | Resistenzformel: Schaden × (1 − Resistenz); Rüstung der Gegner nutzt dieselbe Formel wie beim Spieler | Werte in 5 | combat-weapon-specialist |
-| A8 | Die Stagger-Leiste und die Füllmenge pro Betäubung definiert `COMBAT_SYSTEM.md`; dieses Dokument liefert Schwelle und Dauer | Bosse | combat-weapon-specialist |
-| A9 | Essenzmengen, Drop-Tabellen (Truhen, Heilphiolen, Lichtscherben) stehen in `PROGRESSION_SYSTEM.md`; hier stehen nur Größenklassen und Tabellen-IDs | Beute | roguelite-progression-specialist |
-| A10 | Event-Bus-Ereignisse (Namen: `TECHNICAL_ARCHITECTURE.md`): Gegner getötet (mit Rolle, `is_revenant`), Boss erschienen, Bossphase gewechselt, Boss-Großangriff angekündigt (Beginn/Ende), Abgrundbote naht (mit Richtung), Wellenabschnitt gewechselt, Regionsereignis gestartet/beendet, Mitternacht | alle | software-architect |
-| A11 | Bossleiste mit Phasenmarken, Namensbanner, HUD-Pfeil für den Abgrundboten, Sättigungsanzeige (Devourer), Taktanzeige (R5) | HUD | ui-ux-designer |
-| A12 | Exklusive Warnfarbe für Ankündigungen, Silhouetten-Sprache der Rollen (1.2), violette Wiedergänger-Färbung | Grafik | art-director |
-| A13 | Warnsounds für `major`/`critical`, Choraltakt 75 BPM synchron zur Musik von R5 und zum Silent Choir | Audio | audio-designer |
-| A14 | Nachtgrade wirken über Modifikator-Hooks auf Leben, Schaden, Dichte und Tempo; Werte in `PROGRESSION_SYSTEM.md` | Endgame | roguelite-progression-specialist |
-| A15 | Kills durch Zonen der Umgebung (Glutrisse, Glockentürme, Aschesäulen) zählen nicht als Kills des Spielers, außer der Spieler hat den Gegner in den letzten 2 s getroffen | `on_kill` | combat-weapon-specialist |
+| # | Annahme | Betrifft | Besitzer | Status |
+|---|---|---|---|---|
+| A1 | Spieler-Grundtempo **200 px/s**; alle Gegnertempi sind darauf bezogen | Spieler | gameplay-developer | **entschieden – Kanon 8.1 (DR C05):** 200 u/s |
+| A2 | Der sichtbare Weltausschnitt ist unabhängig von der Auflösung etwa **1 600 × 900 px** (Kamera-Zoom), damit Spawnabstände und Fairness bei allen Auflösungen gleich sind | Kamera | gameplay-developer, ui-ux-designer | **entschieden – DECISIONS Q4, DR C05, Kanon 8.1:** fest **1920 × 1080 u**; Abstände in 1.4, 7.1, 8.4 umgerechnet |
+| A3 | Referenzkurve max. Leben: 100 + 6,25 × Minute, × (1 + 0,07 × (Region − 1)) für Meta-Fortschritt | Deckel 2.4 | class-system-specialist, roguelite-progression-specialist | **in Kanon 9.5 übernommen (DR C07)**; Prüfung durch PROGRESSION/CLASS offen |
+| A4 | Erwarteter Spieler-DPS beim Boss in Region n: 350 × (1,00 / 1,15 / 1,30 / 1,45 / 1,60 / 1,75 bei 380 Basis um 9:00) | Boss-TTK | combat-weapon-specialist, roguelite-progression-specialist | offen (Simulation); Boss-TTK jetzt mit Rüstung (6.1) |
+| A5 | Startwaffen treffen auf Stufe 1 mit ≥ 10 Schaden und um 2:00 mit ≥ 25, damit Schwarmgegner bis 2:00 mit einem Treffer fallen | TTK `swarm` | combat-weapon-specialist | **angepasst:** COMBAT erwartet `swarm`-Leben ≤ ~20 um 2:00; dafür Schwarmkurve (2.2) |
+| A6 | Die 0,5 s Unverwundbarkeit gilt für **jeden** Gegnertreffer inkl. Kontakt, Projektil und Zonen-Tick; Statusschaden über Zeit am Spieler löst sie nicht aus | Stillstand-Test | combat-weapon-specialist | bestätigt (COMBAT; Stillstand-Test dort nachgerechnet) |
+| A7 | Resistenzformel: Schaden × (1 − Resistenz); Rüstung der Gegner nutzt dieselbe Formel wie beim Spieler | Werte in 5 | combat-weapon-specialist | **entschieden – DECISIONS Q20 b, COMBAT 4.6:** Rüstung gegen alle Schadensarten, nicht gegen DoT-Ticks; Leben von Bossen und Wächtern ausgeglichen |
+| A8 | Die Stagger-Leiste und die Füllmenge pro Betäubung definiert `COMBAT_SYSTEM.md`; dieses Dokument liefert Schwelle und Dauer | Bosse | combat-weapon-specialist | **entschieden – DR C06, COMBAT 7.6;** Schwellen 3.5 |
+| A9 | Essenzmengen, Drop-Tabellen (Truhen, Heilphiolen, Lichtscherben) stehen in `PROGRESSION_SYSTEM.md`; hier stehen nur Größenklassen und Tabellen-IDs | Beute | roguelite-progression-specialist | **entschieden – DR C11, PROGRESSION 2.3;** Spawnraten angepasst (8.5) |
+| A10 | Event-Bus-Ereignisse (Namen: `TECHNICAL_ARCHITECTURE.md`): Gegner getötet (mit Rolle, `is_revenant`), Boss erschienen, Bossphase gewechselt, Boss-Großangriff angekündigt (Beginn/Ende), Abgrundbote naht (mit Richtung), Wellenabschnitt gewechselt, Regionsereignis gestartet/beendet, Mitternacht | alle | software-architect | offen (TA); zusätzlich `region_beat`, `boss_beat` (AUDIO 8.6), Boss gestaggert (`combat:boss_staggered`) |
+| A11 | Bossleiste mit Phasenmarken, Namensbanner, HUD-Pfeil für den Abgrundboten, Sättigungsanzeige (Devourer), Taktanzeige (R5) | HUD | ui-ux-designer | offen; Stagger-Leiste unter der Bossleiste (COMBAT 7.6), Taktanzeige R5 und Silent Choir (DR C12) |
+| A12 | Exklusive Warnfarbe für Ankündigungen, Silhouetten-Sprache der Rollen (1.2), violette Wiedergänger-Färbung | Grafik | art-director | Warnfarbe entschieden (`color.danger`, DECISIONS 4 M6); Rest offen |
+| A13 | Warnsounds für `major`/`critical`, Choraltakt 72 BPM (R5) bzw. 72/84/96 BPM (Silent Choir), Musik folgt dem Spiellogik-Takt (`region_beat`, `boss_beat`) | Audio | audio-designer | **entschieden – DR C12, DECISIONS 4 AF11** (vorher 75 BPM) |
+| A14 | Nachtgrade wirken über Modifikator-Hooks auf Leben, Schaden, Dichte und Tempo; Werte in `PROGRESSION_SYSTEM.md` | Endgame | roguelite-progression-specialist | nach der ersten spielbaren Version (DECISIONS Q19 a) |
+| A15 | Kills durch Zonen der Umgebung (Glutrisse, Glockentürme, Aschesäulen) zählen nicht als Kills des Spielers, außer der Spieler hat den Gegner in den letzten 2 s getroffen | `on_kill` | combat-weapon-specialist | **entschieden – Kanon 8.7 (DR C23)** |
 
 ---
 
@@ -1315,31 +1433,58 @@ Für den QA & Test Engineer (Werkzeug laut Skill `testing-strategy`).
 
 An den Project Director bzw. Game Designer (Kanon 8.17).
 
-| # | Fundstelle | Problem | Vorschlag |
-|---|---|---|---|
-| K1 | `GAME_DESIGN.md` 8.6 | `stun`, `freeze` und `fear` regeln nur normale Gegner und Bosse. Für `elite`, `miniboss` und `abyss_herald` fehlt eine Regel; volle Wirkung würde Elites und Regionswächter trivialisieren | Elites und Abgrundbote: Dauer von `stun`/`freeze`/`fear` ×0,5, `slow`/`chill` ×0,75. Regionswächter: wie Bosse (Stagger-Leiste, −30 % Tempo statt Erstarren, immun gegen Furcht) |
-| K2 | 9.5 und 9.6 | Der Regions-Schadensmultiplikator (bis ×2,0) treibt Kontaktschaden in R5–R6 über den Deckel „größter nicht angekündigter Treffer ≤ 15 %“ | Klarstellen: Die Deckel aus 9.5 haben Vorrang vor dem Regions-Schadensmultiplikator; Referenzkurve des max. Lebens pro Region (A3) in den Kanon aufnehmen |
-| K3 | 7.2 Mitternacht, 9.5 | +50 % Bossschaden verletzt den 40-%-Deckel | Klarstellen: Unter Mitternacht gilt ein Deckel von 60 % (bewusste Strafe, weiterhin kein Sofort-Tod) |
-| K4 | 8.6 Fairnessregel | Kontrollverlust ist nur als Verderbnis-Nachteil und Verlangsamung erlaubt; der Kanon verlangt aber selbst Zugeffekte (Devourer „zieht an“, Leerezonen im Abgrund) | Ergänzen: „Angekündigte Zugeffekte schwächer als 60 % des Spieler-Grundtempos sind erlaubt. Gegner stoßen den Spieler nie zurück.“ |
-| K5 | 8.6 / 8.11 | Gegner-Verstärkungen (`fog_veil`, `war_drum`, `hymn_mend` …) sind keine kanonischen Statuseffekte | Klarstellen, dass Gegner-Verstärkungen eine eigene, nur Gegnern zugängliche Datenart sind (keine `status_`-Tags, nicht für Spieler-Synergien nutzbar). Falls Spieler-Upgrades sie entfernen sollen, braucht es einen Kanon-Begriff |
-| K6 | 8.5 (`radiant` „Wirkung gegen bestimmte Gegnertypen“) | Die Gegnerart (`kin`) ist hier nur internes Datenfeld | Falls Upgrades oder Relikte auf Gegnerarten verweisen sollen (z. B. „+Schaden gegen Untote“), eine Tag-Kategorie „Gegnerart“ mit `undead`, `spirit`, `abyssal`, `cursed_mortal`, `plant`, `beast`, `construct` aufnehmen |
-| K7 | `CORRUPTION_SYSTEM.md` 9.3 | „Abgrundecho“ hat keine ID | ID `abyss_echo` festlegen |
-| K8 | 8.15 | `revenant` ist eine Rolle, braucht aber einen Verweis auf das Original | Im Kanon festhalten, dass `revenant` immer `source_enemy_id` trägt und Werte vom Original ableitet |
-| K9 | 4.3 | Die Regionsmechaniken brauchen IDs für Daten und Events | IDs bestätigen: `fog_bank`, `shallow_water`, `blood_pool`, `ember_crack`, `bell_tower`, `void_zone`; Ereignisse `fog_wall`, `flood`, `blood_moon`, `ember_storm`, `death_knell`, `rift` |
+| # | Fundstelle | Problem | Vorschlag | Status (DR 3.5) |
+|---|---|---|---|---|
+| K1 | `GAME_DESIGN.md` 8.6 | `stun`, `freeze` und `fear` regeln nur normale Gegner und Bosse. Für `elite`, `miniboss` und `abyss_herald` fehlt eine Regel; volle Wirkung würde Elites und Regionswächter trivialisieren | Elites und Abgrundbote: Dauer von `stun`/`freeze`/`fear` ×0,5, `slow`/`chill` ×0,75. Regionswächter: wie Bosse (Stagger-Leiste, −30 % Tempo statt Erstarren, immun gegen Furcht) | **angenommen – Kanon 8.6 (DR C16); COMBAT 6.2 angeglichen** |
+| K2 | 9.5 und 9.6 | Der Regions-Schadensmultiplikator (bis ×2,0) treibt Kontaktschaden in R5–R6 über den Deckel „größter nicht angekündigter Treffer ≤ 15 %“ | Klarstellen: Die Deckel aus 9.5 haben Vorrang vor dem Regions-Schadensmultiplikator; Referenzkurve des max. Lebens pro Region (A3) in den Kanon aufnehmen | **angenommen – Kanon 9.5 (DR C07)** |
+| K3 | 7.2 Mitternacht, 9.5 | +50 % Bossschaden verletzt den 40-%-Deckel | Klarstellen: Unter Mitternacht gilt ein Deckel von 60 % (bewusste Strafe, weiterhin kein Sofort-Tod) | **angenommen – Kanon 9.5 (DR C07)** |
+| K4 | 8.6 Fairnessregel | Kontrollverlust ist nur als Verderbnis-Nachteil und Verlangsamung erlaubt; der Kanon verlangt aber selbst Zugeffekte (Devourer „zieht an“, Leerezonen im Abgrund) | Ergänzen: „Angekündigte Zugeffekte schwächer als 60 % des Spieler-Grundtempos sind erlaubt. Gegner stoßen den Spieler nie zurück.“ | **angenommen – Kanon 8.6 (DR C07): ≤ 120 u/s, nie Rückstoß** |
+| K5 | 8.6 / 8.11 | Gegner-Verstärkungen (`fog_veil`, `war_drum`, `hymn_mend` …) sind keine kanonischen Statuseffekte | Klarstellen, dass Gegner-Verstärkungen eine eigene, nur Gegnern zugängliche Datenart sind (keine `status_`-Tags, nicht für Spieler-Synergien nutzbar). Falls Spieler-Upgrades sie entfernen sollen, braucht es einen Kanon-Begriff | **angenommen – Kanon 8.6** |
+| K6 | 8.5 (`radiant` „Wirkung gegen bestimmte Gegnertypen“) | Die Gegnerart (`kin`) ist hier nur internes Datenfeld | Falls Upgrades oder Relikte auf Gegnerarten verweisen sollen (z. B. „+Schaden gegen Untote“), eine Tag-Kategorie „Gegnerart“ mit `undead`, `spirit`, `abyssal`, `cursed_mortal`, `plant`, `beast`, `construct` aufnehmen | **angenommen – Kanon 8.11, Kategorie `enemy_kind`** |
+| K7 | `CORRUPTION_SYSTEM.md` 9.3 | „Abgrundecho“ hat keine ID | ID `abyss_echo` festlegen | **angenommen – `CORRUPTION_SYSTEM.md` 9.3** |
+| K8 | 8.15 | `revenant` ist eine Rolle, braucht aber einen Verweis auf das Original | Im Kanon festhalten, dass `revenant` immer `source_enemy_id` trägt und Werte vom Original ableitet | **angenommen – Kanon 8.15** |
+| K9 | 4.3 | Die Regionsmechaniken brauchen IDs für Daten und Events | IDs bestätigen: `fog_bank`, `shallow_water`, `blood_pool`, `ember_crack`, `bell_tower`, `void_zone`; Ereignisse `fog_wall`, `flood`, `blood_moon`, `ember_storm`, `death_knell`, `rift` | **angenommen – Kanon 4.3** |
 
 ---
 
 ## 13. Offene Fragen
 
+Alle Fragen E1–E10 sind entschieden (DECISIONS Abschnitte 2, 4, 5). Zurzeit ist keine Frage an den Projektinhaber offen. Verbleibender Abstimmungs- und Simulationsbedarf steht im Änderungsprotokoll.
+
 | # | Frage | Arbeitsstand |
 |---|---|---|
-| E1 | Ist **The Silent Choir** als sechster Boss bestätigt (`GAME_DESIGN.md` F1)? Davon hängen Abschnitt 6.6 und der Choraltakt der Region ab | Entwurf steht unter Vorbehalt |
-| E2 | Fester **Kamera-Zoom** (A2) oder größerer Weltausschnitt bei höherer Auflösung? Größere Ausschnitte wären ein Vorteil und verändern die Spawnabstände | fester Ausschnitt ≈ 1 600 × 900 |
-| E3 | Sollen Regionswächter eine **eigene Arena** bekommen? | nein, Kampf im offenen Feld mit 30 % Spawns (Kanon) |
-| E4 | Geteilter Lebenspool und Solo-Regel beim Silent Choir: gewünscht, oder getrennte Körper mit eigenem Leben? | geteilter Pool, Nicht-Solo 20 % Schaden |
-| E5 | **Erbfeinde-Regel** der R3-Champions (gegenseitiger Schaden, Rache-Buff): gewünscht? | Vorschlag |
-| E6 | Darstellung von Blut und Leichen (Blutlande, `war_drummer` mit Hauttrommel) im Rahmen von F12 | stilisiert; Trommel notfalls „Tierhaut“ |
-| E7 | Soll der **Abgrund** zusätzlich verzerrte Gegner früherer Regionen nutzen (z. B. 15 % Gewicht ab Abschnitt IV)? | nach dem MVP prüfen |
-| E8 | Bekommt der Abgrundbote **+10 Funke** wie ein Elite oder +25 wie ein Regionswächter? | +10 |
-| E9 | Sollen Boss-Adds Essenz geben (Gefahr des Farmens bis Mitternacht)? | kleine Essenz; da Mitternacht bestraft, kein Anreiz zum Hinhalten |
-| E10 | MVP-Umfang Gegner: nur Region 1 (7 Gegner, 2 Elites, `barrow_warden`, `bone_king`) plus Abgrundbote und Wiedergänger? | ja, passend zu `GAME_DESIGN.md` 11 |
+| E1 | Ist **The Silent Choir** als sechster Boss bestätigt (`GAME_DESIGN.md` F1)? Davon hängen Abschnitt 6.6 und der Choraltakt der Region ab | **entschieden – DECISIONS Q3:** ja; 6.6 ohne Vorbehalt |
+| E2 | Fester **Kamera-Zoom** (A2) oder größerer Weltausschnitt bei höherer Auflösung? Größere Ausschnitte wären ein Vorteil und verändern die Spawnabstände | **entschieden – DECISIONS Q4, DR C05 (DECISIONS 5.1):** fest 1920 × 1080 u; Abstände umgerechnet (1.4, 7.1, 8.4) |
+| E3 | Sollen Regionswächter eine **eigene Arena** bekommen? | **entschieden (Standard) – DECISIONS 4:** nein, Kampf im offenen Feld mit 30 % Spawns |
+| E4 | Geteilter Lebenspool und Solo-Regel beim Silent Choir: gewünscht, oder getrennte Körper mit eigenem Leben? | **entschieden (Standard) – DECISIONS 4:** geteilter Pool, Nicht-Solo 20 % Schaden |
+| E5 | **Erbfeinde-Regel** der R3-Champions (gegenseitiger Schaden, Rache-Buff): gewünscht? | **entschieden (Standard) – DECISIONS 4:** ja; Ausnahme zu „Gegner-Effekte treffen nie Gegner“ mit COMBAT abzustimmen (`hits_enemies`) |
+| E6 | Darstellung von Blut und Leichen (Blutlande, `war_drummer` mit Hauttrommel) im Rahmen von F12 | **entschieden – DECISIONS Q10 (5.1):** stilisiert, „Blut aus“ = schwarzes Ichor; Trommel aus Tierhaut |
+| E7 | Soll der **Abgrund** zusätzlich verzerrte Gegner früherer Regionen nutzen (z. B. 15 % Gewicht ab Abschnitt IV)? | **entschieden (Standard) – DECISIONS 4:** nach der ersten spielbaren Version prüfen |
+| E8 | Bekommt der Abgrundbote **+10 Funke** wie ein Elite oder +25 wie ein Regionswächter? | **entschieden (Standard) – DECISIONS 4:** +10 |
+| E9 | Sollen Boss-Adds Essenz geben (Gefahr des Farmens bis Mitternacht)? | **entschieden (Standard) – DECISIONS 4:** kleine Essenz (`small`, außerhalb des Budgets, PROGRESSION 2.3.2) |
+| E10 | MVP-Umfang Gegner: nur Region 1 (7 Gegner, 2 Elites, `barrow_warden`, `bone_king`) plus Abgrundbote und Wiedergänger? | **entschieden – DECISIONS Q21 b:** ja; Region 1 in Milestone 2, Abgrundbote und Wiedergänger mit der Verderbnis in Milestone 3; Markierung **MVP** im Dokument |
+
+---
+
+## Änderungsprotokoll
+
+| Datum | Abschnitt | Änderung | Grundlage |
+|---|---|---|---|
+| 2026-12-01 | alle | Erster Entwurf | – |
+| 2026-12-02 | Kopf | Status „Entscheidungen eingearbeitet“; verbindliche Grundlage; Kennzeichnung **MVP**; Einheiten `u`, Sichtfläche 1920 × 1080 u; globaler Zeitfaktor | DECISIONS Q3, Q4, Q6, Q10, Q18 a, Q20, Q21 b, Q22; DR C05 |
+| 2026-12-02 | 1.3, 1.4 | Takt wird nie beschleunigt; Ankündigungen in ganzen Schlägen; kein Rückstoß, Zug ≤ 120 u/s mit Summen- und Verlangsamungsregel; Fluchttempo 126 u/s ohne `dash`; Gegnerprojektile an Hindernissen blockiert, `keep_range` ≤ 500 u | DR C07, C12, C05; DECISIONS Q6, Q20 a; COMBAT 7.5, 7.7 |
+| 2026-12-02 | 2.1, 2.2, 2.4, 2.5 | Rüstung gegen alle Schadensarten in der TTK; Schwarmkurve bis 4:00 (`swarm` ≤ 20 Leben um 2:00); Deckel mit Vorrang, Mitternacht 60 %; `hollow_woodsman` Rüstung 15 → 10 | DECISIONS Q20 b; Kanon 9.4, 9.5; DR C07; COMBAT-Annahme an ENEMY |
+| 2026-12-02 | 3.1–3.5 | `essence_drop` = Rollenstandard PROGRESSION 2.3.2; Felder `targetable_allies`, `blocked_by_obstacles`, `hits_enemies`, `telegraph.beats`, `duration_by_distance`; `staggerable` Standard `true`, `false` bei `critical`; Stagger nach COMBAT 7.6 (Eskalation ×1,5, keine Sperre, Abbau 4 s / 5 %); Schwellen neu: Wächter 300/325/350/375/400/420, Bosse 600/650/700/750/800/850 (vorher 300–550 bzw. 600–1 200) mit Nachweis R1; Kontrollregeln entschieden | DR C06, C11, C16; COMBAT 6.2, 7.6 |
+| 2026-12-02 | 4, 5, 6.1–6.7 | Leben von Regionswächtern und Bossen mit `(1 − A)` ausgeglichen (Bone King 24 000 → 20 000 … The Origin 104 000 → 83 200), TTK unverändert; Blut stilisiert, Trommel aus Tierhaut; Erbfeinde entschieden; R5 auf 72 BPM (Glockentürme alle 4 Takte); Silent Choir bestätigt, 72/84/96 BPM mit Nachweis, Kreis 500 → 350 u, Solowechsel alle 4 Takte, gemeinsame Stagger-Leiste, `tutti` 4 Schläge und Pausenkreis ≤ 350 u; Fairness ohne `dash`: `split_sentence` mit Ankündigung nach Abstand, `tidal_wave` Lücke ≤ 180 u, `shattered_ground` 2,5 s mit Sektorbedingung; Zug-Summe R6 | DECISIONS Q3, Q6, Q10, Q20, 4 (E4, E5, AF11); DR C07, C12 |
+| 2026-12-02 | 7 | Abgrundbote auf `edge_ring`-Abstand (vorher 600–800 u), Funke +10 und Lore 15 % entschieden, Essenz 40 außerhalb des Budgets; Wiedergänger-Essenz und Ziel; MVP-Markierung (Milestone 3) | DR C05; DECISIONS 4 (E8, V7), Q21 b; PROGRESSION 2.3.2 |
+| 2026-12-02 | 8 | Direktor an der zentralen Spielzeit; `edge_ring`, `encircle` (500 u) und Leinenregel (1 760 u) für 1920 × 1080 u; Raten R1 angepasst (I-b 1,9, II 2,6, III-a 3,2, III-b 3,8, IV-a 4,6, IV-b 5,2, V 6,6; Atempause nach Wächter ×0,6); Essenz-Abgleich R1 (≈ 1 530 Kills, kumuliert −15 … +8 %, Level 15 bei 4:00) und Abgrund (≈ 1 000 Essenz in 8:00–9:00); Projektil-Pool 250 | DR C05, C11; DECISIONS Q18 a, Q22; PROGRESSION 2.3.4–2.3.6 |
+| 2026-12-02 | 9 | Zustand `TARGET_LOST`; Sicherheitsprüfung mit 126 u/s ohne `dash`; neues Zielmodell 9.5 (Verbündete mit `targetable`/`aggro_weight`, max. 6 Angreifer, `target_lost`, Wälle) | DR C10; COMBAT 12.2, 12.4; DECISIONS 4 (C6) |
+| 2026-12-02 | 10–13 | Testkriterien für Stagger, Takt, Projektile, Zug, Vermeidbarkeit ohne `dash`, Essenz, Zielmodell; A1–A15 mit Status; K1–K9 als angenommen markiert; E1–E10 entschieden | DR 3.5, 5; DECISIONS 2, 4, 5 |
+
+**Offener Abstimmungs- und Simulationsbedarf:**
+- **COMBAT:** Ausnahme von „Gegner-Effekte treffen nie Gegner“ (Pipeline Schritt 2) für Angriffe mit `hits_enemies: true` (Erbfeinde, `split_sentence`) und für Umgebungsschaden (Glockentürme, Aschesäulen) aufnehmen. `COMBAT_SYSTEM.md` 15 (Schnittstelle) nennt noch `stagger_immune` statt `staggerable`.
+- **COMBAT/WEAPON:** Punkterate des Referenz-Betäubungsbuilds in R2–R6 (+8 % je Region angenommen) per Simulation bestätigen.
+- **PROGRESSION:** Seed-Simulation des Essenz-Budgets; der einfache Überschlag „Kills ≈ Rate“ zeigt in Minute 3–4 weiterhin etwa +20 %, das Bestandsmodell +3 %. Abgrund liegt bei −3 %.
+- **CLASS/Balancing:** Silent Choir mit Nahkampfklassen (Solowechsel) und Klassenziel ±20 % simulieren; Boss-TTK mit Rüstung (A4) prüfen.
+- **AUDIO / software-architect:** Events `region_beat`, `boss_beat` mit `bpm` je Phase aus den Bossdaten; Takt läuft über die zentrale Spielzeit.
+- **ui-ux-designer:** Stagger-Leiste, Taktanzeige R5 und Silent Choir, Anzeige der verlängerten `split_sentence`-Ankündigung.

@@ -445,12 +445,12 @@ Spalte „Tags“: `tags`; nach „Syn.:“ folgen `synergy_tags`.
 | 7 | `clear_mind` | Klarer Geist | `cooldown_reduction` +4 % | 5 | +20 % | 1 | 100 | `passive` | ✓ |
 | 8 | `wide_reach` | Weite | `area` +7 % | 5 | +35 % | 1 | 100 | `passive`, `aoe` | ✓ |
 | 9 | `multitude` | Vielzahl | `amount` +1 | **3** | +3 (bei 3 Stufen) | 8 | 60 | `passive`, `projectile` | |
-| 10 | `lingering` | Nachhall | `duration` +8 % | 5 | +40 % | 1 | 90 | `passive`, `zone` | |
+| 10 | `lingering` | Nachhall | `duration` +8 % | 5 | +40 % | 1 | 90 | `passive`, `zone` | ✓ |
 | 11 | `driving_wind` | Rückenwind | `projectile_speed` +10 % | 5 | +50 % | 1 | 70 | `passive`, `projectile` | |
 | 12 | `keen_eye` | Scharfes Auge | `crit_chance` +3 % | 5 | +15 % | 1 | 100 | `passive`, `crit` | ✓ |
 | 13 | `cruel_edge` | Grausamkeit | `crit_damage` +12 Prozentpunkte | 5 | +60 Pp. | 5 | 80 | `passive`, `crit` | |
 | 14 | `lodestar` | Leitstern | `pickup_radius` +0,25 | 5 | +1,25 | 1 | 80 | `passive`, `pickup` | ✓ |
-| 15 | `insight` | Einsicht | `xp_gain` +6 % | 5 | +30 % | 1 | 80 | `passive` | ✓ |
+| 15 | `insight` | Einsicht | `xp_gain` +6 % | 5 | +30 % | 1 | 80 | `passive` | |
 | 16 | `omen` | Vorzeichen | `luck` +6 | 5 | +30 | 1 | 70 | `passive` | |
 | 17 | `thirst` | Durst | `life_steal` +0,4 % | 5 | +2,0 % | 5 | 70 | `passive`, `heal` | |
 | 18 | `kindling` | Zunder | `spark_gain` +10 % | 5 | +50 % | 1 | 80 | `passive` · Syn.: `ultimate` | |
@@ -482,7 +482,7 @@ Diese Liste ist die verbindliche Übersicht (DR C09). Die Daten erzeugen sie aut
 | `prism_heart` | Arcane, Union | ✓ | |
 | `grave_tending` | Arcane | | |
 | `vein_bond` | Arcane, Union | | |
-| `soul_lantern` → **`soul_beacon`** (Vorschlag DR C09) | Arcane, Union | | ID kollidiert mit der Waffe `soul_lantern`; MAGIC benennt das Passiv um |
+| `soul_beacon` (Seelenfanal) | Arcane, Union | | früher `soul_lantern`; umbenannt wegen der Waffe `soul_lantern` (entschieden – DR C09, MAGIC 13) |
 | `chaos_anchor` | Arcane, Union | | |
 | `umbral_mantle` | Arcane, Union | | |
 | `abyss_conduit` | Arcane | | |
@@ -780,7 +780,7 @@ Freischaltung der Verderbnis selbst: erster Run ≥ 5:00 (`runs_completed`: 1, `
 | ID | Bedingung | Kosten |
 |---|---|---|
 | `hollow_crown` | `corruption_tier_reached`: 1 | 200 LS |
-| `restless_dead` | `boss_defeated` mit `corruption_tier_min` 1 | 250 LS |
+| `restless_dead` | `boss_defeated` mit `corruption_tier_min` 1 | 250 LS – **erste Meta-Freischaltung der Verderbnis in der ersten spielbaren Version** (MVP, Milestone 3) |
 | `broken_oath` | `weapons_max_in_run`: 3 | 250 LS |
 | `cinder_veins` | `region_reached`: `eternal_ash` | 300 LS |
 | `abyss_gaze` | `corruption_tier_reached`: 3 | 300 LS |
@@ -1024,7 +1024,7 @@ Kontrollrechnungen:
 | Kronen | Liste der Kronen-IDs |
 | Freischaltungen | je Typ eine Liste: Klassen, Spezialisierungen, Waffen, Fähigkeiten, Relikte, Verderbnis-Verbesserungen, Regionen, Herausforderungen, Kosmetik, Titel |
 | Pool-Verwaltung | deaktivierte Waffen, Fähigkeiten, Relikte |
-| Funkenbaum | gekaufte Stufe je Knoten, eingestellte (aktive) Stufe je Knoten |
+| Funkenbaum | **beides** je Knoten: gekaufte Stufe **und** eingestellte (aktive) Stufe (≤ gekaufte Stufe); nötig für Zurücksetzen und Abschalten (5.2, Q19d; `UI_UX_GUIDELINES.md` 8.4) |
 | Vorauswahl | zuletzt gewählte Klasse, Region, Start-Relikt, Nachtgrad |
 | Meisterschaft | Punkte je Klasse |
 | Achievements | je ID: freigeschaltet am, Belohnung abgeholt |
@@ -1100,16 +1100,17 @@ Abgestimmt auf Kanon 11. Die erste spielbare Version ist der MVP, erreicht in **
 |---|---|---|
 | XP und Level-up | XP-Kurve, Essenzmengen und Budget R1 (2.2–2.4), Upgrade-Auswahl mit Gewichten und Garantien (2.5) | M2 |
 | Spezialisierung | Wahl bei Level 15 (Q8), je Startklasse eine Spezialisierung (A) | M2 |
-| Passive | 10 allgemeine: `war_fervor`, `vital_ember`, `mending_ash`, `fleetfoot`, `quick_hands`, `clear_mind`, `wide_reach`, `keen_eye`, `lodestar`, `insight`; bis zu 4 magische: `spell_weave`, `mana_overflow`, `resonant_edge`, `prism_heart` (Q21c, 3.3); klassenexklusive Passive der Startklassen | M2 |
+| Passive | 10 allgemeine: `war_fervor`, `vital_ember`, `mending_ash`, `fleetfoot`, `quick_hands`, `clear_mind`, `wide_reach`, `keen_eye`, `lodestar`, `lingering`; bis zu 4 magische: `spell_weave`, `mana_overflow`, `resonant_edge`, `prism_heart` (Q21c, 3.3); klassenexklusive Passive der Startklassen | M2 |
 | Elite-Truhe | Upgrade-Auswahl (`chest_elite`) | M2 |
 | Auswahlhilfen | `reroll`, `banish`, `skip` (Ladungen nur über den Funkenbaum) | M3 |
 | Relikte | 10: Nr. 1–6, 9, 17, 18 aus 4.2/4.3 sowie `vigil_lamp` (ohne Kauf, im Startpool); Relikt-Truhe (`chest_relic`) | M3 |
-| Verderbnis | Freischaltung nach Run ≥ 5:00 (Q18c), 4 Verbesserungen; verderbte Truhe mit `hollow_chalice` und `abyssal_compass` (Abgrundbote im MVP, Q21b) | M3 |
+| Verderbnis | Freischaltung nach Run ≥ 5:00 (Q18c), 4 Verbesserungen; erste Meta-Freischaltung `restless_dead` (5.8); 15 % Lore-Fragment beim Abgrundboten (5.9); verderbte Truhe mit `hollow_chalice` und `abyssal_compass` (Abgrundbote im MVP, Q21b) | M3 |
 | Funkenbaum | 10 Knoten: Ring 1 (7) + `ward`, `mend`, `haste`; Zurücksetzen und Abschalten (Q19d) | M3 |
-| Meta | Refugium (Stationen aus 5.1, soweit Inhalte vorhanden), LS, FK, Krone von Veyrwald, Freischaltung Region 2 vorbereitet, Hunter-Freischaltung (Q7), Speichern und Laden mit Version 1 und Migrationsgerüst, ein Spielstand | M3 |
+| Meta | Refugium (Stationen aus 5.1, soweit Inhalte vorhanden), LS, FK, Krone von Veyrwald, Freischaltung Region 2 vorbereitet, Hunter als erste freischaltbare Klasse (`run_survived: 360`, Q7), Speichern und Laden mit Version 1 und Migrationsgerüst, ein Spielstand | M3 |
 | Achievements | 1–4, 11, 16–19 | M3 |
 | nicht im MVP | Nachtgrade, Endlose Nacht, Herausforderungen, Tagesglut, Seed-Runs (Q19a), Wiederaufbau, Geheimnisse, Export/Import (UI O8), Zauberfusionen (Q9) | später |
 
+- **Evolutionspartner im MVP:** `lingering` (`duration`) ersetzt `insight` (`xp_gain`) in der MVP-Liste. Ohne `duration`-Passiv wären `winter_crown` (`frost_ring`) und die Axt-Evolution (`woodcutters_grief`) im MVP unerreichbar. `xp_gain` kommt im MVP über den Funkenbaum-Knoten `wisdom` und `restless_dead`. Weiterhin **ohne MVP-Partner**: `amount` (Familie `arcane_focus`, `chaos_shard_focus`) und `resource_gain` (Familie `soul_focus`, `soulcatcher`); Abstimmung mit WEAPON offen (MVP-Waffe tauschen oder Evolution im MVP nicht anbieten).
 - In Milestone 2 gibt es noch keine Meta-Währung. Ersatzbelohnung „15 Lichtscherben“ (`fallback_shards`) und `skip` werden in M2 nur gezählt und erst ab M3 ausgezahlt bzw. angeboten.
 
 ---
@@ -1184,37 +1185,69 @@ Für den QA & Test Engineer und für die eigenen Unit-Tests. Alle Zufallstests m
 | A9 | `TECHNICAL_ARCHITECTURE.md` | `localStorage`, zwei Schlüssel (Stand, Sicherung), Event-Namen, Schema-Validierung an der Grenze | offen (TA T9) |
 | A10 | Gameplay Developer | Spiel pausiert, wenn der Tab verborgen wird oder der Fokus verloren geht | **entschieden – Kanon 2.4 (UI K5)** |
 | A11 | `CORRUPTION_SYSTEM.md` | Abgrundbote lässt `chest_corrupted` fallen; Widerstehen +10 LS; Meta-Multiplikator wie 8.2 | offen (keine Abweichung bekannt) |
-| A12 | `MAGIC_SYSTEM.md`, `CLASS_SYSTEM.md` | Passiv-IDs der magischen und klassenexklusiven Passive sind global eindeutig; `soul_lantern` (Passiv) wird umbenannt (Vorschlag `soul_beacon`); Schulbezüge stehen in `synergy_tags` | **entschieden – DR C09**; Umsetzung bei MAGIC und CLASS |
+| A12 | `MAGIC_SYSTEM.md`, `CLASS_SYSTEM.md` | Passiv-IDs der magischen und klassenexklusiven Passive sind global eindeutig; das Passiv `soul_lantern` heißt jetzt `soul_beacon` (Seelenfanal); Schulbezüge stehen in `synergy_tags` | **entschieden – DR C09**; MAGIC umgesetzt; `tailwind` (CLASS) vs. früheres allgemeines `tailwind` hier durch `driving_wind` gelöst |
 
 ---
 
 ## 15. Kanon-Änderungsvorschläge
 
-An den Project Director bzw. Game Designer (Kanon 8.17):
+An den Project Director bzw. Game Designer (Kanon 8.17). **Alle sieben angenommen** (DR 3.6) und im Kanon umgesetzt; in diesem Dokument eingearbeitet.
 
-| # | Fundstelle | Problem | Vorschlag |
-|---|---|---|---|
-| K1 | Kanon 8.10 (Pickups / Interaktionsobjekte) | Geheimnisse brauchen ein versteckbares Interaktionsobjekt. Kanon 2.3 erwähnt „Schrein“, es gibt aber keine ID. | Interaktionsobjekt `secret_shrine` (Geheimschrein) ergänzen. |
-| K2 | Kanon 8.10, `chest` | Es gibt Elite-, Relikt- und verderbte Truhen, aber nur `chest` und `chest_corrupted` als IDs. | Unter-IDs `chest_elite`, `chest_relic`, `chest_corrupted` festlegen. |
-| K3 | Kanon 8.2.2 | Steel darf `corruption`-Schaden nur über Verderbnis-Verbesserungen verursachen. Verderbte Relikte (z. B. `gravebloom`) sind keine Verbesserungen. | Entweder „Verderbnis-Verbesserungen **und verderbte Relikte**“ erlauben, oder es bleibt beim Pfadfilter (aktueller Stand: `gravebloom` nicht für Steel). |
-| K4 | Kanon 8.9 / 8.3 | Seltenheitsfaktor auf ganzzahligen Attributen (`amount`) ist undefiniert. | Regel aufnehmen: Ganzzahlige Attribute werden als Dezimalwert summiert, wirksam ist der abgerundete Wert. |
-| K5 | Kanon 8.8 | „Max. Stufe 5“ für Passive. `multitude` hat nur 3 Stufen. | Klarstellen: 5 ist die Obergrenze, einzelne Passive dürfen weniger haben. |
-| K6 | Kanon 8.7, Spezialisierung | „Freischaltung über Meta“ – unklar, ob die erste Spezialisierung kostenlos mit der Klasse kommt. | Klarstellen: erste Spezialisierung mit der Klasse, weitere über Meta. |
-| K7 | Kanon 8.11, Thema-Tags | Relikte und Passive mit Pickup-, Funken- oder Ultimate-Bezug nutzen `pickup` bzw. den Objektart-Tag `ultimate` als Synergie-Tag. | Bestätigen, dass Objektart-Tags (`ultimate`) als Synergie-Tags an Passiven und Relikten erlaubt sind. |
+| # | Fundstelle | Problem | Vorschlag | Status |
+|---|---|---|---|---|
+| K1 | Kanon 8.10 (Pickups / Interaktionsobjekte) | Geheimnisse brauchen ein versteckbares Interaktionsobjekt. Kanon 2.3 erwähnt „Schrein“, es gibt aber keine ID. | Interaktionsobjekt `secret_shrine` (Geheimschrein) ergänzen. | angenommen – Kanon 8.10 (8.18-13) |
+| K2 | Kanon 8.10, `chest` | Es gibt Elite-, Relikt- und verderbte Truhen, aber nur `chest` und `chest_corrupted` als IDs. | Unter-IDs `chest_elite`, `chest_relic`, `chest_corrupted` festlegen. | angenommen – Kanon 8.10 (8.18-13) |
+| K3 | Kanon 8.2.2 | Steel darf `corruption`-Schaden nur über Verderbnis-Verbesserungen verursachen. Verderbte Relikte (z. B. `gravebloom`) sind keine Verbesserungen. | Entweder „Verderbnis-Verbesserungen **und verderbte Relikte**“ erlauben, oder es bleibt beim Pfadfilter. | angenommen (Variante 1) – Kanon 8.2.2 (8.18-8), DR C13; `gravebloom` für alle Pfade |
+| K4 | Kanon 8.9 / 8.3 | Seltenheitsfaktor auf ganzzahligen Attributen (`amount`) ist undefiniert. | Regel aufnehmen: Ganzzahlige Attribute werden als Dezimalwert summiert, wirksam ist der abgerundete Wert. | angenommen – Kanon 8.9 (8.18-12), auch `revives` |
+| K5 | Kanon 8.8 | „Max. Stufe 5“ für Passive. `multitude` hat nur 3 Stufen. | Klarstellen: 5 ist die Obergrenze, einzelne Passive dürfen weniger haben. | angenommen – Kanon 8.8 (8.18-12) |
+| K6 | Kanon 8.7, Spezialisierung | „Freischaltung über Meta“ – unklar, ob die erste Spezialisierung kostenlos mit der Klasse kommt. | Klarstellen: erste Spezialisierung mit der Klasse, weitere über Meta. | angenommen – Kanon 8.7 (8.18-11) |
+| K7 | Kanon 8.11, Thema-Tags | Relikte und Passive mit Pickup-, Funken- oder Ultimate-Bezug nutzen `pickup` bzw. den Objektart-Tag `ultimate` als Synergie-Tag. | Bestätigen, dass Objektart-Tags (`ultimate`) als Synergie-Tags an Passiven und Relikten erlaubt sind. | angenommen, aber nur in `synergy_tags` – Kanon 8.11 (8.18-14), DR C09 |
+
+Keine neuen Kanon-Änderungsvorschläge in dieser Fassung.
 
 ---
 
 ## 16. Offene Fragen
 
-| # | Frage | Arbeitsstand |
+**Alle Fragen P1–P10 sind entschieden.** Zurzeit ist keine Frage offen.
+
+| # | Frage | Ergebnis | Status |
+|---|---|---|---|
+| P1 | Soll ein Level-up heilen (z. B. 5 % max. Leben)? | nein | entschieden – siehe DECISIONS Abschnitt 4 (Standardentscheidung) |
+| P2 | Ist **kostenloses Zurücksetzen** und **Abschalten** des Funkenbaums gewünscht? | ja | entschieden – siehe DECISIONS Q19d / DR C22 |
+| P3 | Ist die **Pool-Verwaltung** (Inhalte deaktivieren) gewünscht oder zu komplex für Einsteiger? | ja, Station erscheint erst nach Run 2 | entschieden – siehe DECISIONS Abschnitt 4 |
+| P4 | **Tagesglut** nur lokal (ohne Server) – reicht das? | ja, kein externer Dienst | entschieden – siehe DECISIONS Abschnitt 4 |
+| P5 | Seed-Runs ohne FK und Kronen – fair genug? | ja | entschieden – siehe DECISIONS Abschnitt 4 |
+| P6 | Verderbte Relikte mit Vor- und Nachteil, ohne Verderbniswert (`CORRUPTION_SYSTEM.md` V3)? | ja, für alle Pfade | entschieden – siehe DECISIONS Abschnitt 4 / DR C13 |
+| P7 | Abgrundbote mit 15 % Chance auf Lore-Fragment (`CORRUPTION_SYSTEM.md` V7)? | ja | entschieden – siehe DECISIONS Abschnitt 4 |
+| P8 | Kronen-IDs nach Königreichen (`crown_veyrwald` …) hängen an Kanon F2. | Königreichsnamen bleiben | entschieden – siehe DECISIONS Q17a |
+| P9 | Sollen Nachtsiegel FK kosten oder allein über Siege freigeschaltet werden? | FK | entschieden – siehe DECISIONS Q19b |
+| P10 | Ist ein Inhalts-LS-Bestand, der bei ca. 15–18 h ausgeschöpft ist, gewünscht, oder soll Meta länger tragen? | ja; danach Wiederaufbau und Endgame | entschieden – siehe DECISIONS Q19c |
+
+**Offene Abstimmungen (keine Fragen an den Projektinhaber):**
+- ENEMY: Spawnrate Abschnitt III (3:00–4:00) und Gesamtschätzung der Kills an 2.3.4 angleichen (DR C11).
+- WEAPON: MVP-Evolutionen ohne Partner-Passiv im MVP (`amount`, `resource_gain`; 12).
+- GDD 10.6: „Verderbnispegel 100“ als **dauerhafter** Pegel lesen (7).
+- CLASS: `class_weight_rule` in den Klassendaten des Weaponmaster anlegen (2.5.4).
+
+---
+
+## Änderungsprotokoll
+
+| Datum | Änderung | Grundlage |
 |---|---|---|
-| P1 | Soll ein Level-up heilen (z. B. 5 % max. Leben)? | nein |
-| P2 | Ist **kostenloses Zurücksetzen** und **Abschalten** des Funkenbaums gewünscht? | ja |
-| P3 | Ist die **Pool-Verwaltung** (Inhalte deaktivieren) gewünscht oder zu komplex für Einsteiger? | ja, Station erscheint erst nach Run 2 |
-| P4 | **Tagesglut** nur lokal (ohne Server) – reicht das? | ja, kein externer Dienst |
-| P5 | Seed-Runs ohne FK und Kronen – fair genug? | ja |
-| P6 | Verderbte Relikte mit Vor- und Nachteil, ohne Verderbniswert (`CORRUPTION_SYSTEM.md` V3)? | ja |
-| P7 | Abgrundbote mit 15 % Chance auf Lore-Fragment (`CORRUPTION_SYSTEM.md` V7)? | ja |
-| P8 | Kronen-IDs nach Königreichen (`crown_veyrwald` …) hängen an Kanon F2. Bei anderen Namen nur Alias-Änderung. | Königreichsnamen |
-| P9 | Sollen Nachtsiegel FK kosten oder allein über Siege freigeschaltet werden? | FK (Kanon 10.2: Endgame über FK) |
-| P10 | Ist ein Inhalts-LS-Bestand, der bei ca. 15–18 h ausgeschöpft ist, gewünscht, oder soll Meta länger tragen? | ja; danach Wiederaufbau und Endgame |
+| 2026-12-02 | Status „Entwurf – Entscheidungen eingearbeitet“; Kennzeichnung „Entschieden“ | DECISIONS 2, 4, 5, 7 |
+| 2026-12-02 | 2.1/2.3: Essenzmengen je Kugelgröße (1 / 2 / 10) und je Rolle verbindlich; Zeitfaktor und Regionsfaktor; Budget mit Soll-Kills; Abgrund-Budget bis 9:00 (Level 32); 2.2 um Level 33–34 ergänzt; Zusammenführung nach Summe | DR C11, DECISIONS Q18a |
+| 2026-12-02 | 2.5.3/2.5.4: Pfadfilter nur über `tags`/`school`/Kosten und `paths`, nie `synergy_tags`; `class_weight_rule` (Weaponmaster ×2 für nicht ausgerüstete Familie); `base_weight` statt Waffenseltenheit; Synergie wertet `synergy_tags` aus | DR C09, C25, C15; DECISIONS Q14 |
+| 2026-12-02 | 2.5.6: Evolutionspartner ID oder Attribut, Relikte nur über `evolution_catalyst` | DR C17; DECISIONS 4 (WQ6, W5) |
+| 2026-12-02 | 2.7, 5.2, 5.5: Spezialisierungsdialog und Funkenbaum-Reset/Abschalten als entschieden markiert | DECISIONS Q8, Q19d; DR C22 |
+| 2026-12-02 | 2.8: Truhen-IDs `chest_elite`, `chest_relic` | Kanon 8.10 (K2) |
+| 2026-12-02 | 3.1 neu: Passiv-Pool aus drei Quellen, `tags`/`synergy_tags`, globale ID-Eindeutigkeit; 3.3 neu: Gesamtliste; `kindling` → Syn.: `ultimate`; `tailwind` → `driving_wind` | DR C09; Kanon 8.1, 8.11 |
+| 2026-12-02 | 4: Pfadfilter über `paths`, `synergy_tags` an `tallow_candle`, `mana_lens`, `choir_silence`, `black_tallow`; `queens_tear` 4 s / `damage_reduction` +40 % (vorher 3 s / −50 %); `gravebloom` für alle Pfade; verderbte Relikte als entschieden | DR C21, C13, C09; DECISIONS 4 (V3/P6) |
+| 2026-12-02 | 5.2: Knoten `reach` → `far_grasp`, `charge` → `spark_glow` | Kanon 8.1, DR C09 |
+| 2026-12-02 | 5.4, 5.8, 5.9, 7, 8: Hunter (`run_survived: 360`), Verderbnis nach Run ≥ 5:00, Kronen-Namen, Lore-Chance 15 %, Schwarzer Funke, Nachtgrade/Nachtsiegel/Endlose Nacht nach der ersten spielbaren Version als entschieden markiert | DECISIONS Q7, Q17a, Q18b/c, Q19a/b, Z1, 4 (P4, P5, P7) |
+| 2026-12-02 | 9.3, 10: Meta-Ende 15–18 h bestätigt; ein Spielstand, Export/Import nach MVP; Auto-Pause bei Fokusverlust | DECISIONS Q19c, 4 (UI O8); Kanon 2.4 |
+| 2026-12-02 | 11: Felder `synergy_tags`, `source`, `class_weight_rule`, Essenz-Parameter | DR C09, C11, C25 |
+| 2026-12-02 | 12: MVP nach Milestone 2 / 3 aufgeteilt; 10 allgemeine + bis zu 4 magische Passive; verderbte Truhe im MVP | DECISIONS Q21a–c; Kanon 11 |
+| 2026-12-02 | 13–16: neue Testkriterien; Annahmen mit Status (A12 neu); K1–K7 angenommen; P1–P10 entschieden | DR 3.6, 5; DECISIONS |
+| 2026-12-03 | Nachzug aus anderen Korrekturen: Passiv `soul_beacon` (Seelenfanal) statt `soul_lantern`; `restless_dead` als erste Meta-Freischaltung der Verderbnis im MVP; Hunter als erste freischaltbare Klasse in Milestone 3; Speicherstand mit gekaufter **und** aktiver Stufe je Funkenbaum-Knoten; MVP-Passiv `lingering` (`duration`) statt `insight`, damit `winter_crown` und die Axt-Evolution im MVP erreichbar sind | MAGIC 13, CORRUPTION, CLASS, UI 8.4, MAGIC 15.1, WEAPON 4.2 |

@@ -135,13 +135,13 @@ Jede Klasse hat einen eigenen Pool mit `class_only`-Upgrades:
 
 Entschieden – siehe DECISIONS Q6: **Alle 28 Klassen** haben dasselbe Ausweichen, **1 Ladung, 3 s Abklingzeit** (Werte und Regeln: COMBAT 8.3).
 
-- **Keine Klasse und keine Spezialisierung ändert Ladungen, Abklingzeit oder Strecke des Dashs.** Abweichungen kommen nur aus Pakten (Hollow Crown ×2) oder allgemeinen Upgrades mit `on_dash`/`movement` (COMBAT 8.3).
+- **Keine Klasse und keine Spezialisierung ändert Ladungen, Abklingzeit oder Strecke des Dashs oder sperrt ihn.** Abweichungen kommen nur aus Pakten (Hollow Crown ×2; Ausweichsperre `dash_lock` ausschließlich als Verderbnis-Nachteil, COMBAT 12.4) oder allgemeinen Upgrades mit `on_dash`/`movement` (COMBAT 8.3).
 - Bewegungs-Klassenfähigkeiten (Sprint, Sprung, Teleport, Ausfall: z. B. `passing_cut`, `savage_bound`, `umbral_passage`, `arcane_lunge`) sind **eigene Klassenfähigkeiten**, kein Ausweichen. Sie lösen **kein** `on_dash` aus, tragen nicht den Form-Tag `dash_effect` (der ist Ausweich-Upgrades vorbehalten, COMBAT 12.2) und nutzen ihre eigene Unverwundbarkeit laut Klassentext.
 - Klasseninhalte, die auf das Ausweichen **reagieren**, ohne es zu verändern, bleiben erlaubt: `flowing_steps` (Assassin, `blade_dancer`: Dash lädt eine Schnitt-Ladung), `twilight_reflex` (Shadowblade: Bonus nach dem Dash), `synergy_tags` `on_dash` bei Assassin und Shadowblade.
 
 ### 1.10 Effekt-Bausteine (Namen aus COMBAT 12.2)
 
-Entschieden – siehe DR C02, Kanon 8.18-2: Verbindlich sind die `kind`-Namen aus COMBAT 12.2 einschließlich der dort ergänzten Felder und Modifikatoren. Klasseneffekte nutzen sie so:
+Entschieden – siehe DR C02, Kanon 8.18-2: Verbindlich sind die `kind`-Namen aus COMBAT 12.2 und die Schutz-, Kontroll- und Verzauberungsbausteine aus COMBAT 12.4 (Felder, Pipeline-Reihenfolge, Regel für Großangriffe). Klasseneffekte nutzen sie so:
 
 | Klasseneffekt (Beispiele) | Baustein / Feld | Klassen |
 |---|---|---|
@@ -151,7 +151,7 @@ Entschieden – siehe DR C02, Kanon 8.18-2: Verbindlich sind die `kind`-Namen au
 | Leben fällt nicht unter 1 | `buff` mit Modifikator `life_floor` | Berserker (`red_hour`) |
 | nicht angreifbar | `buff` mit Modifikator `untargetable` | Dragon Knight (`wyrm_descent`, 1 s) |
 | Wall, den normale Gegner nicht durchqueren | `zone` mit `blocks_enemies` | Spearmaster (`spear_wall`) |
-| Anziehen von Gegnern | Feld `pull` (Zug zu Zentrum oder Quelle) | Knight `sentinel`, Berserker `deathwish`, Warlock `abyssal_rift`, Runemage `inscribe` III, Hunter `snare_trap` III, Spearmaster `spark_lance` III, Necromancer `grave_summons` III |
+| Anziehen von Gegnern | Feld `pull` an einem Baustein (`zone`, `aoe` …), keine eigene Art; Bosse immun (COMBAT 12.1) | Knight `sentinel`, Berserker `deathwish`, Warlock `abyssal_rift`, Runemage `inscribe` III, Hunter `snare_trap` III, Spearmaster `spark_lance` III, Necromancer `grave_summons` III |
 | Rückstoß | Feld `knockback` | alle Rückstöße |
 | Barriere (Absorption mit Dauer) | `barrier` | Magic Swordsman `spellguard` (Frostwehr) |
 | Verzauberung der Waffe durch Union-Klassenfähigkeiten | `imbue` (Form-Tag `imbue`) | alle Union-Klassen (MAGIC 12.2) |
@@ -183,15 +183,15 @@ Fallenzahl (Hunter), Runenzahl (Runemage, Runeknight), Hund-Zustand, Gebundene u
 Entschieden – siehe DR C01, Kanon 8.14 und 8.18-1:
 
 - Jede Startwaffe ist eine **reguläre Waffe aus `WEAPON_SYSTEM.md`** (Abschnitte 5–7). Bevorzugt die Familienstandardwaffe; eine andere Waffe derselben Familie nur, wenn ihr Verhalten die Klassenidentität deutlich besser trägt oder mehrere Klassen dieselbe Familie führen. Seit DECISIONS Q14 haben Waffen keine sichtbare Seltenheit; die frühere Seltenheitsspalte ist nur noch Angebotsgewicht (`base_weight`).
-- **Klassenspezifisches Verhalten liegt im Klassenmerkmal**, nicht in der Waffe. Braucht ein Merkmal einen Waffenparameter, ist das ein **allgemeiner Parameter** aus `WEAPON_SYSTEM.md`, den das Merkmal für die Waffen des Spielers setzt:
+- **Klassenspezifisches Verhalten liegt im Klassenmerkmal**, nicht in der Waffe. Braucht ein Merkmal einen Waffenparameter, ist das ein **allgemeiner Parameter** aus `WEAPON_SYSTEM.md` 10.1 (`allowed_elements`, `element_mode`, `target_priority`; Zielvorrang: COMBAT 12.5), den das Merkmal für die Waffen des Spielers setzt:
 
 | Parameter (WEAPON) | Gesetzt durch | Wert |
 |---|---|---|
 | `allowed_elements` | Magic Swordsman `blade_and_word` | `[fire, lightning]` für eigene Elementarklingen; `spellguard`: `[frost, lightning]` |
 | `allowed_elements` | Storm Knight `stormborn` | `[lightning]` für eigene Elementarklingen |
-| `allowed_elements` (ein Element = Elementvorgabe) | Elementalist `elemental_flow` | `[<Leitelement>]` für eigene Stäbe; wechselt mit `element_shift` (Anfrage: Parameter auch für `staff`) |
-| `target_priority` | Duelist `duel_challenge` | Vorrang für das Herausforderungsziel bei `nearest`/`random`-Waffen (Wert-ID legt WEAPON fest; Vorschlag `class_target`) |
-| `target_priority` | Arcane Duelist `cadence` | Vorrang für das Ziel mit dem meisten Leben im Umkreis von 300 px bei `nearest`/`random`-Waffen (Vorschlag `highest_health`) |
+| `element_mode: class_state` mit `allowed_elements: [<Leitelement>]` | Elementalist `elemental_flow` | Element eigener Stäbe folgt dem Leitelement (Start `fire`); wechselt mit `element_shift` |
+| `target_priority: class_target` | Duelist `duel_challenge` | Vorrang für das Herausforderungsziel bei `nearest`/`random`-Waffen |
+| `target_priority: highest_health` (`range` 300) | Arcane Duelist `cadence` | Vorrang für das Ziel mit dem meisten Leben im Umkreis von 300 px bei `nearest`/`random`-Waffen |
 
 - Runen aus Stabgeschossen (Runemage) sind **Merkmalseffekte**: Kind-Bausteine des Klassenmerkmals, die an Treffern eigener Waffen hängen; ihre Detonationen zählen nach Kanon 8.4 als direkte Treffer eines Klassenmerkmals mit Schule (magisch). Die Elementvorgabe des Elementalist ändert nur Schadensart und Status des Stabtreffers, nicht seine Trefferklasse (bleibt Treffer einer magischen Waffe).
 - Wird eine Klasse freigeschaltet, kommt ihre Startwaffe in den allgemeinen Waffenpool (WEAPON 9).
@@ -379,7 +379,7 @@ Alle übrigen pfad-erlaubten Familien und Schulen bleiben für jede Klasse erlau
 - Storm Knight nutzt wie der Magic Swordsman `tristorm_blade`; das Merkmal `stormborn` setzt `allowed_elements: [lightning]` (1.12).
 - **Warlock:** Es gibt keine Waffe der Schule `corruption_magic`. Startwaffe ist `blood_quill` (Sekundärschule `blood_magic`). Eine Verderbnis-Waffe ist ein **Wunsch** an WEAPON für die Vollversion, keine Voraussetzung.
 - `soul_lantern` ist die **Waffe**; das gleichnamige Passiv aus MAGIC wird dort umbenannt (DR C09, Vorschlag `soul_beacon`).
-- Diese Zuordnung ist der Vorschlag dieses Dokuments für die Zuordnungstabelle in `WEAPON_SYSTEM.md` (DR 5, Auftrag C01 an combat-weapon-specialist). Weicht WEAPON ab, gilt die WEAPON-Tabelle, und dieses Dokument wird nachgezogen.
+- **Referenz:** Die Zuordnungstabelle in `WEAPON_SYSTEM.md` 1.4 (inklusive Parameter) ist mit dieser Tabelle **identisch** (abgeglichen 2026-12-03). Bei künftigen Abweichungen gilt WEAPON 1.4, und dieses Dokument wird nachgezogen.
 
 ---
 
@@ -750,7 +750,7 @@ Alle Fähigkeiten dieses Kapitels sind Techniken (`technique`) ohne Schule. Scha
 |---|---|---|---|---|---|
 | Klassenfähigkeit | `spear_wall` | Lanzenwall | Speerwall 240 px breit, 180 px vor ihm, 4 s: Gegner, die ihn berühren, erleiden `30 + 6 × Lv` `physical`, 150 px Rückstoß und `slow`; normale Gegner können ihn nicht durchqueren, Elites und Bosse schon | 30 KG · 8 s | `technique`, `zone`, `defense` |
 | Ultimate | `spark_lance` | Funkenlanze | drei bildschirmlange Linienstöße (Breite 110 px) in Zielrichtung und ±15°, je `90 + 18 × Lv` (50 % `physical`, 50 % `radiant`), unbegrenzter Durchschlag | Funke 100 | `technique`, `ultimate`, `radiant` |
-| Klassenmerkmal | `polearm_reach` | Reichweite | Gegner im Abstand 150–320 px erleiden +20 % Schaden (Gruppe C, Ring am Boden sichtbar); `spear` und `halberd` +20 % Reichweite und +1 Durchschlag | – | `melee` |
+| Klassenmerkmal | `reach` | Reichweite | Gegner im Abstand 150–320 px erleiden +20 % Schaden (Gruppe C, Ring am Boden sichtbar); `spear` und `halberd` +20 % Reichweite und +1 Durchschlag | – | `melee` |
 
 - **Stärken:** sicherster Nahkampf durch Abstand; Durchschlag gegen Kolonnen; Kontrolle mit dem Wall.
 - **Schwächen:** schwach, wenn er umringt wird; Linien verfehlen verstreute Gegner; der Wall schützt nur nach vorn.
@@ -833,14 +833,14 @@ Alle Fähigkeiten dieses Kapitels sind Zauber (`spell`) mit Schule. Kein `physic
 | Identität | Echo eines Sturmgelehrten aus Ysmar, der Glut, Frost und Gewitter in einer Formel vereinte. |
 | Leitmotiv | Stab mit drei Kristallen (Glut, Eis, Blitz), der Kristall des Leitelements leuchtet; Robe mit gefrorenem Saum und Brandflecken. |
 | Spielstil | fern (250–450 px) · Tempo mittel · Risiko mittel · Komplexität 1 |
-| Startwaffe | `cinder_staff` – Aschenstab (`staff`, Familienstandard, `nearest`): Kugel mit Explosion; das Merkmal setzt das Element auf das Leitelement (`allowed_elements`, 1.12), Start Feuer (WEAPON 6.1) |
+| Startwaffe | `cinder_staff` – Aschenstab (`staff`, Familienstandard, `nearest`): Kugel mit Explosion; das Merkmal setzt das Element auf das Leitelement (`element_mode: class_state`, 1.12), Start Feuer (WEAPON 6.1) |
 | Waffen / Schulen | Leit: `staff`; Primärschule `elemental_magic`, keine Sekundärschule |
 
 | Art | ID | Name | Wirkung (Startwerte) | Kosten · CD | Tags |
 |---|---|---|---|---|---|
 | Klassenfähigkeit | `element_shift` | Elementwechsel | wechselt das Leitelement in der Reihenfolge **Feuer → Blitz → Frost → Feuer** und löst eine Nova des neuen Elements aus: Radius 200 px, `30 + 6 × Lv`, Rückstoß 60 px; Feuer `burn`, Blitz `shock`, Frost 2 `chill` | 20 Mana · 4 s | `spell`, `elemental_magic`, `aoe` |
 | Ultimate (Zauber) | `triune_cataclysm` | Dreifacher Kataklysmus | Feld am Cursor (max. 500 px), Radius 300 px, 3 s: nacheinander Feuersturz, Blitzschlag, Frostring, je `100 + 20 × Lv` mit Status; löst Reaktionen aus (MAGIC 5.2) | Funke 100 | `spell`, `ultimate`, `elemental_magic`, `aoe` |
-| Klassenmerkmal | `elemental_flow` | Elementarfluss | eigene Stäbe verursachen das **Leitelement** (Schadensart und Status; setzt `allowed_elements: [<Leitelement>]`, 1.12), Start Feuer; Zauber und Stabangriffe des Leitelements +15 % Schaden (Gruppe P); Reaktionen `overload` und `shatter` des Elementalist +25 % Schaden | – | `elemental` |
+| Klassenmerkmal | `elemental_flow` | Elementarfluss | eigene Stäbe verursachen das **Leitelement** (Schadensart und Status; setzt `element_mode: class_state`, 1.12), Start Feuer; Zauber und Stabangriffe des Leitelements +15 % Schaden (Gruppe P); Reaktionen `overload` und `shatter` des Elementalist +25 % Schaden | – | `elemental` |
 
 - Die Wechselreihenfolge ist bewusst gewählt: Feuer → Blitz (Überladung) und Blitz → Frost (Splitterbruch) belohnen, der Schritt Frost → Feuer löst die **Auslöschung** aus. Der Preis der Schule bleibt spürbar.
 - **Stärken:** größter Flächenschaden der Startklassen; flexibel gegen Resistenzen; die Nova ist ein Notfall-Abstand.
@@ -1669,8 +1669,8 @@ Klassen dürfen sich nicht nur in Zahlen unterscheiden. Diese Tabelle nennt für
 | Klasse | Verbesserung | Regel | Status |
 |---|---|---|---|
 | `warlock` | alle | 3 Angebote pro Altar, Zusatzaltar um 3:30 (Kanon); +5 % Schaden für Verderbnis- und Blutzauber je Pakt (max. +25 %, Gruppe C) | verbindlich aus Kanon, Bonus hier |
-| `warlock` (`abyss_caller`) | – (Verderbnismagie) | temporäre Verderbnis klingt mit 1 statt 2 Punkten pro s ab; Zuwachs je Auslösung bleibt wie im Kanon (+1 / +5 / +10) | Warlock-Regel nach CORRUPTION 7, Regel 7 |
-| `paladin` | `broken_oath` | Eidlicht wird Gebrochenes Licht: Schutz 0,10 entfällt, Aura verursacht zusätzlich 50 % als `corruption` (Pakteffekt) | Vorschlag, Lore-Reaktion nach CORRUPTION 6.10 |
+| `warlock` (`abyss_caller`) | – (Verderbnismagie) | temporäre Verderbnis verliert 3 % statt 5 % ihres Werts pro s (mind. 0,5/s), Zusatzabklingen nach 3 s ohne Zuwachs 1 statt 2 Punkte pro s; Zuwachs je Auslösung bleibt wie im Kanon (+1 / +5 / +10). Gleichgewicht ≈ Zuwachs/s × 33 statt × 20, Deckel 50 | Warlock-Regel nach CORRUPTION 3.1 und 7, Regel 7 (verlangsamt, schaltet nicht ab); entschieden – siehe DR C08 |
+| `paladin` | `broken_oath` | Eidlicht wird Gebrochenes Licht: Schutz 0,10 entfällt, Aura verursacht zusätzlich 50 % als `corruption` (Pakteffekt) | freigegeben – entschieden, siehe DR C13, Kanon 8.2.2, DECISIONS 4 (CLASS O2) |
 | `berserker` | `bloodlust` | Grimm ist bei 20 % Leben gedeckelt. Die 10-%-Untergrenze von Bloodlust gibt also **keinen** Zusatzbonus. Grimm (+40 %, Gruppe C) und Raserei (bis +37,5 %, Gruppe Vc) multiplizieren sich: bewusst freigegeben, Messung im Playtest (Ziel: ≤ +95 % gesamt) | freigegeben, prüfen |
 | `weaponmaster` | `broken_oath` | 5 Waffen-Slots; Arsenalbonus bis +30 % / +20 % | freigegeben |
 | `soul_mage`, `soul_warrior`, `summoner` (nur `soul_shepherd`) | `soul_hunger` | gelten als **Klassen mit `souls`**: jedes Seelenfragment zählt zusätzlich als 1 Seele (CORRUPTION 6.4) | verbindliche Liste |
@@ -1693,13 +1693,16 @@ Ziel: zuerst die drei Pfadidentitäten mit möglichst wenigen neuen Effekt-Baust
 
 | Welle | Inhalt | Neue Bausteine | Begründung |
 |---|---|---|---|
-| **MVP** (Kanon 11) | `warrior` + `vanguard`, `elementalist` + `conduit`, `magic_swordsman` + `blade_caller` | Rundumschlag, Sprint mit I-Frames, Nova, die drei Pfadressourcen (KG, Mana, Resonanz), Projektilwelle; Merkmale ohne Klassenzähler | eine Klasse pro Pfad; Spezialisierungen ändern nur Form und Werte, keine neuen Systeme |
-| **Welle 1** | zweite Spezialisierungen der Startklassen (`reaper`, `purist`, `spellguard`); `knight`, `hunter`, `runemage`, `storm_knight` (die vier Gratis-Klassen) | gerichteter Block, Gefährte, Falle/Rune mit Kette, Kettenblitz, Barriere | frühe Freischaltungen der ersten Spielstunden (PROGRESSION 5.4) |
+| **MVP – Milestone 2** (Kanon 11, DECISIONS Q21a) | `warrior` + `vanguard`, `elementalist` + `conduit`, `magic_swordsman` + `blade_caller`; Startwaffen `ashen_longsword`, `cinder_staff` (`element_mode: class_state`), `tristorm_blade` (`allowed_elements: [fire, lightning]`) | Rundumschlag, Sprint mit I-Frames, Nova, die drei Pfadressourcen (KG, Mana, Resonanz), Projektilwelle, Verzauberung (`imbue`); Merkmale ohne Klassenzähler | eine Klasse pro Pfad; Spezialisierungen ändern nur Form und Werte, keine neuen Systeme |
+| **MVP – Milestone 3** (DECISIONS Q7, Q21a; PROGRESSION 12) | `hunter` + `trapper` als erste freischaltbare Klasse (`run_survived: 360`); Startwaffe `yew_huntbow` | Gefährte (`ally` mit `ally_type: companion`), Falle | Hunter wird mit der Meta-Progression umgesetzt; seine zweite Spezialisierung `packleader` folgt in Welle 1 |
+| **Welle 1** | zweite Spezialisierungen der Startklassen (`reaper`, `purist`, `spellguard`) und des Hunters (`packleader`); `knight`, `runemage`, `storm_knight` (die übrigen Gratis-Klassen) | gerichteter Block, Rune mit Kette, Kettenblitz, Barriere | frühe Freischaltungen der ersten Spielstunden (PROGRESSION 5.4) |
 | **Welle 2** | `berserker`, `assassin`, `duelist`, `spearmaster`, `druid`, `necromancer`, `illusionist`, `battlemage`, `runeknight` | Wenig-Leben-Bonus, Parade, Wall-Zone, Verwandlung, Beschwörungen mit Leichen, Trugbilder, Umlauf-Runen | Bosse 1–2; nutzt Gruppe C und Beschwörungen aus MAGIC |
 | **Welle 3** | `paladin`, `gladiator`, `weaponmaster`, `warlock`, `arcanist`, `summoner`, `arcane_duelist`, `shadowblade` | Aura mit Trefferheilung, Klassenzähler (Ruhm), 4. Waffen-Slot, Altar-Sonderregeln, Fokuspunkt, dauerhafte Beschwörungen, Teleport | braucht Verderbnis und Abgrundbote |
 | **Welle 4** | `soul_mage`, `bloodblade`, `dragon_knight`, `soul_warrior` | Seelenstrahl, Blutfäden, Sprung-Ultimate, Seelenlichter | späte Bosse (Blood Judge bis Silent Choir) |
 
 - Jede Welle bringt alle Spezialisierungen ihrer Klassen mit (Ausnahme MVP: je eine).
+- **Spezialisierungsdialog im MVP:** Es gibt nur Spezialisierung A je Klasse. Der Dialog erscheint trotzdem bei Level 15 (Pflichtwahl, DECISIONS 5.1); B erscheint als Umriss erst, wenn ihre Daten existieren (Welle 1). Abstimmung mit `UI_UX_GUIDELINES.md` 8.
+- **MVP-Klassen-Pools:** Die exklusiven Upgrades der MVP-Klassen (`veterans_grit`, `pommel_strike`, `breach_momentum`; `triad_focus`, `element_orb`, `rapid_shift`; `balanced_stance`, `storm_sigil`, `far_edge`; Hunter: `tracker`, `scatter_shot`, `spring_steel`) kommen **zusätzlich** zur MVP-Zauberauswahl aus MAGIC M8 (DECISIONS Q21c) und zu den MVP-Passiven (Kanon 11).
 - Reihenfolge innerhalb einer Welle: zuerst die Klasse, deren Bausteine am meisten wiederverwendet werden (Knight → Runeknight, Hunter → Runemage).
 
 ---
@@ -1724,7 +1727,9 @@ Ziel: zuerst die drei Pfadidentitäten mit möglichst wenigen neuen Effekt-Baust
 1. **Steel:** keine Fähigkeit mit `spell`, `school` oder `summon`; Schadensarten nur `physical`, `radiant`; Status nur aus der Steel-Spalte (Kanon 8.6); Waffen nur physische Familien; Kosten nur `resolve`.
 2. **Arcane:** keine Fähigkeit mit `technique`; kein `physical`-Schaden; Waffen nur magische Familien; Klassenfähigkeit kostet 20–40 Mana, CD ≥ 4 s.
 3. **Union:** keine Schule `necromancy` oder `corruption_magic`; kein `summon`, kein `companion`; keine Familie `bow`, `crossbow`, `staff`, `summoning_catalyst`; Klassenfähigkeit hat eine Schule (Identitätsregel), kostet 25–50 Resonanz, CD ≥ 3 s.
-4. **Alle:** jede Klasse hat genau 1 Klassenfähigkeit, 1 Ultimate, 1 Klassenmerkmal, 2 Spezialisierungen, 2 exklusive Upgrades; alle IDs eindeutig je Typ; alle referenzierten Waffen, Zauber, Status und Tags existieren.
+4. **Alle:** jede Klasse hat genau 1 Klassenfähigkeit, 1 Ultimate, 1 Klassenmerkmal, 2 Spezialisierungen, 2 exklusive Upgrades (`class_only`); Spezialisierungs-Upgrades tragen `specialization_only`; alle IDs **global eindeutig** über alle Inhaltsobjekte (Kanon 8.1, DR C09); alle referenzierten Waffen, Zauber, Status, Tags und `player_state`-Einträge existieren.
+8. **Startwaffe:** `start_weapon` ist eine Waffe aus `WEAPON_SYSTEM.md`, gleicht der Zuordnung in WEAPON 1.4 und besteht den Pfad- und Schulfilter der Klasse (Kanon 8.14); vom Klassenmerkmal gesetzte Waffenparameter stammen aus WEAPON 10.1.
+9. **Ausweichen:** keine Klassendaten verändern Ladungen, Abklingzeit oder Strecke des Dashs; kein Klasseneffekt trägt den Form-Tag `dash_effect` oder den Modifikator `dash_lock` (1.9).
 5. **Ultimates** kosten kein Mana; Steel-Ultimates tragen `technique`.
 6. **Paladin:** kein Effekt mit Ursprung fern vom Spieler (Datenfeld `origin` ∈ {`weapon`, `body`, `aura`}).
 7. **Startklassen:** genau `warrior`, `elementalist`, `magic_swordsman` mit `unlock.type = start`.
@@ -1739,45 +1744,45 @@ Damit der Konsistenzprüfer abgleichen kann, sind alle Annahmen nummeriert.
 
 | # | Annahme |
 |---|---|
-| A-W1 | Es gibt 28 Startwaffen mit den Arbeits-IDs und Familien aus 3.3. Jede passt zum genannten Zielverhalten. Die endgültigen IDs und Werte legt `WEAPON_SYSTEM.md` fest; ich übernehme sie dann. |
-| A-W2 | `elemental_blade` hat einen Parameter für die erlaubten Elemente. Magic Swordsman: Feuer + Blitz (MAGIC 12.3), Spellguard: Frost + Blitz, Storm Knight: nur Blitz. |
-| A-W3 | Stäbe können ein Element aus einer Klassenregel übernehmen (`triad_staff` → Leitelement) und Runen hinterlassen (`glyph_staff`). |
-| A-W4 | Das Zielverhalten kann eine **Vorrangregel** tragen (`prefer`: markiertes Ziel, meistes Leben). Keine neue Zielverhaltens-ID, nur ein Parameter. |
-| A-W5 | `rune_blade` legt bei Treffern Runen auf Gegner, die als eigene Runen des Spielers gelten (Runeknight-Merkmal). |
-| A-W6 | Hybridanteile und Startwaffen-DPS treffen das Ziel 20 Einzelziel-DPS bei 0:00 (Kanon 9.3), Klassenwerte eingerechnet. |
+| A-W1 | Es gibt 28 Startwaffen mit den Arbeits-IDs und Familien aus 3.3. Jede passt zum genannten Zielverhalten. Die endgültigen IDs und Werte legt `WEAPON_SYSTEM.md` fest; ich übernehme sie dann. **Entschieden – siehe DR C01, Kanon 8.18-1:** Arbeits-IDs ersetzt durch reguläre WEAPON-IDs (3.3, identisch mit WEAPON 1.4). |
+| A-W2 | `elemental_blade` hat einen Parameter für die erlaubten Elemente. Magic Swordsman: Feuer + Blitz (MAGIC 12.3), Spellguard: Frost + Blitz, Storm Knight: nur Blitz. **Entschieden – siehe DR C01:** allgemeiner Parameter `allowed_elements` (WEAPON 10.1), gesetzt durch das Klassenmerkmal (1.12). |
+| A-W3 | Stäbe können ein Element aus einer Klassenregel übernehmen (`triad_staff` → Leitelement) und Runen hinterlassen (`glyph_staff`). **Entschieden – siehe DR C01:** Elementvorgabe über `element_mode: class_state` (WEAPON 10.1); Runen am Einschlag sind ein Effekt des Merkmals `rune_lattice`, keine Waffeneigenschaft. |
+| A-W4 | Das Zielverhalten kann eine **Vorrangregel** tragen (`prefer`: markiertes Ziel, meistes Leben). Keine neue Zielverhaltens-ID, nur ein Parameter. **Entschieden – siehe DR C01:** allgemeiner Parameter `target_priority` (`class_target`, `highest_health`; WEAPON 10.1, COMBAT 12.5), gesetzt durch das Klassenmerkmal. |
+| A-W5 | `rune_blade` legt bei Treffern Runen auf Gegner, die als eigene Runen des Spielers gelten (Runeknight-Merkmal). **Entschieden – siehe DR C01, WEAPON 1.4:** Runenklingen legen Bodenrunen (`trap` + `rune`); `runic_plating` zählt sie als eigene Runen. |
+| A-W6 | Hybridanteile und Startwaffen-DPS treffen das Ziel 20 Einzelziel-DPS bei 0:00 (Kanon 9.3), Klassenwerte eingerechnet. Teilweise geprüft: Startklassen-Waffen 18,2 / 19,0 / 19,4 ST-DPS (WEAPON 1.4). Varianten und Meisterwaffen der übrigen Klassen (16–23 ST-DPS) prüft der Balancing-Durchlauf. |
 
 ### 11.2 `MAGIC_SYSTEM.md` (magic-ability-specialist)
 
 | # | Annahme |
 |---|---|
 | A-M1 | Rahmen aus MAGIC 1.6 und 1.7 gilt; dieses Dokument hält ihn ein (Kosten, Mindest-Abklingzeit, Schulpreis der Ultimates). |
-| A-M2 | Klassenmerkmale mit Schule (Druidengestalt, Gebundene, Trugbilder, Kern-Explosion, Seelenlichter) kosten kein Mana und keinen Schulpreis. Nur ausgelöste Zauber kosten. |
-| A-M3 | Effekte aus Klassenmerkmalen mit Schule (Bolzen, Kettenblitz, Stabfunke, Runendetonation, Seelenlicht, Glutstoß) sind **direkte Treffer** und zählen als magische Treffer für die Resonanz (MAGIC 12.1). |
+| A-M2 | Klassenmerkmale mit Schule (Druidengestalt, Gebundene, Trugbilder, Kern-Explosion, Seelenlichter) kosten kein Mana und keinen Schulpreis. Nur ausgelöste Zauber kosten. **Entschieden – siehe Kanon 8.4, DECISIONS Q5, DR C03.** |
+| A-M3 | Effekte aus Klassenmerkmalen mit Schule (Bolzen, Kettenblitz, Stabfunke, Runendetonation, Seelenlicht, Glutstoß) sind **direkte Treffer** und zählen als magische Treffer für die Resonanz (MAGIC 12.1). **Entschieden – siehe Kanon 8.4, DR C04** (Trefferklasse nach Quelle; Zusatzschaden ändert nichts). |
 | A-M4 | `husk` aus `raise_husk` ist als Beschwörungsbaustein wiederverwendbar (Grabruf, Nacht der Gräber). |
-| A-M5 | Die globale Beschwörungsgrenze von 12 darf je Klasse angehoben werden: Necromancer 16, Totenmarschall 20, Nacht der Gräber kurzzeitig 24. Abstimmung mit dem Performance Engineer nötig. |
-| A-M6 | Es gibt einen Baustein **Zielverlust** wie bei `night_shroud` (MAGIC A6), den Spiegelflucht, Saal der Trugbilder und Schattenreigen nutzen dürfen. |
+| A-M5 | Die globale Beschwörungsgrenze von 12 darf je Klasse angehoben werden: Necromancer 16, Totenmarschall 20, Nacht der Gräber kurzzeitig 24. Abstimmung mit dem Performance Engineer nötig. **Entschieden (Rahmen) – siehe DR C14, Kanon 8.15:** bis 20 dauerhaft, 24 kurzzeitig (≤ 10 s); bis zur Bestätigung durch den Performance Engineer gilt 12 ohne Klassenregel (DECISIONS 6). |
+| A-M6 | Es gibt einen Baustein **Zielverlust** wie bei `night_shroud` (MAGIC A6), den Spiegelflucht, Saal der Trugbilder und Schattenreigen nutzen dürfen. **Entschieden – siehe DR C10:** Zielverlust ist der Gegnerzustand `target_lost` im ENEMY-Zielmodell (nur normale Gegner). |
 | A-M7 | Der **Technik-Pool** (automatische Techniken für Steel und Union) entsteht gemeinsam (MAGIC M1). Die exklusiven Techniken dieses Dokuments (`pommel_strike`, `frenzied_throw`, `sleeve_blades` …) sind ein erster Beitrag dazu. |
 | A-M8 | Der Chaoswurf einer Klasse ist über Parameter einstellbar (Arcanist ×0,85–1,35, Entropistin ×0,4–1,8, Chaosvirtuosin ×0,5–1,8). |
-| A-M9 | Verwandlungen (Druid) nutzen den Buff-Baustein mit Aura und Waffenersatz; keine eigene Codeverzweigung. |
+| A-M9 | Verwandlungen (Druid) nutzen den Buff-Baustein mit Aura und Waffenersatz; keine eigene Codeverzweigung. Abgleich mit COMBAT 12.2: Gestalt als `buff` mit `player_state` `druid_form` (1.11). |
 
 ### 11.3 `COMBAT_SYSTEM.md` (combat-weapon-specialist)
 
 | # | Annahme |
 |---|---|
 | A-C1 | Klasseneffekte liefern `W_base = a + b × Lv`; Bonusgruppen nach COMBAT 4.3 (Grimm, Ruhm, Herausforderung, Paktbonus, Seelenbonus → C; Leitelement → P). |
-| A-C2 | Bausteine für **gerichteten Block** (Kegel, `damage_reduction`), **Paradefenster** (Negation mit Konter), **Negation durch Umlauf-Runen**, **Lebensuntergrenze 1** (Rote Stunde), **nicht angreifbar** (Drachensturz) und **Wall** (blockiert normale Gegner) existieren oder werden ergänzt. |
-| A-C3 | Gegner können Gefährten, Trugbilder und Gebundene als Ziel wählen (Aggro-Regel). |
-| A-C4 | Angekündigte Großangriffe (≥ 25 % `max_health`) sind nicht vollständig parierbar; der Klingenfang verringert sie um 50 %. |
+| A-C2 | Bausteine für **gerichteten Block** (Kegel, `damage_reduction`), **Paradefenster** (Negation mit Konter), **Negation durch Umlauf-Runen**, **Lebensuntergrenze 1** (Rote Stunde), **nicht angreifbar** (Drachensturz) und **Wall** (blockiert normale Gegner) existieren oder werden ergänzt. **Entschieden – siehe DR C02, COMBAT 12.4:** `block_cone`, `parry_window`, `negate_charges`, `life_floor`, `untargetable`, `zone` mit `blocks_enemies` (1.10). |
+| A-C3 | Gegner können Gefährten, Trugbilder und Gebundene als Ziel wählen (Aggro-Regel). **Entschieden – siehe DR C10:** Verbündete mit `targetable: true` und `aggro_weight` im ENEMY-Zielmodell; Waffen-Beschwörungen nicht angreifbar (DECISIONS 4, COMBAT C6). |
+| A-C4 | Angekündigte Großangriffe (≥ 25 % `max_health`) sind nicht vollständig parierbar; der Klingenfang verringert sie um 50 %. **Bestätigt – siehe COMBAT 12.4** (Regel für Großangriffe gilt für `negate_charges`, `parry_window`, `block_cone`). |
 
 ### 11.4 `PROGRESSION_SYSTEM.md` (roguelite-progression-specialist)
 
 | # | Annahme |
 |---|---|
 | A-P1 | Mindestlevel für Stufen von Klassenfähigkeit und Ultimate wie PROGRESSION 2.5.2 (6/16, 10/20). |
-| A-P2 | Exklusive Klassen-Upgrades tragen `class_only`, Spezialisierungs-Upgrades `specialization_only` und `min_level` 15. |
+| A-P2 | Exklusive Klassen-Upgrades tragen `class_only`, Spezialisierungs-Upgrades `specialization_only` und `min_level` 15. **Entschieden – siehe DR C09, PROGRESSION 3.2/12** (Kennzeichnung 1.5). |
 | A-P3 | Freischaltbedingungen und Kosten aus PROGRESSION 5.4 werden unverändert übernommen (58 FK); Spezialisierung A gratis, B mit `class_mastery` Rang 3 und 2 FK (5.5). |
-| A-P4 | Mastery Rang 4 schaltet eine alternative Startwaffe frei (Vorschlag in 1.7). |
-| A-P5 | **Weaponmaster-Gewichtung:** statt „Leitwaffe ×2“ gilt „Familie noch nicht ausgerüstet ×2“. |
+| A-P4 | Mastery Rang 4 schaltet eine alternative Startwaffe frei (Vorschlag in 1.7). **Entschieden – siehe DECISIONS 4 (CLASS O7).** |
+| A-P5 | **Weaponmaster-Gewichtung:** statt „Leitwaffe ×2“ gilt „Familie noch nicht ausgerüstet ×2“. **Entschieden – siehe DR C25:** `class_weight_rule` in PROGRESSION 2.5.4. |
 | A-P6 | Spezialisierungen können das Angebotsgewicht einzelner Schulen oder Elemente ändern (Purist ×0,3, Sturmhirsch/Aasmutter ×0,5). |
 | A-P7 | Benötigte Statistik-Zähler für Freischaltungen und Meisterschaft: Krits je Run, Kills je Run, Einklänge je Run, Zeit ohne Treffer, schnellster Elite-Kill, Evolution erhalten, Verderbnisstufe erreicht. |
 
@@ -1785,18 +1790,18 @@ Damit der Konsistenzprüfer abgleichen kann, sind alle Annahmen nummeriert.
 
 | # | Annahme |
 |---|---|
-| A-V1 | Warlock-Sonderregeln (Abschnitt 8.2) liegen innerhalb von CORRUPTION 7, Regel 7. |
+| A-V1 | Warlock-Sonderregeln (Abschnitt 8.2) liegen innerhalb von CORRUPTION 7, Regel 7. **Entschieden – siehe DR C08, CORRUPTION 3.1/7** (neues Abklingmodell, 8.2). |
 | A-V2 | Die Liste der Klassen mit `souls` (8.2) ist die verbindliche Auslegung von CORRUPTION 6.4. |
-| A-V3 | Die Paladin-Reaktion auf `broken_oath` ist als Pakteffekt zulässig (CORRUPTION 6.10, Hinweis). |
+| A-V3 | Die Paladin-Reaktion auf `broken_oath` ist als Pakteffekt zulässig (CORRUPTION 6.10, Hinweis). **Entschieden – siehe DR C13, Kanon 8.2.2.** |
 | A-V4 | Die Kombination Berserker + Bloodlust ist bewusst freigegeben (CORRUPTION 6.1, Hinweis an Klassen). |
 
 ### 11.6 Weitere Systeme
 
 | # | System | Annahme |
 |---|---|---|
-| A-E1 | `ENEMY_BOSS_DESIGN.md` | Bosse sind immun gegen `fear` und Anziehung (Abgrundtor, Funkenlanze III); Elites werden angezogen. |
+| A-E1 | `ENEMY_BOSS_DESIGN.md` | Bosse sind immun gegen `fear` und Anziehung (Abgrundtor, Funkenlanze III); Elites werden angezogen. Ergänzt durch Kanon 8.18-7 (`pull` ≤ 120 u/s gilt nur gegen den Spieler) und COMBAT 12.1 (`pull`: Bosse immun). |
 | A-E2 | `ENEMY_BOSS_DESIGN.md` | Riposten und Ausfälle verursachen Stagger-Schaden (COMBAT 7.6). |
-| A-U1 | `UI_UX_GUIDELINES.md` | Klassendaten liefern die Felder aus UI A-Class-1 und `complexity`. HUD braucht Klassenanzeigen für: Ruhm, Leitelement, Gestalt, Fallenzahl, Runenzahl, Hund-Zustand, Gebundene, Herausforderungsziel, Arsenal-Familien. |
+| A-U1 | `UI_UX_GUIDELINES.md` | Klassendaten liefern die Felder aus UI A-Class-1 und `complexity`. HUD braucht Klassenanzeigen für: Ruhm, Leitelement, Gestalt, Fallenzahl, Runenzahl, Hund-Zustand, Gebundene, Herausforderungsziel, Arsenal-Familien. **Entschieden – siehe DR 3.7 (K8), Kanon 8.7:** `complexity` in den Klassendaten; Ruhm, Leitelement, Gestalt und Haltung als `player_state` (1.11). |
 | A-A1 | `ART_DIRECTION.md` | Leitmotive aus den Klassenkapiteln sind Richtungen; Trugbilder, Nachbilder und Seelenlichter bleiben klar vom Spieler und von Gegnern unterscheidbar und nutzen nie die Warnfarbe. |
 | A-T1 | `TECHNICAL_ARCHITECTURE.md` | Die Klassendatenfelder aus 1.1 werden in ein Schema übernommen; Klassenreferenzen mit Typpräfix (`class:warrior`). |
 
@@ -1806,29 +1811,55 @@ Damit der Konsistenzprüfer abgleichen kann, sind alle Annahmen nummeriert.
 
 An den Project Director zur Weitergabe an den Game Designer (Kanon 8.17).
 
-| # | Fundstelle | Problem | Vorschlag |
-|---|---|---|---|
-| K1 | Kanon 8.4 `mana` | „Jeder Zauber kostet Mana“ widerspricht Ultimates ohne Manakosten (MAGIC 1.6) und Union-Zaubern ohne Mana (MAGIC K1). | Ergänzen: „gilt für Arcane-Zauber außer Ultimates“. Unterstützt MAGIC K1. |
-| K2 | Kanon 8.4, 8.17 | Klasseneigene Stapel (Ruhm des Gladiators) sind weder Ressource noch Status. Präzedenz: `frenzy` (Bloodlust), `hunger` (Soul Hunger). | Begriff **Klassenzähler** (`class_counter`) aufnehmen: sichtbarer Buff-Zähler einer Klasse oder Verbesserung, nicht ausgebbar durch fremde Systeme, keine neue Ressource. Erster Eintrag: `glory` (0–10). |
-| K3 | Kanon 8.4 Resonanz | „magischer Treffer“ undefiniert. | Definition aus COMBAT 10 / MAGIC 12.1 übernehmen und ergänzen: Direkttreffer aus Klassenmerkmalen mit Schule zählen als magisch. Unterstützt COMBAT K5. |
-| K4 | Kanon 8.11, Kategorie Form | Für Haltungen, Sprünge und Verwandlungen fehlen Form-Tags. | Nach Kanon 8.11 gemeldet (Kategorie Form, Spezialisten dürfen ergänzen): `stance` (Knight, Haltungsmeister), `leap` (Berserker, Paladin-Eiferer, Drachensturz), `transformation` (Druid). Bitte bestätigen. |
-| K5 | Kanon 8.3 `amount` | „zusätzliche Beschwörungen“ würde den Summoner sprengen (dauerhafte Gebundene). | Ergänzen: „Bei dauerhaften Beschwörungen einer Klasse kann `amount` laut Klassendaten in Schaden umgerechnet werden.“ |
-| K6 | Kanon 8.6 `stun` | Quelle „physical (Hämmer, Schilde)“ – unklar, ob das eine abschließende Liste ist. | Klarstellen. Arbeitsstand dieses Dokuments: `stun` nur aus Hämmern, Schilden und Chaos; Fallen, Netze und Speere nutzen `slow`. |
-| K7 | Kanon 8.2.2 | Unklar, ob Steel-Techniken Leben kosten dürfen (Kanon 8.2.1, Punkt 3 nennt „Leben als Zauberkosten“). | Klarstellen: Steel-Fähigkeiten kosten nie Leben. Dieses Dokument hält das bereits ein. |
-| K8 | Kanon 8.7 Spezialisierung | Unterstützt PROGRESSION K6: erste Spezialisierung kommt mit der Klasse. | übernehmen |
+| # | Fundstelle | Problem | Vorschlag | Status |
+|---|---|---|---|---|
+| K1 | Kanon 8.4 `mana` | „Jeder Zauber kostet Mana“ widerspricht Ultimates ohne Manakosten (MAGIC 1.6) und Union-Zaubern ohne Mana (MAGIC K1). | Ergänzen: „gilt für Arcane-Zauber außer Ultimates“. Unterstützt MAGIC K1. | angenommen – entschieden, siehe DR C03, Kanon 8.4 (8.18-3), DECISIONS Q5 |
+| K2 | Kanon 8.4, 8.17 | Klasseneigene Stapel (Ruhm des Gladiators) sind weder Ressource noch Status. Präzedenz: `frenzy` (Bloodlust), `hunger` (Soul Hunger). | Begriff **Klassenzähler** (`class_counter`) aufnehmen: sichtbarer Buff-Zähler einer Klasse oder Verbesserung, nicht ausgebbar durch fremde Systeme, keine neue Ressource. Erster Eintrag: `glory` (0–10). | angenommen, zusammengeführt mit MAGIC K3 – entschieden, siehe Kanon 8.7 `player_state` (Unterart `counter`), DR 3.1; umgesetzt in 1.11 |
+| K3 | Kanon 8.4 Resonanz | „magischer Treffer“ undefiniert. | Definition aus COMBAT 10 / MAGIC 12.1 übernehmen und ergänzen: Direkttreffer aus Klassenmerkmalen mit Schule zählen als magisch. Unterstützt COMBAT K5. | angenommen – entschieden, siehe DR C04, Kanon 8.4 (8.18-4) |
+| K4 | Kanon 8.11, Kategorie Form | Für Haltungen, Sprünge und Verwandlungen fehlen Form-Tags. | Nach Kanon 8.11 gemeldet (Kategorie Form, Spezialisten dürfen ergänzen): `stance` (Knight, Haltungsmeister), `leap` (Berserker, Paladin-Eiferer, Drachensturz), `transformation` (Druid). Bitte bestätigen. | angenommen – entschieden, siehe Kanon 8.11 (8.18-14) |
+| K5 | Kanon 8.3 `amount` | „zusätzliche Beschwörungen“ würde den Summoner sprengen (dauerhafte Gebundene). | Ergänzen: „Bei dauerhaften Beschwörungen einer Klasse kann `amount` laut Klassendaten in Schaden umgerechnet werden.“ | angenommen – entschieden, siehe Kanon 8.3 (8.18-9) |
+| K6 | Kanon 8.6 `stun` | Quelle „physical (Hämmer, Schilde)“ – unklar, ob das eine abschließende Liste ist. | Klarstellen. Arbeitsstand dieses Dokuments: `stun` nur aus Hämmern, Schilden und Chaos; Fallen, Netze und Speere nutzen `slow`. | angenommen – entschieden, siehe Kanon 8.6 (8.18-6) |
+| K7 | Kanon 8.2.2 | Unklar, ob Steel-Techniken Leben kosten dürfen (Kanon 8.2.1, Punkt 3 nennt „Leben als Zauberkosten“). | Klarstellen: Steel-Fähigkeiten kosten nie Leben. Dieses Dokument hält das bereits ein. | angenommen – entschieden, siehe Kanon 8.2.2 (8.18-8) |
+| K8 | Kanon 8.7 Spezialisierung | Unterstützt PROGRESSION K6: erste Spezialisierung kommt mit der Klasse. | übernehmen | angenommen – entschieden, siehe Kanon 8.7 (8.18-11) |
+| K9 | Kanon 8.7 `player_state` | Zustände ohne Dauer und ohne Stapel (Leitelement, Druidengestalt, Haltung des Haltungsmeisters) passen weder zu `buff` (zeitlich) noch zu `counter`. | Unterart `mode` ergänzen (sichtbarer Zustand mit fester Werteliste). Bis zur Entscheidung als `buff` ohne Dauer geführt (1.11). | neu, an game-designer |
 
 ---
 
 ## 13. Offene Fragen
 
+Stand 2026-12-02: **Alle Fragen O1–O9 sind entschieden** (DECISIONS 8: O1 B(Q7) · O2 S · O3 S · O4 S · O5 T · O6 E · O7 S · O8 S · O9 S). Die Tabelle bleibt als Nachweis. Neue offene Punkte: K9 (Abschnitt 12).
+
 | # | Frage | Arbeitsstand |
 |---|---|---|
-| O1 | Soll der **Hunter** vierte Startklasse werden (GAME_DESIGN F4)? | nein; gratis Freischaltung nach einem Run ≥ 6:00 (PROGRESSION 5.4) |
-| O2 | Ist die **Paladin-Reaktion auf Broken Oath** (Gebrochenes Licht) erwünscht? | Vorschlag, braucht Freigabe des Game Designers |
-| O3 | Wer legt die **Stufe-5-Neuerungen** der exklusiven Upgrades fest? | gemeinsam mit dem Magic & Ability Specialist beim Anlegen der Daten |
-| O4 | Sind Klassen mit **80–85 Leben** (Illusionist, Assassin, Elementalist, Necromancer, Arcanist, Soul Mage) gegen den größten angekündigten Bossangriff (≤ 40 % des Referenz-Builds = 40 Schaden) fair genug? | ja, durch Mobilität und Abstand; nach ersten Simulationen prüfen |
-| O5 | Darf die **Beschwörungsgrenze** je Klasse über 12 steigen (A-M5)? | Vorschlag; Performance Engineer entscheidet |
-| O6 | Soll die **Spezialisierung im Run** auch bei gesperrter B-Spezialisierung immer einen Dialog zeigen (nur eine wählbare Karte)? | ja, laut PROGRESSION 2.7 (Umriss als Motivation) |
-| O7 | Soll der **Weaponmaster** seine Startwaffe von Beginn an frei wählen dürfen statt erst ab Mastery Rang 4? | ab Rang 4 (Möglichkeit statt Wert) |
-| O8 | Sollen **Klassen-Leitmotive** eigene Farbvarianten über Mastery Rang 2 erhalten (PROGRESSION 5.5)? | ja, Gestaltung beim Art Director |
-| O9 | Brauchen Gefährte, Trugbilder und Gebundene **eigene Lebensleisten** im HUD? | nur der Hund und die Gebundenen (kleine Leiste); Trugbilder nicht (1 Treffer) |
+| O1 | Soll der **Hunter** vierte Startklasse werden (GAME_DESIGN F4)? | **entschieden – siehe DECISIONS Q7:** drei Startklassen; Hunter frei nach einem Run ≥ 6:00 (vorher: nein; gratis Freischaltung nach einem Run ≥ 6:00 (PROGRESSION 5.4)) |
+| O2 | Ist die **Paladin-Reaktion auf Broken Oath** (Gebrochenes Licht) erwünscht? | **entschieden – siehe DECISIONS 4, DR C13:** „Gebrochenes Licht“ freigegeben (vorher: Vorschlag, braucht Freigabe des Game Designers) |
+| O3 | Wer legt die **Stufe-5-Neuerungen** der exklusiven Upgrades fest? | **entschieden – siehe DECISIONS 4:** gemeinsam beim Anlegen der Daten (vorher: gemeinsam mit dem Magic & Ability Specialist beim Anlegen der Daten) |
+| O4 | Sind Klassen mit **80–85 Leben** (Illusionist, Assassin, Elementalist, Necromancer, Arcanist, Soul Mage) gegen den größten angekündigten Bossangriff (≤ 40 % des Referenz-Builds = 40 Schaden) fair genug? | **entschieden (Standard) – siehe DECISIONS 4:** fair durch Mobilität und Abstand; nach Simulationen prüfen (vorher: ja, durch Mobilität und Abstand; nach ersten Simulationen prüfen) |
+| O5 | Darf die **Beschwörungsgrenze** je Klasse über 12 steigen (A-M5)? | **technisch – siehe DECISIONS 6, DR C14:** dauerhaft 20, kurzzeitig 24; bis zur Bestätigung durch den Performance Engineer 12 (vorher: Vorschlag; Performance Engineer entscheidet) |
+| O6 | Soll die **Spezialisierung im Run** auch bei gesperrter B-Spezialisierung immer einen Dialog zeigen (nur eine wählbare Karte)? | **entschieden – siehe DECISIONS Q8, 5.1, DR C22:** Dialog immer bei Level 15, vor der Level-up-Auswahl, B als Umriss, Pflichtwahl (vorher: ja, laut PROGRESSION 2.7 (Umriss als Motivation)) |
+| O7 | Soll der **Weaponmaster** seine Startwaffe von Beginn an frei wählen dürfen statt erst ab Mastery Rang 4? | **entschieden – siehe DECISIONS 4:** ab Rang 4 (vorher: ab Rang 4 (Möglichkeit statt Wert)) |
+| O8 | Sollen **Klassen-Leitmotive** eigene Farbvarianten über Mastery Rang 2 erhalten (PROGRESSION 5.5)? | **entschieden – siehe DECISIONS 4:** ja, Gestaltung beim Art Director (vorher: ja, Gestaltung beim Art Director) |
+| O9 | Brauchen Gefährte, Trugbilder und Gebundene **eigene Lebensleisten** im HUD? | **entschieden – siehe DECISIONS 4:** kleine Leiste nur für den Hund und die Gebundenen; Trugbilder keine (vorher: nur der Hund und die Gebundenen (kleine Leiste); Trugbilder nicht (1 Treffer)) |
+
+---
+
+## Änderungsprotokoll
+
+| Datum | Abschnitt | Änderung | Grundlage |
+|---|---|---|---|
+| 2026-12-02 | Kopf, 1.1, 3.3, 4–6 (alle Klassenkapitel) | Arbeits-IDs der Startwaffen durch reguläre WEAPON-IDs ersetzt (28 Klassen); Sonderverhalten (Leitelement, erlaubte Elemente, Runen am Einschlag, Zielvorrang) in die Klassenmerkmale verschoben; neuer Abschnitt 1.12 | DR C01, Kanon 8.14/8.18-1 |
+| 2026-12-02 | 1.10, 4.2, 4.4, 4.8, 4.9, 6.1, 6.6, Tags | Bausteinnamen aus COMBAT 12.2/12.4 übernommen (`block_cone`, `negate_charges`, `parry_window`, `life_floor`, `untargetable`, `zone` + `blocks_enemies`, Feld `pull`, `barrier`, `imbue`, Zielmodus `densest`) | DR C02, Kanon 8.18-2 |
+| 2026-12-02 | 1.9, 4.5, 6.5 | Ausweichen für alle Klassen einheitlich (1 Ladung, 3 s); Tag `dash_effect` von `passing_cut` und `umbral_passage` entfernt | DECISIONS Q6 |
+| 2026-12-02 | 1.11, 4.7 | Klassenzähler als `player_state` (`glory` als `counter`); Liste der Spielerzustände; Kanon-Vorschlag K9 (Unterart `mode`) | Kanon 8.7, DR 3.1 K2 |
+| 2026-12-02 | 1.5, 10.2 | Kennzeichnung `class_only` / `specialization_only`, Passiv-Pool, globale ID-Eindeutigkeit, neue Prüfregeln 8 und 9 | DR C09 |
+| 2026-12-02 | 4.8, 5.2, 5.3 | ID-Kollisionen bereinigt: `challenge` → `duel_challenge` (PROGRESSION-Kategorie), `grave_call` → `grave_summons` (ENEMY-Bossangriff), `abyss_gate` → `abyssal_rift` (MAGIC-Evolution); Anzeigenamen unverändert | DR C09, Kanon 8.1 |
+| 2026-12-03 | 4.9 | Spearmaster-Merkmal behält die ID `reach`; PROGRESSION hat den Funkenbaum-Knoten in `far_grasp` umbenannt | DR C09, PROGRESSION 13 |
+| 2026-12-02 | 5.3, 8.2 | `abyss_caller` auf das neue Abklingmodell umgestellt (3 %/s statt 5 %/s, Zusatzabklingen 1/s statt 2/s) | DR C08, CORRUPTION 3.1/7 |
+| 2026-12-02 | 2.1, 4.3, 8.2 | Paladin „Gebrochenes Licht“ freigegeben; `corruption`-Schaden für Steel nach Kanon 8.2.2 | DR C13, DECISIONS Q13 |
+| 2026-12-02 | 5.2, 11.2 | Beschwörungsgrenzen unter Vorbehalt des Performance Engineers (bis dahin 12) | DR C14 |
+| 2026-12-02 | 1.1, 11.6 | Feld `complexity` bestätigt, Feld `player_states` ergänzt | DR 3.7 K8 |
+| 2026-12-02 | 1.6, 1.7, 2.2, 2.3, 4.6 | Entscheidungen eingearbeitet: Startklassen und Hunter-Freischaltung (Q7), Spezialisierung im Run bei Level 15 mit Pflichtdialog (Q8, C22), Mana nur Arcane (Q5), Pfadregeln Union (Q13), Weaponmaster-Gewichtung `class_weight_rule` (C25), Mastery-Startwaffe ab Rang 4 (O7) | DECISIONS 2, 4, 5 |
+| 2026-12-03 | 6.9 | Große Kadenz: „zählt als physisch und magisch“ auf Auslöser beschränkt, Resonanz-Trefferklasse bleibt nach Kanon 8.4 | DR C04 |
+| 2026-12-03 | 9 | MVP aufgeteilt in Milestone 2 (drei Startklassen, je Spezialisierung A) und Milestone 3 (Hunter + `trapper`); Hinweise zu Spezialisierungsdialog und Klassen-Pools im MVP | DECISIONS Q7, Q21; PROGRESSION 12 |
+| 2026-12-03 | 1.12, 3.3 | Abgleich mit WEAPON 1.4 (identisch) und WEAPON 10.1 (`element_mode: class_state` für den Elementalist, `target_priority` `class_target` / `highest_health`) | DR C01 |
+| 2026-12-02 | 11, 12, 13 | Annahmen, Kanon-Vorschläge K1–K8 und offene Fragen O1–O9 als entschieden markiert | DECISIONS 8, DR 3.1 |

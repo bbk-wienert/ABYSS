@@ -828,14 +828,14 @@ Waffen (`WEAPON_SYSTEM.md`), Zauber und Techniken (`MAGIC_SYSTEM.md`), Klassenef
 | `aoe` | `aoe` | `shape` (`circle`, `ring`), `radius`, `inner_radius`, `offset`, `delay` | Explosionen, Hammerschläge, Schockwellen |
 | `zone` | `zone` | `radius` oder `line`, `lifetime`, `tick_interval`, `stacks_with_self`, `follows` (keiner), optional `blocks_enemies` (Wall, 12.4) | Brandflächen, Aschespur, Runenfelder, Wälle |
 | `aura` | `aura` | `radius`, `tick_interval`, `follows: owner`, optional `buff` für Verbündete | Eid-Aura (Tags `oath`/`technique`), Zauberauren |
-| `chain` | `chain` | `jumps`, `jump_range`, `falloff` (Faktor je Sprung), `no_repeat: true` | Kettenblitz, Krähenpfeil-Abpraller |
+| `chain` | `chain` | `jumps`, `jump_range`, `falloff` (Faktor je Sprung), `no_repeat: true`; **gehaltene Kette (neu):** `duration` (0 = sofort; > 0 = Verbindung bleibt bestehen), `tick_interval` (Treffer je Glied, Standard 0,25 s), `break_range` (u; entfernt sich ein Glied weiter als dieser Abstand vom vorherigen, reißt die Kette ab dort; Standard `jump_range` × 1,5) | Kettenblitz, Krähenpfeil-Abpraller, Fessel- und Seelenketten |
 | `cone` | `cone` | `range`, `angle`, `duration` (0 = sofort; > 0 = kanalisiert mit Tick) | Feueratem, Schildstoß |
 | `beam` | `beam` | `length`, `width`, `duration`, `tick_interval`, `follows_aim` | Strahlzauber |
 | `orbit` | `orbit` | `count`, `orbit_radius`, `period`, `object_radius`, `rehit_interval`, `fire_child` (optional: Objekt feuert ab) | Arkane Foki, Zauber |
 | `ally` | – (Objektart-Tag `summon` oder `companion`) | `ally_type` (`summon` \| `companion`), `lifetime`, `max_active`, `move_speed`, `attack` (Kind-Baustein), `attack_interval`, `targetable`, `aggro_weight` (nur bei `targetable: true`; Zielmodell `ENEMY_BOSS_DESIGN.md` 9, DR C10), `health` (falls angreifbar) | Beschwörungskatalysatoren, Nekromantie, Hund des Hunters |
 | `trap` | `trap`, bei Runen zusätzlich `rune` | `arm_time`, `trigger_radius`, `lifetime`, `max_active`, `detonate` (Kind-Baustein), `detonate_on_timeout` | Runenklingen, Runenmagier, Fallen des Hunters |
 | `dash_effect` | `dash_effect` | `at` (`start` \| `path` \| `end`), Kind-Baustein | Ausweich-Upgrades |
-| `buff` | `buff` (Kanon 8.11) | `target` (`self` \| `allies_in_radius`), `modifiers` (Attribut oder Kampf-Modifikator mit `bonus_group`), `duration`, `stack_rule`, `max_stacks`, `player_state` (ID des angezeigten Spielerzustands, Kanon 8.7). **Buff-Modifikatoren (DR C02, 12.4):** `negate_charges`, `block_cone`, `parry_window`, `life_floor`, `untargetable` | Klassenfähigkeiten, Techniken, Zauber |
+| `buff` | `buff` (Kanon 8.11) | `target` (`self` \| `allies_in_radius`), `modifiers` (Attribut oder Kampf-Modifikator mit `bonus_group`), `duration`, `stack_rule`, `max_stacks`, `player_state` (ID des angezeigten Spielerzustands, Kanon 8.7). **Buff-Modifikatoren (DR C02, 12.4):** `negate_charges`, `block_cone`, `parry_window`, `life_floor`, `untargetable`, `dash_lock` | Klassenfähigkeiten, Techniken, Zauber, Pakt-Nachteile |
 | `barrier` | Thema-Tag `defense` | `amount` (fix oder Anteil `max_health`), `duration`, `stack_rule` (`refresh` \| `add`), `max_amount`, `on_break` (Kind-Baustein, optional) – **neu, DR C02** (12.4) | Seelenwall, Schutzzauber, Relikte |
 | `imbue` | `imbue` (Kanon 8.11) | `affects` (`physical_weapon`, `hybrid_weapon`), `charges`, `duration`, `add_component { type, share }`, `statuses`, `replace: true` – **neu, DR C02** (12.4) | Union-Verzauberung (`MAGIC_SYSTEM.md` 12.2) |
 | `heal` | Thema-Tag `heal` | `amount` (fix oder Anteil `max_health`), `per_second_cap` | Treffer-Heilung, Paladin |
@@ -861,6 +861,8 @@ Waffen (`WEAPON_SYSTEM.md`), Zauber und Techniken (`MAGIC_SYSTEM.md`), Klassenef
 | Wall | `kind: zone` mit `blocks_enemies` |
 | „Zielverlust“ | Feld `causes_target_lost` (12.4); Verhalten im Zielmodell `ENEMY_BOSS_DESIGN.md` 9 |
 | Selbstverstärkung | `kind: buff` (Form-Tag `buff`) |
+| gehaltene Kette, Fessel | `kind: chain` mit `duration`, `tick_interval`, `break_range` |
+| Ausweichsperre | `kind: buff` mit Modifikator `dash_lock` (nur Verderbnis-Nachteile) |
 
 6. Neue Arten oder Felder ergänzt nur dieses Dokument nach Abstimmung mit dem Magic & Ability Specialist (Kanon 8.17).
 
@@ -899,6 +901,7 @@ on_expire:
 | `parry_window` (Buff) | `window` (s), `counter` (Kind-Baustein), `charges` (Standard 1), `internal_cooldown` | Der erste Treffer im Fenster wird negiert (Schritt 5), 0,5 s I-Frames, danach löst das Konter-Kind aus (Auslöse-Tiefe +1, 9). Großangriffe: Teilnegation, Konter löst trotzdem aus. |
 | `life_floor` (Buff) | `min_health` (Standard 1), `duration` | Treffer und DoT-Ticks senken das Leben nicht unter `min_health`; überschüssiger Schaden verfällt. Verbraucht keine Wiederbelebung. Datentest warnt bei `duration` > 6 s. |
 | `untargetable` (Buff) | `duration` | Der Spieler ist für Gegner kein Ziel: Gegnertreffer werden in Pipeline-Schritt 2 verworfen, Gegnerprojektile fliegen durch, kein Kontaktschaden. DoT-Ticks laufen weiter. Gegner verhalten sich nach dem Zielmodell (`ENEMY_BOSS_DESIGN.md` 9). Höchstens **1,5 s** je Auslösung (Sprünge, z. B. Drachensturz). |
+| `dash_lock` (Buff, Nachteil am Spieler) | `duration`, `telegraph` (Pflicht: Vorwarnzeit ≥ 0,5 s), `player_state` | Sperrt das Ausweichen (`dash`) für `duration`; Eingaben werden mit sichtbarer Rückmeldung verworfen, die Dash-Abklingzeit läuft weiter. Nur aus **Verderbnis-Nachteilen** (z. B. Madness-Alternative `madness_no_mirror`, Black Covenant; `CORRUPTION_SYSTEM.md`), nie aus Gegnerangriffen. Angekündigt und am HUD sichtbar (Kanon 8.6: Kontrollverlust nur als angekündigter Verderbnis-Nachteil). Startwert-Deckel: höchstens 3 s je Auslösung, mindestens 6 s Abstand zwischen zwei Sperren. |
 | `causes_target_lost` (Feld an `buff`) | `duration` | Normale Gegner, die den Spieler als Ziel haben, wechseln in den Zustand `target_lost` (zur letzten bekannten Position, ENEMY 9, DR C10). Elites, Abgrundbote, Regionswächter und Bosse sind nicht betroffen. |
 | `blocks_enemies` (Feld an `zone`) | `categories` (Standard `[normal]`, höchstens `[normal, elite]`), `length` bzw. `radius`, `lifetime`, `blocks_enemy_projectiles` (Standard `false`) | Wall: Gegner der genannten Kategorien können die Zone nicht durchqueren; `miniboss` und `boss` nie. Spieler, Verbündete und Spielerprojektile passieren frei. Gegner, die beim Entstehen in der Zone stehen, werden ohne Schaden zur nächsten Seite geschoben. Startwerte: Länge ≤ 400 u, `lifetime` ≤ 6 s, höchstens 3 Wälle gleichzeitig (Performance). Ein Wall darf den Spieler nie einschließen. |
 | `imbue` (Art) | `affects` (`physical_weapon`, `hybrid_weapon`), `charges` (Standard 3), `duration` (Standard 3 s), `add_component { type, share }` (Standard 0,20), `statuses` (Standard: Status des Zaubers, 0,35), `replace: true` | Verzauberung (Werte: `MAGIC_SYSTEM.md` 12.2). Jede **Angriffsinstanz** einer betroffenen Waffe verbraucht eine Ladung, gleich wie viele Ziele sie trifft. Zusatzschaden als Zusatzkomponente (4.8), kein eigener Treffer. Verzauberte Treffer tragen zusätzlich Schul-Tag und Schadensart (für tag-gebundene Boni), nie `spell` (Boni auf Zauber wirken nicht). **Die Trefferklasse bleibt die der Waffe** (10). Nur eine Verzauberung gleichzeitig; eine neue ersetzt die alte. |
@@ -909,7 +912,7 @@ Allgemeiner Parameter von `targeting` für Waffen und Fähigkeiten (keine neue Z
 
 | Feld | Werte | Wirkung |
 |---|---|---|
-| `target_priority.rule` | `none` (Standard) \| `marked` (Ziel mit `mark` oder einer Klassenmarkierung aus `player_state`) \| `highest_health` \| `lowest_health_ratio` \| `elite_first` \| `status` (mit `status_id`) | Unter allen Kandidaten in Reichweite wird zuerst ein Ziel gewählt, das die Regel erfüllt; gibt es keines, gilt das normale Zielverhalten. |
+| `target_priority.rule` | `none` (Standard) \| `marked` (Ziel mit `mark`) \| `class_target` (Ziel einer Klassenmarkierung, z. B. Herausforderung des Duelist) \| `highest_health` \| `lowest_health_ratio` \| `elite_first` \| `status` (mit `status_id`) | Unter allen Kandidaten in Reichweite wird zuerst ein Ziel gewählt, das die Regel erfüllt; gibt es keines, gilt das normale Zielverhalten. |
 | `target_priority.range` | u, Standard = `acquire_range` | Suchradius für Vorrangziele |
 
 - Bei `nearest`, `random` und `cursor` mit Auto-Zielen wählt die Regel das Ziel. Bei `facing` und `cursor` ohne Auto-Zielen richtet sich ein Angriff auf ein Vorrangziel aus, wenn eines in `range` liegt, sonst in die Blickrichtung.
@@ -988,7 +991,7 @@ Für den QA & Test Engineer und eigene Unit-Tests (reine Funktionen, Skill `test
 **Stagger**
 - Punkte je Treffer = `stagger_power × stun-Chance`; Quellen ohne `stun` geben 0.
 - Nachweis-Tabelle 7.6 als Simulation: `pyrrhen_forgehammer` Stufe 3 staggert `bone_king` (600) nach 27 s ± 2 s.
-- Eskalation ×1,5 je Stagger; keine Sperre; Abbau erst nach 4 s ohne Punkte; nicht `staggerable`e Angriffe werden nicht abgebrochen, Stagger folgt direkt danach.
+- Eskalation ×1,5 je Stagger; keine Sperre; Abbau erst nach 4 s ohne Punkte; Angriffe mit `staggerable: false` werden nicht abgebrochen, Stagger folgt direkt danach.
 
 **Trefferklassen und Zeit**
 - Verzauberter physischer Treffer bleibt physisch; Kind-Instanzen erben `hit_class`; Ticks zählen nie (10).
@@ -1058,13 +1061,34 @@ An den Project Director zur Weitergabe an den Game Designer (Kanon 8.17). **Stan
 
 ## 18. Offene Fragen
 
-| # | Frage | Arbeitsstand |
+**Stand 2026-12-02: keine offene Frage.** Alle Punkte sind entschieden; die Tabelle bleibt als Nachweis.
+
+| # | Frage | Ergebnis |
 |---|---|---|
-| C1 | Fliegen **Spielerprojektile durch Hindernisse**? Kanon: Hindernisse blockieren Bewegung, nicht Sicht. | ja, Spielerprojektile ignorieren Hindernisse; Gegnerprojektile werden blockiert (Deckung für den Spieler) |
-| C2 | Wirkt **Gegnerrüstung** auf alle Schadensarten oder nur auf `physical`? Nur-physisch würde Magie gegen Tanks stärken und Steel über `armor_break` profilieren. | alle Schadensarten (einheitlich mit dem Spieler) |
-| C3 | Sollen **DoTs kritisch** treffen können (Synergie Krit + Blutung für den Assassin)? | nein; Krit-Synergien laufen über Waffeneffekte („Krits verursachen Blutung“) |
-| C4 | **Wiedereinstiegsschutz** 0,5 s nach pausierenden Dialogen? | Vorschlag ja |
-| C5 | Kurzer **Hit-Stop** (40 ms) bei Elite- und Bosstod? | Vorschlag ja, abschaltbar |
-| C6 | Können Gegner **Waffen-Beschwörungen** angreifen? | nein (`targetable: false`), Beschwörungen aus Zaubern regelt `MAGIC_SYSTEM.md` |
-| C7 | Standardstärke **Bildschirmwackeln** 70 %? | ja, nach Playtests prüfen |
-| C8 | Soll der Lebensraub-Sekunden-Deckel (4 %) mit `max_health` oder fix skalieren? | mit `max_health` |
+| C1 | Fliegen **Spielerprojektile durch Hindernisse**? Kanon: Hindernisse blockieren Bewegung, nicht Sicht. | **Entschieden – siehe DECISIONS Q20 (a):** ja; Gegnerprojektile werden blockiert (7.7) |
+| C2 | Wirkt **Gegnerrüstung** auf alle Schadensarten oder nur auf `physical`? | **Entschieden – siehe DECISIONS Q20 (b):** alle Schadensarten (4.6) |
+| C3 | Sollen **DoTs kritisch** treffen können? | **Entschieden – DECISIONS 4 (Standard):** nein; Krit-Synergien über Waffeneffekte |
+| C4 | **Wiedereinstiegsschutz** 0,5 s nach pausierenden Dialogen? | **Entschieden – DECISIONS 4:** ja, 0,5 s (8.2) |
+| C5 | Kurzer **Hit-Stop** (40 ms) bei Elite- und Bosstod? | **Entschieden – DECISIONS 4:** ja, abschaltbar (11.1) |
+| C6 | Können Gegner **Waffen-Beschwörungen** angreifen? | **Entschieden – DECISIONS 4, DR C10:** nein (`targetable: false`); Zauber-Beschwörungen nach dem Zielmodell in ENEMY 9 |
+| C7 | Standardstärke **Bildschirmwackeln** 70 %? | **Entschieden – DECISIONS 4:** 70 %, Playtest (11.3) |
+| C8 | Lebensraub-Sekunden-Deckel mit `max_health` oder fix? | **Entschieden – DECISIONS 4, Kanon 8.3:** 0,04 × `max_health` (8.4) |
+| – | Ausweichen als Kernmechanik? (GDD F3) | **Entschieden – siehe DECISIONS Q6:** 1 Ladung, 3 s (8.3) |
+| – | Spieltempo-Option / Zeitfaktor (UI O9) | **Entschieden – siehe DECISIONS Q22:** keine Option; globaler Zeitfaktor (13.1) |
+
+---
+
+## 19. Änderungsprotokoll
+
+| Datum | Änderung | Grund |
+|---|---|---|
+| 2026-12-02 | Status „Entscheidungen eingearbeitet“; Einheiten „px“ → Welteinheiten `u` im ganzen Dokument | DR C05, Kanon 8.1 |
+| 2026-12-02 | Bausteine ergänzt: Feld `pull`, Arten `barrier` und `imbue`, Buff-Modifikatoren `negate_charges`, `block_cone`, `parry_window`, `life_floor`, `untargetable`, `dash_lock`, Feld `causes_target_lost`, Zone `blocks_enemies`, gehaltene Kette (`duration`, `tick_interval`, `break_range`), Zielmodi `densest`/`most_status`/`self`, `target_priority` (12.5), `hit_class`, `synergy_tags`, `aggro_weight`; Namensabbildung für MAGIC/CLASS; Pipeline-Schritt 6a (Absorption); Regel für Großangriffe | DR C02, C01, C10; Auftrag Koordinator (Madness-Alternative, Black Covenant) |
+| 2026-12-02 | Abschnitt 10 auf Trefferklassen nach Quelle umgestellt (Zusatzschaden ändert nichts, Kinder erben) | DR C04, Kanon 8.4 |
+| 2026-12-02 | Stagger neu: Punkte = `stagger_power` × `stun`-Chance (deterministisch), Familienwerte Hammer 200 / Schild 280 / Standard 120 (vorher 15 / – / 10), Eskalation ×1,5 statt 8-s-Sperre, Abbau nach 4 s mit 5 %/s (vorher 3 s, 10 %/s), Flag `staggerable` statt `stagger_immune`, `freeze` gibt keine Punkte mehr, Nachweis R1 | DR C06 (alter Wert: erster Stagger nach > 5 min) |
+| 2026-12-02 | Tabelle 6.2: Elite `slow`/`chill` ×0,75, Boss ×0,5 | DR C16, ENEMY K1 |
+| 2026-12-02 | 6.1 Regel 8: Chaos-ausgelöste Status ticken als `chaos` | DR C19, Kanon 8.5 |
+| 2026-12-02 | 7.5: Gegner stoßen den Spieler nie zurück (vorher bis 120 px erlaubt); Zug ≤ 120 u/s | DR C07, Kanon 8.6 |
+| 2026-12-02 | 8.3 Dash nach Q6 bestätigt, Eingabepuffer 0,15 s, Fairnessregel für Gegner; 13.1 globaler Zeitfaktor; Hit-Stop und Wiedereinstiegsschutz als Regel | Q6, Q22, DECISIONS 4 |
+| 2026-12-02 | Q20 in 4.6 und 7.7 eingetragen; keine Sichtlinienprüfung für Spielereffekte | Q20 |
+| 2026-12-02 | Kanon-Vorschläge K1–K7 als angenommen, offene Fragen C1–C8 als entschieden markiert; Testkriterien und Annahmen ergänzt | DR 3.2, DECISIONS 2/4 |

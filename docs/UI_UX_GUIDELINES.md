@@ -190,7 +190,7 @@ Jede Information im Run gehört zu genau einer Ebene. Höhere Ebenen bekommen me
 | Seltenheit `epic` | `color.rarity.epic` | **3 Kerben**, doppelte Rahmenlinie, Text „Episch“ |
 | Seltenheit `legendary` | `color.rarity.legendary` | **4 Kerben**, verzierte Ecken (`frame.ornate`), Text „Legendär“ |
 | Seltenheit `corrupted` | `color.rarity.corrupted` | **gezackter Rahmen** (`frame.jagged`), Riss-Muster, Augensymbol, Text „Verderbt“ |
-| Waffen-/Fähigkeitsstufe (keine Seltenheit; Waffen haben **keine sichtbare Seltenheit**, DECISIONS Q14, DR C15) | neutral | 5 Stufenpunkte (●●●○○) |
+| Waffen-/Fähigkeitsstufe (keine Seltenheit; Waffen und Fähigkeiten haben **keine sichtbare Seltenheit** und keinen Seltenheitsrahmen, DECISIONS Q14, DR C15) | neutral | neutraler Typrahmen (`ART_DIRECTION.md` 8.2) mit Typ-Glyphe, 5 Stufenpunkte (●●●○○) |
 | Evolution | `color.accent.evolution` | Flammenkrone über dem Symbol, Text „Evolution“ |
 | Verderbnisstufe 0 `pure` | – | leerer Kreis |
 | Stufe 1 `tainted` | `color.corruption.tier1` | Kreis mit 1 Riss, Muster: feine Adern |
@@ -969,7 +969,7 @@ Jede Verderbnis-Verbesserung mit aktivem Nachteil hat ein Element (`CORRUPTION_S
 |---|---|---|
 | `bloodlust` | Raserei-Stapel (`frenzy`) als Zahl 0–25 und Ring für den 3-s-Timer ohne Kill | Timer abgelaufen: Ring wird gezackt, Text „−3 %/s“, Lebensbalken zeigt Abfluss-Muster |
 | `shadowheart` | Schattenschleier (`shadow_veil`): Ladesymbol mit 8-s-Füllung, „bereit“-Zustand | – (Verbrauch: kurzer Splitter-Effekt) |
-| `madness` | Countdown bis zur Wahnphase (30 s) | **2 s Ankündigung:** große Zahl im Widget, schmaler violetter Rahmen pulsiert (≤ 2 Hz), Flüstern (mit visuellem Gegenstück, Kanon 8.6/C24); **Wahnphase 4 s:** Symbol ⇄ mit Text „Gespiegelt“ und Restzeit. Bei aktiver Option `madness_no_mirror` zeigt das Widget statt ⇄ das Symbol und den Kurztext der **alternativen negativen Konsequenz** aus den Daten (`CORRUPTION_SYSTEM.md` 6.3; Arbeitsstand: −35 % Bewegungstempo, Text „Verlangsamt“) – entschieden, siehe DECISIONS Q12. Die UI liest Text und Symbol aus den Paktdaten und legt keine eigene Regel fest. |
+| `madness` | Countdown bis zur Wahnphase (30 s) | **2 s Ankündigung:** große Zahl im Widget, schmaler violetter Rahmen pulsiert (≤ 2 Hz), Flüstern (mit visuellem Gegenstück, Kanon 8.6/C24); **Wahnphase 4 s:** Symbol ⇄ mit Text „Gespiegelt“ und Restzeit. Bei aktiver Option `madness_no_mirror` gilt die alternative Konsequenz **„Bleierne Glieder“** (`CORRUPTION_SYSTEM.md` 6.3.1: −35 % Bewegungstempo **und** Ausweichen 4 s gesperrt) – entschieden, siehe DECISIONS Q12: Ankündigung identisch (2 s); in der Phase zeigt das Widget statt ⇄ das Symbol „Bleierne Glieder“ (Kette/Gewicht), den Text **„Bleierne Glieder – verlangsamt, kein Ausweichen“** und die Restzeit; das **Ausweichsymbol in M ist sichtbar gesperrt** (Schloss + Restzeit, 9.5.4). Datenquelle ist der Spielerzustand `madness_episode` mit `variant` (9.5.5); Text und Symbol kommen aus den Paktdaten (`accessibility_variant`), die UI legt keine eigene Regel fest. |
 | `soul_hunger` | Hungerleiste (`hunger`) 0–100 mit Marken 50/70/100; Schadensbonus aus Fragmenten (`soul_fragment`) als „+12,5 %“ | ab 70: Leiste pulsiert, schmaler Rahmen; bei 100: Text „−20 % Schaden, −4 %/s“ bis unter 50 |
 | `cinder_veins` | Bewegungssymbol | Stillstand: Füllring 0–1 s, danach Symbol gezackt, Text „Bewegen!“, Lebensbalken zeigt Brand-Muster |
 | `black_covenant` | Symbol | nach Ultimate 4 s: Ausweichsymbol in M gesperrt (Schloss + Restzeit), Lebensbalken zeigt „keine Heilung“-Muster |
@@ -983,7 +983,7 @@ Jede Verderbnis-Verbesserung mit aktivem Nachteil hat ein Element (`CORRUPTION_S
 |---|---|---|
 | Klassenfähigkeit | Symbol (ändert sich mit Spezialisierung), Taste, Kosten in Pfadressource, Stufe x/3 als Punkte | bereit · Abklingzeit (Wischer + Sekunden ab < 10 s) · zu wenig Ressource (entsättigt + Kostenzahl mit Muster, nicht nur Farbe) |
 | Ultimate | Symbol im Funkenring, Taste, Stufe x/3 | lädt · bereit · aktiv (Ring leert sich über die Dauer) |
-| Ausweichen (`dash`) | Symbol, Tastenhinweis (Standard **Leertaste**, aktuelle Belegung über `KeyHint`), **Ladungspunkte** (Grundwert **1 Ladung**), **Abklingzeit 3 s** als Wischer mit Sekunden (DECISIONS Q6). Weitere Ladungen oder kürzere Abklingzeit kommen nur aus den Daten (Upgrades, Pakte wie Hollow Crown); die UI zeigt immer die gemeldeten Werte | bereit (Symbol hell, Ladungspunkt gefüllt) · lädt (Wischer, Sekunden mit einer Nachkommastelle unter 1 s, Ladungspunkt hohl) · gesperrt (Black Covenant: Schloss + Restzeit) · Ladung zurück: einmaliger kurzer Lichtrand (kein Dauerpuls) und optional Ton (`audio_dash_ready_cue`, `AUDIO_DESIGN.md`) |
+| Ausweichen (`dash`) | Symbol, Tastenhinweis (Standard **Leertaste**, aktuelle Belegung über `KeyHint`), **Ladungspunkte** (Grundwert **1 Ladung**), **Abklingzeit 3 s** als Wischer mit Sekunden (DECISIONS Q6). Weitere Ladungen oder kürzere Abklingzeit kommen nur aus den Daten (Upgrades, Pakte wie Hollow Crown); die UI zeigt immer die gemeldeten Werte | bereit (Symbol hell, Ladungspunkt gefüllt) · lädt (Wischer, Sekunden mit einer Nachkommastelle unter 1 s, Ladungspunkt hohl) · gesperrt (Black Covenant nach der Ultimate, „Bleierne Glieder“ in der Wahnphase bei `madness_no_mirror`: Schloss + Restzeit, Ladungspunkt durchgestrichen; Drücken der Taste erzeugt `ui.denied` und ein kurzes Rahmenblinken) · Ladung zurück: einmaliger kurzer Lichtrand (kein Dauerpuls) und optional Ton (`audio_dash_ready_cue`, `AUDIO_DESIGN.md`) |
 
 **Abklingzeiten** werden nicht pro Frame aktualisiert: Die Spiellogik meldet Start und Dauer, die UI animiert den Wischer per CSS. Bei Pause wird die Animation angehalten (`animation-play-state`). Bei Änderung der Dauer (z. B. Abklingzeitreduktion) meldet die Logik neu. Für `dash` meldet die Logik zusätzlich die Ladungszahl (aktuell / max) als Einzelereignis.
 
@@ -1004,6 +1004,7 @@ Kanon 8.7 fasst sichtbare Zustände des Spielers, die keine Statuseffekte sind, 
 | Verderbnis-Verbesserung (Pakt) | im Pakt-Widget `hud.corruption_boons` (9.5.3) | `frenzy` (Bloodlust), `hunger` (Soul Hunger), `shadow_veil` (Shadowheart) |
 | Klasse oder Klassenmerkmal (Klassenzähler) | links neben der Klassenfähigkeit in `hud.action_cluster` | `glory` |
 | Zauber, Fähigkeit, sonstige | Buff-Bereich von `hud.status_effects` (C) | `concealed`, `exposed` |
+| Pakt-Phase | im Pakt-Widget; Folgen an der betroffenen Anzeige (z. B. Ausweichsymbol gesperrt) | `madness_episode` (mit `variant` gespiegelt / Bleierne Glieder) |
 
 **Regeln:**
 - **Warnzustand** (Zustand schadet gerade, z. B. Raserei-Timer abgelaufen, Hunger ≥ 70): Rahmen wird gezackt, Kurztext der Folge („−3 %/s“), Priorität steigt auf P1. Sonst P2.
@@ -1141,7 +1142,7 @@ Das HUD rendert **nie pro Frame**. Werte kommen gedrosselt oder als Einzelereign
 |---|---|
 | **Objektart** | Waffe, Zauber, Technik, Passiv, Relikt, Evolution, Klassenfähigkeit, Ultimate, Ersatzbelohnung – mit Symbol (5.2) |
 | **Neu / Upgrade** | „NEU“ als Abzeichen, wenn das Objekt noch nicht im Build ist; sonst Stufe „alt → neu“ als Punkte (max. 5; Klassenfähigkeit/Ultimate max. 3) |
-| **Seltenheit** | nur bei Passiven und Relikten (Kanon 8.9); Rahmen, Kerben und Text. Waffen und Fähigkeiten haben **keine sichtbare Seltenheit** und einen **neutralen** Rahmen (entschieden – siehe DECISIONS Q14, DR C15; das interne Angebotsgewicht `base_weight` wird nie angezeigt) |
+| **Seltenheit** | nur bei Passiven und Relikten (Kanon 8.9); Rahmen, Kerben und Text. Waffen und Fähigkeiten haben **keine sichtbare Seltenheit** und **keinen Seltenheitsrahmen**, sondern einen **neutralen Rahmen nach Typ** (Waffe / Zauber / Technik, `ART_DIRECTION.md` 8.2: Linie `gold_700`, ohne Kerben) (entschieden – siehe DECISIONS Q14, DR C15; das interne Angebotsgewicht `base_weight` wird nie angezeigt) |
 | **Evolution** | eigener Rahmen (`color.accent.evolution`, Flammenkrone), Zeile „‹Original› + ‹Partner› → ‹Evolution›“, Abzeichen „Garantiert“ (Kanon 8.7) |
 | **Effekt** | höchstens 4 Zeilen `StatDelta` mit konkreten Zahlen. Neue Objekte zeigen Kernwerte (Schaden, Takt, Fläche, Anzahl) statt Deltas. Ein Satz Regeltext für Sonderregeln. |
 | **Obergrenze** | Wird eine Obergrenze aus Kanon 8.3 erreicht oder überschritten: „! erreicht Obergrenze (+150 %) – 12 % ohne Wirkung“ |
@@ -1354,7 +1355,7 @@ Weitere Audio-Optionen (`audio_mono`, `audio_highlight_alerts`, `audio_reduce_co
 | `danger_color_variant` | Warnfarbe für Gefahren | Standard (`signal_red`) · **Magenta-Weiß** (DECISIONS ART A8, MAGIC M6) | Standard | M2 |
 | `high_contrast_outlines` (Kanon) | Umrisse mit hohem Kontrast | Gegnerumrisse unter Abyss Gaze und Nebel in hohem Kontrast (`CORRUPTION_SYSTEM.md` 12.9) | aus | M2 (Nebel R1) |
 | `corruption_vfx_reduced` (Kanon) | Verderbnis-Bildeffekte reduzieren | Vignette, Verzerrung, Farbverschiebung −50 %, Mechanik bleibt | aus | M3 |
-| `madness_no_mirror` (Kanon) | Wahnsinn ohne Spiegelung | statt gespiegelter Steuerung gilt eine **alternative negative Konsequenz** (entschieden – siehe DECISIONS Q12; Ausarbeitung `CORRUPTION_SYSTEM.md` 6.3, Arbeitsstand −35 % Bewegungstempo). Die Erklärung im Einstellungsmenü liest den Text aus den Paktdaten | aus | M3 |
+| `madness_no_mirror` (Kanon) | Wahnsinn ohne Spiegelung | statt gespiegelter Steuerung gilt die alternative Konsequenz **„Bleierne Glieder“**: −35 % Bewegungstempo **und** kein Ausweichen für die 4 s der Wahnphase (entschieden – siehe DECISIONS Q12; `CORRUPTION_SYSTEM.md` 6.3.1). Die Erklärung im Einstellungsmenü liest den Text aus den Paktdaten | aus | M3 |
 | `visual_sound_cues` | Visuelle Tonhinweise | wichtige Töne (Abgrundbote, Bossangriff außerhalb, Elite, Altar, Madness, Herzschlag) erscheinen als Symbol mit Richtung am Bildrand | aus | M3 |
 | `build_overview_mode` | Build-Übersicht | halten · umschalten | halten | M2 |
 | `confirm_mode` | Bestätigung unumkehrbarer Wahl | halten · zweimal drücken (6.4) | halten | M2 |
@@ -1634,3 +1635,4 @@ Gemeldet an den Project Director zur Weitergabe an den Game Designer (Kanon 8.17
 | 2026-12-02 | Annahmen (17) mit Stand ergänzt; neu A-Arch-4 (Ereignis `player_state`, Ausweichladungen, Takt) und A-Arch-5 (globaler Zeitfaktor) | DECISIONS Q22; Kanon 8.7 |
 | 2026-12-02 | Kanon-Vorschläge (18): K1–K8 als angenommen markiert; neuer Vorschlag K9 (`mute`, `hit_stop`, `subtitle_key`) | DR 3.7 |
 | 2026-12-02 | Offene Fragen (19): O1–O16 als entschieden bzw. technisch markiert; Abnahmekriterien (16) ergänzt | DECISIONS Abschnitt 2, 4, 5, 6 |
+| 2026-12-03 | Madness-Alternative „Bleierne Glieder“ (−35 % Tempo und Ausweichen 4 s gesperrt) in 9.5.3, 9.5.4, 9.5.5 und 12.4 übernommen (HUD-Text, gesperrte Dash-Anzeige, `madness_episode`); Waffen- und Fähigkeitskarten ohne Seltenheitsrahmen, neutraler Typrahmen (5.2, 10.2) | `CORRUPTION_SYSTEM.md` 6.3.1; `ART_DIRECTION.md` 8.2; DECISIONS Q12, Q14 |
