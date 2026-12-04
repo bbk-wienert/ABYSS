@@ -18,5 +18,7 @@ export const enemies = [
     radius: 12,
     essenceValue: 1,
     tags: [],
+    kindTags: [],
+    attacks: [],
   },
 ] as const satisfies readonly EnemyDef[];

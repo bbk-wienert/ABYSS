@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ClassId, RegionId, Tag } from '@/shared/canon';
 import {
   abilityId,
+  CONTENT_KINDS,
   enemyId,
   formatValidationReport,
   validateContent,
@@ -14,6 +15,7 @@ import {
 } from '@/shared/content';
 import {
   attributes,
+  berserker,
   cleave,
   createValidBundle,
   elementalist,
@@ -25,6 +27,7 @@ import {
   magicSwordsman,
   rustedSword,
   shambler,
+  spellblade,
   steadfast,
   stormBlade,
   unchecked,
@@ -76,10 +79,10 @@ describe('validateContent', () => {
     });
 
     it('allows the same id in different kinds', () => {
-      const bundle = withKind('enemy', [{ ...shambler, id: enemyId('rusted_sword') }]);
+      const bundle = withKind('enemy', [shambler, { ...shambler, id: enemyId('rusted_sword') }]);
       const regionBundle: ContentBundle = {
         ...bundle,
-        region: [{ ...lostForest, enemyIds: [enemyId('rusted_sword')] }],
+        region: [{ ...lostForest, enemyIds: [shambler.id, enemyId('rusted_sword')] }],
       };
 
       expect(validateContent(regionBundle).isValid).toBe(true);
@@ -123,7 +126,7 @@ describe('validateContent', () => {
 
   describe('weapons', () => {
     it('reports a level count of zero or above the canon maximum', () => {
-      const level = { damage: 1, attackInterval: 1 };
+      const level = { damage: 1, attackInterval: 1, effects: [] };
 
       expectIssue(withWeapon({ ...rustedSword, levels: [] }), {
         code: 'out_of_range',
@@ -136,7 +139,7 @@ describe('validateContent', () => {
     });
 
     it('reports negative damage and non-positive attack intervals', () => {
-      const bundle = withWeapon({ ...rustedSword, levels: [{ damage: -1, attackInterval: 0 }] });
+      const bundle = withWeapon({ ...rustedSword, levels: [{ damage: -1, attackInterval: 0, effects: [] }] });
 
       expectIssue(bundle, { code: 'out_of_range', path: 'weapon[rusted_sword].levels[0].damage' });
       expectIssue(bundle, { code: 'out_of_range', path: 'weapon[rusted_sword].levels[0].attackInterval' });
@@ -145,7 +148,7 @@ describe('validateContent', () => {
     it('reports non-finite modifier values', () => {
       const bundle = withWeapon({
         ...rustedSword,
-        levels: [{ damage: 1, attackInterval: 1, modifiers: [{ attribute: 'area', mode: 'add', value: Infinity }] }],
+        levels: [{ damage: 1, attackInterval: 1, modifiers: [{ attribute: 'area', mode: 'add', value: Infinity }], effects: [] }],
       });
 
       expectIssue(bundle, { code: 'out_of_range', path: 'weapon[rusted_sword].levels[0].modifiers[0].value' });
@@ -230,7 +233,7 @@ describe('validateContent', () => {
         cleave,
         fireball,
         steadfast,
-        { ...firestorm, levels: Array.from({ length: 4 }, () => ({ damage: 1, cooldown: 1 })) },
+        { ...firestorm, levels: Array.from({ length: 4 }, () => ({ damage: 1, cooldown: 1, effects: [] })) },
       ]);
 
       expectIssue(bundle, { code: 'out_of_range', path: 'ability[firestorm].levels.length' });
@@ -238,7 +241,7 @@ describe('validateContent', () => {
 
     it('reports negative cooldowns and non-positive costs', () => {
       const bundle = withKind('ability', [
-        { ...cleave, levels: [{ damage: 1, cooldown: -1, cost: { resource: 'resolve', amount: 0 } }] },
+        { ...cleave, levels: [{ damage: 1, cooldown: -1, cost: { resource: 'resolve', amount: 0 }, effects: [] }] },
         fireball,
         firestorm,
         steadfast,
@@ -555,6 +558,9 @@ describe('validateContent with untyped data', () => {
     return { ...createValidBundle(), ...overrides };
   }
 
+  /** M1 region shape: no spawn profile that references enemies by id. */
+  const m1Region: Record<string, unknown> = { ...lostForest, spawnProfile: undefined };
+
   function withUntypedAbility(ability: unknown): unknown {
     return untypedBundle({ ability: [cleave, fireball, firestorm, steadfast, ability] });
   }
@@ -618,7 +624,7 @@ describe('validateContent with untyped data', () => {
     ['category', withUntypedAbility({ ...probeAbility, category: UNKNOWN_VALUE }), 'ability[probe].category'],
     [
       'cost resource',
-      withUntypedAbility({ ...probeAbility, levels: [{ damage: 1, cooldown: 1, cost: { resource: UNKNOWN_VALUE, amount: 1 } }] }),
+      withUntypedAbility({ ...probeAbility, levels: [{ damage: 1, cooldown: 1, cost: { resource: UNKNOWN_VALUE, amount: 1 }, effects: [] }] }),
       'ability[probe].levels[0].cost.resource',
     ],
     ['enemy role', untypedBundle({ enemy: [{ ...shambler, role: UNKNOWN_VALUE }] }), 'enemy[shambler].role'],
@@ -646,7 +652,7 @@ describe('validateContent with untyped data', () => {
   it('reports a definition without levels once and keeps checking the others', () => {
     const weaponWithoutLevels = { ...rustedSword, levels: undefined };
     const data = untypedBundle({
-      weapon: [weaponWithoutLevels, { ...emberStaff, levels: [{ damage: -1, attackInterval: 1 }] }, stormBlade],
+      weapon: [weaponWithoutLevels, { ...emberStaff, levels: [{ damage: -1, attackInterval: 1, effects: [] }] }, stormBlade],
     });
 
     const report = validateUntyped(data);
@@ -658,7 +664,7 @@ describe('validateContent with untyped data', () => {
   });
 
   it('reports a null entry once and keeps checking the others', () => {
-    const data = untypedBundle({ enemy: [null, { ...shambler, baseHealth: 0 }] });
+    const data = untypedBundle({ enemy: [null, { ...shambler, baseHealth: 0 }], region: [m1Region] });
 
     const report = validateUntyped(data);
 
@@ -669,20 +675,31 @@ describe('validateContent with untyped data', () => {
   });
 
   it('does not report region errors because of a null enemy', () => {
-    const data = untypedBundle({ enemy: [null, shambler] });
+    const data = untypedBundle({ enemy: [null, shambler], region: [m1Region] });
 
     const report = validateUntyped(data);
 
     expect(issuesAt(report, 'region[')).toEqual([]);
   });
 
+  /* Q1 defect (fixed in A2): M2 cross-references look up ids null-safely (TA 10.5). */
+  it.each<[string, Record<string, unknown>, string]>([
+    ['region spawn profiles', { enemy: [null, shambler] }, 'enemy[0]'],
+    ['weapon evolutions and passive partners', { weapon: [null, rustedSword, emberStaff, stormBlade] }, 'weapon[0]'],
+    ['class specializations', { specialization: [null, berserker, spellblade] }, 'specialization[0]'],
+  ])('reports a null entry once without follow-up errors in %s', (_label, overrides, nullPath) => {
+    const report = validateUntyped(untypedBundle(overrides));
+
+    expect(report.issues.filter((issue) => issue.code === 'invalid_structure').map((issue) => issue.path)).toEqual([nullPath]);
+  });
+
   it.each<[string, unknown]>([
     ['an empty object', {}],
     ['null', null],
-  ])('reports six invalid_structure issues for %s', (_label, data) => {
+  ])('reports one invalid_structure issue per required kind for %s', (_label, data) => {
     const report = validateUntyped(data);
 
-    expect(report.issues).toHaveLength(6);
+    expect(report.issues).toHaveLength(CONTENT_KINDS.length);
     expect(report.issues.every((issue) => issue.code === 'invalid_structure')).toBe(true);
     expect(report.isValid).toBe(false);
   });

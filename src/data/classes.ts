@@ -2,7 +2,7 @@ import { weaponId, type ClassDef } from '@/shared/content';
 
 /**
  * M1 placeholders: the three starter classes of the canon (8.13), one per path.
- * No attribute modifiers, abilities or specialisations yet – these come from the
+ * No attribute modifiers, abilities, player states, specialisations or traits yet – these come from the
  * class-system-specialist (CLASS_SYSTEM.md) in the class milestone.
  */
 export const classes = [
@@ -14,6 +14,9 @@ export const classes = [
     isStarter: true,
     startWeaponId: weaponId('veteran_longsword'),
     attributeModifiers: [],
+    playerStates: [],
+    specializations: [],
+    traitEffects: [],
     tags: ['steel', 'sword'],
   },
   {
@@ -25,6 +28,9 @@ export const classes = [
     startWeaponId: weaponId('triad_staff'),
     primarySchool: 'elemental_magic',
     attributeModifiers: [],
+    playerStates: [],
+    specializations: [],
+    traitEffects: [],
     tags: ['arcane', 'staff', 'elemental_magic'],
   },
   {
@@ -36,6 +42,9 @@ export const classes = [
     startWeaponId: weaponId('spellsteel_edge'),
     primarySchool: 'elemental_magic',
     attributeModifiers: [],
+    playerStates: [],
+    specializations: [],
+    traitEffects: [],
     tags: ['union', 'elemental_blade', 'elemental_magic'],
   },
 ] as const satisfies readonly ClassDef[];

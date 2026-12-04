@@ -22,6 +22,8 @@ export default mergeConfig(
               'tests/game/**/*.test.{ts,tsx}',
               'tests/data/**/*.test.{ts,tsx}',
               'tests/architecture/**/*.test.{ts,tsx}',
+              'tests/art/**/*.test.{ts,tsx}',
+              'tests/audio/**/*.test.{ts,tsx}',
             ],
           },
         },

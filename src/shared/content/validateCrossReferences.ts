@@ -6,6 +6,7 @@ import { BOSS_IDS, REGION_BOSS, REGION_IDS } from '../canon/world';
 import type { ContentBundle } from './contentBundle';
 import type { AbilityDef, ClassDef, RegionDef } from './definitions';
 import { checkModifiers, checkTags } from './validateDefinitions';
+import { findById } from './validationRules';
 import {
   checkNumber,
   checkOneOf,
@@ -15,19 +16,6 @@ import {
 } from './validation';
 
 /* Cross-references and path rules between M1 definitions (TA 10.5). */
-
-/**
- * Null-safe lookup by id, so one malformed entry (reported by its own guard)
- * does not break the reference checks of other definitions.
- */
-function findById<T extends { readonly id: string }>(
-  definitions: readonly T[],
-  id: unknown,
-): T | undefined {
-  return definitions.find(
-    (definition) => (definition as T | null | undefined)?.id === id,
-  );
-}
 
 function findAbility(bundle: ContentBundle, id: string): AbilityDef | undefined {
   return findById(bundle.ability, id);

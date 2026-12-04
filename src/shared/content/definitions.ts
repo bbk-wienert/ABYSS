@@ -26,8 +26,9 @@ import type { BeatDef, RegionSpawnProfileDef } from './worldDefinitions';
  * snake_case for the same field. Specialists extend these interfaces only via
  * the software architect (docs/TECHNICAL_ARCHITECTURE.md, "Datenarchitektur").
  *
- * M2 extensions (TA 17.6) are optional until every data file carries them;
- * the validation checks them whenever they are present.
+ * M2 extensions (TA 17.6): fields of the M2 core are required (an empty list
+ * is allowed); optional fields only apply to some definitions or follow later
+ * (M3). The validation checks optional fields whenever they are present.
  */
 
 /** Canon 8.3 – base value and cap of a player attribute. */
@@ -54,11 +55,11 @@ export interface ClassDef {
   readonly attributeModifiers: readonly AttributeModifier[];
   readonly tags: readonly Tag[];
   /** M2: player states this class can show (canon 8.7). */
-  readonly playerStates?: readonly PlayerStateId[];
+  readonly playerStates: readonly PlayerStateId[];
   /** M2: specializations of this class (`SpecializationDef.classId` must match). */
-  readonly specializations?: readonly SpecializationId[];
+  readonly specializations: readonly SpecializationId[];
   /** M2: class traits as effect blocks. */
-  readonly traitEffects?: readonly EffectDef[];
+  readonly traitEffects: readonly EffectDef[];
 }
 
 export interface WeaponLevelDef {
@@ -67,7 +68,7 @@ export interface WeaponLevelDef {
   readonly attackInterval: number;
   readonly modifiers?: readonly AttributeModifier[];
   /** M2: effect blocks of this level. */
-  readonly effects?: readonly EffectDef[];
+  readonly effects: readonly EffectDef[];
 }
 
 /** Without the partner in the run the evolution is never offered. */
@@ -87,9 +88,10 @@ export interface WeaponDef {
   readonly levels: readonly WeaponLevelDef[];
   readonly tags: readonly Tag[];
   /** M2: offer weight instead of a rarity (Q14); `luck` does not affect it. */
-  readonly baseWeight?: number;
+  readonly baseWeight: number;
+  /** Only weapons that evolve. */
   readonly evolution?: WeaponEvolutionDef;
-  readonly synergyTags?: readonly Tag[];
+  readonly synergyTags: readonly Tag[];
 }
 
 export interface AbilityCost {
@@ -102,7 +104,7 @@ export interface AbilityLevelDef {
   readonly cooldown: number;
   readonly cost?: AbilityCost;
   /** M2: effect blocks of this level. */
-  readonly effects?: readonly EffectDef[];
+  readonly effects: readonly EffectDef[];
 }
 
 interface AbilityDefBase {
@@ -115,9 +117,9 @@ interface AbilityDefBase {
   readonly levels: readonly AbilityLevelDef[];
   readonly tags: readonly Tag[];
   /** M2 */
-  readonly targeting?: AbilityTargetingMode;
-  readonly synergyTags?: readonly Tag[];
-  /** M2: health share below which automatic blood spells pause (start 0.35). */
+  readonly targeting: AbilityTargetingMode;
+  readonly synergyTags: readonly Tag[];
+  /** M2, blood spells only: health share below which they pause (start 0.35). */
   readonly bloodThreshold?: number;
 }
 
@@ -156,15 +158,16 @@ export interface EnemyDef {
   readonly resistances?: Readonly<Partial<Record<DamageType, number>>>;
   readonly tags: readonly Tag[];
   /** M2: canon 8.11 enemy kind tags (only here, never on player content). */
-  readonly kindTags?: readonly EnemyKindTag[];
-  /** M2: default `CANON_FLAG_DEFAULTS.staggerable`; only miniboss/boss. */
+  readonly kindTags: readonly EnemyKindTag[];
+  /** M2, miniboss/boss only: default `CANON_FLAG_DEFAULTS.staggerable`. */
   readonly staggerable?: boolean;
   readonly staggerThreshold?: number;
   readonly staggerEscalation?: number;
-  /** M2: every attack carries a telegraph. */
-  readonly attacks?: readonly EffectDef[];
+  /** M2: every attack carries a telegraph; contact-only enemies have none. */
+  readonly attacks: readonly EffectDef[];
   readonly beatSync?: boolean;
   readonly maxAlive?: number;
+  /** Optional until the audio data (TA 17.6 stage 4); missing = default sounds. */
   readonly sfxKeys?: Readonly<Record<string, SoundRef>>;
 }
 
@@ -182,8 +185,10 @@ export interface RegionDef {
   readonly densityMultiplier: number;
   readonly enemyIds: readonly EnemyId[];
   /** M2: must match the canon (REGION_MECHANIC / REGION_EVENT). */
-  readonly mechanicId?: RegionMechanicId;
-  readonly eventId?: RegionEventId;
+  readonly mechanicId: RegionMechanicId;
+  readonly eventId: RegionEventId;
+  /** Only regions with a beat (TA 17.5). */
   readonly beat?: BeatDef;
+  /** Wave plan from src/data/waves; required once every region has one (enemy-boss-designer). */
   readonly spawnProfile?: RegionSpawnProfileDef;
 }

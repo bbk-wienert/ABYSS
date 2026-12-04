@@ -7,10 +7,23 @@ import { SCENE_KEYS } from './sceneKeys';
 /**
  * Wakes the game loop if it was put to sleep. Must not be called before the
  * loop was started once (Phaser starts it after the texture manager is ready).
+ * The delta is reset so the first frame after waking does not report the
+ * whole sleep as one long frame (GameClock, `maxFrameTimeMs`).
  */
 export function wakeLoop(game: Phaser.Game): void {
   if (game.loop.started && !game.loop.running) {
     game.loop.wake();
+    game.loop.resetDelta();
+  }
+}
+
+/**
+ * Puts the game loop to sleep (menus, pause – TA 6.4, PERF P-L2). The canvas
+ * keeps showing the last frame.
+ */
+export function sleepLoop(game: Phaser.Game): void {
+  if (game.loop.running) {
+    game.loop.sleep();
   }
 }
 
@@ -41,12 +54,13 @@ export function createRunController(
     abandonRun() {
       gameScene.endRun('abandoned');
       // Menus need no game loop (docs/TECHNICAL_ARCHITECTURE.md 6.4).
-      game.loop.sleep();
+      sleepLoop(game);
     },
     applySettings(settings) {
       context.settings = settings;
       // Audio is not used in M1; the master volume is already applied globally.
       game.sound.volume = settings.audio.masterVolume;
+      gameScene.applySettings(settings);
     },
   };
 }

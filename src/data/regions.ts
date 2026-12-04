@@ -18,5 +18,7 @@ export const regions = [
     damageMultiplier: 1,
     densityMultiplier: 1,
     enemyIds: [PLACEHOLDER_ENEMY_ID],
+    mechanicId: 'fog_bank',
+    eventId: 'fog_wall',
   },
 ] as const satisfies readonly RegionDef[];

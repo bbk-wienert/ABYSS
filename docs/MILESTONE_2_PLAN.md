@@ -123,6 +123,25 @@ Je Schritt laufen höchstens zwei Pakete parallel. Ein Schritt beginnt erst, wen
 
 > **Prüfpunkt Projektinhaber 1:** Figur läuft und weicht in der gezeichneten Region-1-Karte aus. Der Stressmodus hält 60 FPS.
 
+### Schritt 1b und 2 – Ergebnis (2026-12-04)
+
+- Q1, A2, C1 und D1 sind abgenommen. F1 (Audio-Schicht) wurde aus Schritt 3 vorgezogen und ist ebenfalls abgenommen.
+- Gesamtprüfung: typecheck, lint, 668/668 Tests, build grün. `art:build` reproduziert die eingecheckten Atlanten.
+- Stressmodus mit 300 Gegnern, Arcade-Bodies und bis zu 200 Projektilen: ca. 60 FPS, p99 17 ms. Vereinzelte Ausreißer über 33 ms prüft der performance-engineer.
+- Detailentscheidungen des project-directors:
+  - `tests/art` und `tests/audio` sind in `vitest.config.ts` eingebunden.
+  - Der Atlas-Test hat ein Zeitlimit von 30 s.
+  - Essenz-Frames sind 10×10 statt 8×8 (Begründung des art-directors).
+
+### Schritt 2b – Anschlüsse (vor oder mit Schritt 3)
+
+| Paket | Agent | Inhalt |
+|---|---|---|
+| A3 | software-architect | Audio-Vertrag: `duration` für Cues, Start/Stop für Schleifen, Einstellung `dash_ready_cue`, `voiceStats`. Außerdem: `RegionDef.beat` und Kartenbeschreibung (Hindernisse) für `lost_forest`, `DebugOptions` (Zeitfaktor, `physicsDebug`), Einstellung `render_quality` als Deckel für k, Validierung `baseWeight` ∈ {100, 70, 45} |
+| B2 | web-platform-engineer | Audio-Host in `src/bridge` (`createAudioModule`, Unlock, Settings, `soundCuesEmitted`, Beats, Musik bei Run-Start und -Ende); eigene tsconfig für `tests/art` (typisierte Importe) |
+| C2 | gameplay-developer | Klang-Cues und `regionBeat` aus dem Spiel senden, Hit-Stop-Anschluss, Boden-RenderTexture nach Kontextverlust neu erzeugen |
+| K0 | ui-ux-designer | `maxFrameTimeMs` im Perf-Panel, Texte für `caption.sfx_*`, Settings-Oberfläche für die neuen Einstellungen |
+
 ### Schritt 3 – Kampf und Ton
 
 **E1 · combat-weapon-specialist: Kampfsystem und Waffen**

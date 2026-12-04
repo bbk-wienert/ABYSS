@@ -1,6 +1,7 @@
 import { definitionsOf, type ContentBundle, type ContentDef, type ContentKind } from './contentBundle';
 import { checkClass, checkRegion } from './validateCrossReferences';
-import { checkAbility, checkAttributes, checkEnemy, checkWeapon } from './validateDefinitions';
+import { checkAbility } from './validateAbility';
+import { checkAttributes, checkEnemy, checkWeapon } from './validateDefinitions';
 import type { EffectContext } from './validateEffects';
 import {
   checkPassive,
@@ -24,8 +25,8 @@ import { createIssueCollector, guardStructure, type ValidationReport } from './v
  * Validates the complete content bundle at startup and in tests. Never throws:
  * unknown union values are reported as `invalid_value`, definitions of the
  * wrong shape (e.g. malformed JSON) as `invalid_structure`. A bundle whose
- * core kinds are not arrays is reported as `invalid_structure` as well;
- * optional M2 kinds may be missing (TA 17.6). Runs once, so it favours
+ * kinds are not all arrays is reported as `invalid_structure` as well.
+ * Runs once, so it favours
  * clarity over speed.
  */
 export function validateContent(bundle: ContentBundle): ValidationReport {

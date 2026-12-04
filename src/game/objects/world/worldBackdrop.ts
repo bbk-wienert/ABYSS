@@ -1,9 +1,13 @@
 import type Phaser from 'phaser';
+import { ART_PIXEL_SIZE } from '@/shared/canon';
 
-/** Grid spacing of the placeholder ground in px. */
-const GRID_SPACING = 96;
-const GRID_LINE_WIDTH = 2;
-const BORDER_WIDTH = 6;
+/**
+ * Placeholder ground in u, aligned to the art raster (multiples of one art
+ * pixel = 3 u), so lines stay whole screen pixels at every k.
+ */
+const GRID_SPACING = 32 * ART_PIXEL_SIZE;
+const GRID_LINE_WIDTH = ART_PIXEL_SIZE;
+const BORDER_WIDTH = 2 * ART_PIXEL_SIZE;
 
 /** Colours from the ART_DIRECTION.md base palette. */
 const COLORS = {
@@ -22,6 +26,7 @@ export function createWorldBackdrop(
   worldHeight: number,
 ): Phaser.GameObjects.Graphics {
   const graphics = scene.add.graphics();
+  graphics.setDepth(-2);
   graphics.fillStyle(COLORS.ground, 1).fillRect(0, 0, worldWidth, worldHeight);
   graphics.fillStyle(COLORS.grid, 1);
   for (let x = 0; x < worldWidth; x += GRID_SPACING) {
@@ -30,6 +35,10 @@ export function createWorldBackdrop(
   for (let y = 0; y < worldHeight; y += GRID_SPACING) {
     graphics.fillRect(0, y, worldWidth, GRID_LINE_WIDTH);
   }
-  graphics.lineStyle(BORDER_WIDTH, COLORS.border, 1).strokeRect(0, 0, worldWidth, worldHeight);
+  graphics.fillStyle(COLORS.border, 1);
+  graphics.fillRect(0, 0, worldWidth, BORDER_WIDTH);
+  graphics.fillRect(0, worldHeight - BORDER_WIDTH, worldWidth, BORDER_WIDTH);
+  graphics.fillRect(0, 0, BORDER_WIDTH, worldHeight);
+  graphics.fillRect(worldWidth - BORDER_WIDTH, 0, BORDER_WIDTH, worldHeight);
   return graphics;
 }

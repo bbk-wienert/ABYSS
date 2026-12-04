@@ -10,7 +10,7 @@ import type { PassiveDef, RelicDef, SpecializationDef } from './progressionDefin
 import { STATUS_CONTROL_MODES, type PlayerStateDef, type StatusEffectDef } from './statusDefinitions';
 import { checkEffect, type EffectContext } from './validateEffects';
 import { checkModifiers, checkTags } from './validateDefinitions';
-import { checkPlayerTags } from './validationRules';
+import { checkPlayerTags, hasId } from './validationRules';
 import { checkNumber, checkOneOf, lookupCanon, type IssueCollector } from './validation';
 
 /*
@@ -105,7 +105,7 @@ export function checkPassive(issues: IssueCollector, bundle: ContentBundle, pass
   checkPlayerContentTags(issues, path, passive.tags, passive.synergyTags);
   (passive.evolutionPartnerFor ?? []).forEach((ref, index) => {
     const weaponId = ref.startsWith('weapon:') ? ref.slice('weapon:'.length) : undefined;
-    if (weaponId === undefined || !bundle.weapon.some((weapon) => weapon.id === weaponId)) {
+    if (weaponId === undefined || !hasId(bundle.weapon, weaponId)) {
       issues.error('unknown_reference', `${path}.evolutionPartnerFor[${String(index)}]`, `"${ref}" is not a known weapon:<id>`);
     }
   });
@@ -113,7 +113,7 @@ export function checkPassive(issues: IssueCollector, bundle: ContentBundle, pass
     checkOneOf(issues, `${path}.classOnly`, CLASS_IDS, passive.classOnly, 'class');
   }
   const specializationId = passive.specializationOnly;
-  if (specializationId !== undefined && !(bundle.specialization ?? []).some((spec) => spec.id === specializationId)) {
+  if (specializationId !== undefined && !hasId(bundle.specialization, specializationId)) {
     issues.error('unknown_reference', `${path}.specializationOnly`, `unknown specialization "${specializationId}"`);
   }
 }

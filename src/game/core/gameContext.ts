@@ -2,6 +2,7 @@ import type { ContentRegistry } from '@/shared/content';
 import type { CreateGameOptions, DebugOptions } from '@/shared/contracts';
 import type { GameSideBus } from '@/shared/events';
 import type { Settings } from '@/shared/state';
+import type { RenderLayout } from '../systems/renderScale';
 
 /**
  * Lifecycle of a run as seen by the command router:
@@ -29,10 +30,13 @@ export interface GameContext {
   /** Current settings; replaced on `settingsChanged`. */
   settings: Settings;
   readonly session: GameSession;
+  /** Current render layout (TA 17.1); updated by the render scaler on resize. */
+  readonly render: { layout: RenderLayout };
 }
 
-export function createGameContext(options: CreateGameOptions): GameContext {
+export function createGameContext(options: CreateGameOptions, layout: RenderLayout): GameContext {
   return {
+    render: { layout },
     bus: options.bus,
     content: options.content,
     debug: options.debug,

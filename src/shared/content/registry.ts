@@ -1,5 +1,5 @@
 import {
-  ALL_CONTENT_KINDS,
+  CONTENT_KINDS,
   definitionsOf,
   type ContentBundle,
   type ContentDef,
@@ -22,7 +22,7 @@ export interface ContentRegistry {
 
 export function createRegistry(bundle: ContentBundle): ContentRegistry {
   const indexes = new Map<ContentKind, ReadonlyMap<string, unknown>>();
-  for (const kind of ALL_CONTENT_KINDS) {
+  for (const kind of CONTENT_KINDS) {
     const index = new Map<string, unknown>();
     const definitions: readonly { readonly id: string }[] = definitionsOf(bundle, kind);
     for (const definition of definitions) {

@@ -34,7 +34,7 @@ export type ContentKind = keyof ContentDefByKind;
 export type ContentDef<K extends ContentKind> = ContentDefByKind[K];
 export type ContentIdOf<K extends ContentKind> = ContentDefByKind[K]['id'];
 
-/** Core kinds (M1): every bundle must contain them. */
+/** Every content kind; each one is required in a bundle (an empty list is allowed). */
 export const CONTENT_KINDS = [
   'attribute',
   'class',
@@ -42,15 +42,6 @@ export const CONTENT_KINDS = [
   'ability',
   'enemy',
   'region',
-] as const satisfies readonly ContentKind[];
-export type CoreContentKind = (typeof CONTENT_KINDS)[number];
-
-/**
- * M2 kinds (TA 17.6). Optional in a bundle while data and test fixtures are
- * migrated; a missing kind counts as empty. They move into CONTENT_KINDS once
- * every bundle carries them.
- */
-export const EXTENDED_CONTENT_KINDS = [
   'status_effect',
   'player_state',
   'passive',
@@ -60,34 +51,24 @@ export const EXTENDED_CONTENT_KINDS = [
   'sound',
   'music',
 ] as const satisfies readonly ContentKind[];
-export type ExtendedContentKind = (typeof EXTENDED_CONTENT_KINDS)[number];
 
-export const ALL_CONTENT_KINDS: readonly ContentKind[] = [...CONTENT_KINDS, ...EXTENDED_CONTENT_KINDS];
-
-// Compile-time guard: the two lists cover every kind exactly.
+// Compile-time guard: CONTENT_KINDS lists every kind of ContentDefByKind.
 type Expect<T extends true> = T;
-export type ContentKindListsAreComplete = Expect<
-  [Exclude<ContentKind, CoreContentKind | ExtendedContentKind>] extends [never] ? true : false
+export type ContentKindListIsComplete = Expect<
+  [Exclude<ContentKind, (typeof CONTENT_KINDS)[number]>] extends [never] ? true : false
 >;
 
 /** All content definitions, as exported by src/data. Keys are the content kinds. */
 export type ContentBundle = {
-  readonly [K in CoreContentKind]: readonly ContentDefByKind[K][];
-} & {
-  readonly [K in ExtendedContentKind]?: readonly ContentDefByKind[K][];
+  readonly [K in ContentKind]: readonly ContentDefByKind[K][];
 };
 
-const NO_DEFINITIONS: readonly never[] = [];
-
-/** Definitions of one kind; a missing optional kind yields an empty list. */
+/** Definitions of one kind (typed access for generic kind parameters). */
 export function definitionsOf<K extends ContentKind>(
   bundle: ContentBundle,
   kind: K,
 ): readonly ContentDefByKind[K][] {
-  const definitions: readonly ContentDefByKind[K][] | undefined = (
-    bundle as { readonly [P in ContentKind]?: readonly ContentDefByKind[P][] }
-  )[kind];
-  return definitions ?? NO_DEFINITIONS;
+  return bundle[kind];
 }
 
 /**

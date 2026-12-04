@@ -54,6 +54,7 @@ describe('resolveImport / layerOf', () => {
     expect(layerOf('src/game/systems/movement.ts')).toBe('game/systems');
     expect(layerOf('src/game/scenes/GameScene.ts')).toBe('game');
     expect(layerOf('src/shared/events/eventBus.ts')).toBe('shared');
+    expect(layerOf('src/audio/engine/voicePool.ts')).toBe('audio');
     expect(layerOf('src/unknown/x.ts')).toBeUndefined();
   });
 });
@@ -127,6 +128,44 @@ describe('checkFile', () => {
     expect(reasonsFor('src/app/App.tsx', "import _ from 'lodash';")).toEqual(['app must not import package "lodash"']);
     expect(reasonsFor('src/misc/helper.ts', '')).toEqual([
       'file is outside the known layers (new folders need architect review)',
+    ]);
+  });
+});
+
+describe('checkFile – audio layer (TA 17.3)', () => {
+  const file = 'src/audio/engine/audioEngine.ts';
+
+  it('lets audio import shared, data and itself', () => {
+    expect(
+      reasonsFor(file, ["import { x } from '@/shared/contracts';", "import { y } from '@/data';", "import { z } from './voicePool';"].join(' ')),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["import { createGame } from '@/game';", 'audio must not import game'],
+    ["import { step } from '@/game/systems/movement';", 'audio must not import game/systems'],
+    ["import { gameBus } from '@/bridge/gameBus';", 'audio must not import bridge'],
+    ["import { Hud } from '@/ui/hud/Hud';", 'audio must not import ui'],
+    ["import { App } from '@/app/App';", 'audio must not import app'],
+    ["import Phaser from 'phaser';", 'audio must not import package "phaser"'],
+    ["import { useState } from 'react';", 'audio must not import package "react"'],
+    ["import { x } from '../../shared/contracts';", 'cross-layer imports must use the @/ alias'],
+  ])('rejects %s in audio', (source, reason) => {
+    expect(reasonsFor(file, source)).toEqual([reason]);
+  });
+
+  it('lets only the bridge import audio', () => {
+    const source = "import { createAudioEngine } from '@/audio';";
+
+    expect(reasonsFor('src/bridge/audioHost.ts', source)).toEqual([]);
+    expect(reasonsFor('src/ui/hud/Hud.tsx', source)).toEqual(['ui must not import audio']);
+    expect(reasonsFor('src/app/App.tsx', source)).toEqual(['app must not import audio']);
+    expect(reasonsFor('src/game/scenes/GameScene.ts', source)).toEqual(['game must not import audio']);
+    expect(reasonsFor('src/game/systems/movement.ts', source)).toEqual(['game/systems must not import audio']);
+    expect(reasonsFor('src/data/index.ts', source)).toEqual(['data must not import audio']);
+    expect(reasonsFor('src/main.tsx', source)).toEqual(['main must not import audio']);
+    expect(reasonsFor('src/shared/contracts/audioContract.ts', "import { x } from '../../audio';")).toEqual([
+      'shared must not import audio',
     ]);
   });
 });

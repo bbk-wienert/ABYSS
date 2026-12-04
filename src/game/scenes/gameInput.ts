@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import type { MoveInput } from '../systems/movement';
 
 /**
- * Canon 9.6 / docs/TECHNICAL_ARCHITECTURE.md 13.2 – technical cap of active
+ * Canon 2.2 / docs/TECHNICAL_ARCHITECTURE.md 13.2 – technical cap of active
  * enemies; the stress test never spawns more.
  */
 export const MAX_STRESS_ENEMIES = 300;
@@ -18,6 +18,8 @@ export interface MovementKeys {
   readonly leftAlt: Phaser.Input.Keyboard.Key;
   readonly rightAlt: Phaser.Input.Keyboard.Key;
   readonly pause: Phaser.Input.Keyboard.Key;
+  /** `dash` (GAME_DESIGN: default Space). */
+  readonly dash: Phaser.Input.Keyboard.Key;
 }
 
 /** Copies the pressed state of WASD and arrow keys into `out` (no allocation). */

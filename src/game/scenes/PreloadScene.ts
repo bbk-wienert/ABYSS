@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { assertNever } from '@/shared/utils';
+import { ART_ATLASES } from '../assets/artAtlases';
 import { ASSET_MANIFEST, findManifestEntry, type AssetManifestEntry } from '../assets/assetManifest';
 import type { GameContext } from '../core/gameContext';
 import { SCENE_KEYS } from '../core/sceneKeys';
@@ -31,6 +32,10 @@ export class PreloadScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown, this);
     for (const entry of ASSET_MANIFEST) {
       this.queueAsset(entry);
+    }
+    // Art atlases are optional: missing files fall back to the placeholder textures.
+    for (const atlas of ART_ATLASES) {
+      this.load.atlas(atlas.key, atlas.png, atlas.json);
     }
   }
 
@@ -75,10 +80,11 @@ export class PreloadScene extends Phaser.Scene {
 
   private handleFileError(file: Phaser.Loader.File): void {
     const entry = findManifestEntry(file.key);
-    const isFatal = entry?.isRequired ?? true;
+    const isArtAtlas = ART_ATLASES.some((atlas) => atlas.key === file.key);
+    const isFatal = !isArtAtlas && (entry?.isRequired ?? true);
     const message = `Failed to load asset "${file.key}" (${file.type})`;
     if (!isFatal) {
-      // Optional asset (e.g. audio): Phaser falls back to its missing texture / silence.
+      // Optional asset (art atlas, audio): placeholders / silence are used instead.
       console.warn(`[game] ${message}`);
       return;
     }

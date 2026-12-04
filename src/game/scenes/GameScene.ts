@@ -1,49 +1,52 @@
 import Phaser from 'phaser';
 import { playerConstants } from '@/data';
 import type { PauseReason } from '@/shared/events';
-import type { RunOutcome, RunSetup, RunState } from '@/shared/state';
+import type { RunOutcome, RunSetup, RunState, Settings } from '@/shared/state';
 import { createRng } from '@/shared/utils';
-import { PLACEHOLDER_TEXTURE_KEYS } from '../assets/placeholderTextures';
+import { MAX_PHYSICS_SUBSTEP_SECONDS } from '../config';
 import { createGameErrorPayload } from '../core/gameErrors';
 import type { GameContext } from '../core/gameContext';
+import { PixelSnapper } from '../core/pixelSnapper';
+import { sleepLoop, wakeLoop } from '../core/runController';
 import { SCENE_KEYS } from '../core/sceneKeys';
+import { PlayerAvatar } from '../objects/player/PlayerAvatar';
 import { StressEnemyPool } from '../objects/StressEnemyPool';
-import { createWorldBackdrop } from '../objects/worldBackdrop';
-import { toDeltaSeconds } from '../systems/frameTime';
+import { createRegionMap } from '../objects/world/regionMap';
+import { loadedGroup } from '../assets/spriteFrames';
+import { substepCount } from '../systems/frameTime';
+import { GameClock } from '../systems/gameClock';
 import { HudReporter } from '../systems/hudReporter';
-import {
-  computeMoveDirection,
-  createMoveInput,
-  createWorldBounds,
-  stepPosition,
-  type MovementBounds,
-  type MutableVector2,
-} from '../systems/movement';
+import { computeMoveDirection, createMoveInput, createWorldBounds, type MutableVector2 } from '../systems/movement';
 import { PerfSampler } from '../systems/perfSampler';
 import { baseAttributeValue, resolveMoveSpeed } from '../systems/playerStats';
+import { cameraCenterOnAxis, VIEW_HEIGHT, VIEW_WIDTH, type RenderLayout } from '../systems/renderScale';
 import { createRunState, createRunSummary } from '../systems/runLifecycle';
 import { MAX_STRESS_ENEMIES, readMovementKeys, type MovementKeys } from './gameInput';
 
 /**
- * M1 placeholder play field: player placeholder with WASD/arrow movement,
- * camera follow, run timer, throttled HUD/perf reporting, pause/resume and an
- * optional stress test. Started per run by the run controller with a RunSetup.
+ * Core play field (M2 C1): player with movement and dash, obstacles with Arcade
+ * collisions, camera on the screen pixel grid, GameClock as the only time
+ * source (time scale, hit-stop, pause), throttled HUD/perf reporting and the
+ * realistic stress test. Started per run by the run controller with a RunSetup.
  */
 export class GameScene extends Phaser.Scene {
   private readonly context: GameContext;
+  /** The single time source for game logic (TA 17.4). */
+  readonly clock = new GameClock();
   private readonly hudReporter = new HudReporter();
   private readonly perfSampler = new PerfSampler();
   // Reused per-frame work objects.
   private readonly moveInput = createMoveInput();
   private readonly moveDirection: MutableVector2 = { x: 0, y: 0 };
-  private readonly playerPosition: MutableVector2 = { x: 0, y: 0 };
 
   private setup: RunSetup | null = null;
   private runState: RunState | null = null;
   private keys: MovementKeys | null = null;
-  private player: Phaser.GameObjects.Image | null = null;
+  private player: PlayerAvatar | null = null;
   private stressPool: StressEnemyPool | null = null;
-  private bounds: MovementBounds = createWorldBounds(0, 0, 0);
+  private snapper: PixelSnapper | null = null;
+  private worldWidth = 0;
+  private worldHeight = 0;
   private moveSpeed = 0;
 
   constructor(context: GameContext) {
@@ -71,7 +74,7 @@ export class GameScene extends Phaser.Scene {
     this.reportHud(0, runState);
   }
 
-  override update(_time: number, delta: number): void {
+  override update(time: number): void {
     const runState = this.runState;
     const keys = this.keys;
     const player = this.player;
@@ -82,17 +85,39 @@ export class GameScene extends Phaser.Scene {
       this.pauseRun('menu');
       return;
     }
-    const deltaSeconds = toDeltaSeconds(delta);
-    runState.elapsedSeconds += deltaSeconds;
+    // Unsmoothed frame time (PERF P-M2); the GameClock clamps and scales it.
+    const rawDeltaMs = this.game.loop.rawDelta;
+    const dt = this.clock.advance(rawDeltaMs);
+    runState.elapsedSeconds = this.clock.now;
 
     readMovementKeys(keys, this.moveInput);
     computeMoveDirection(this.moveInput, this.moveDirection);
-    stepPosition(this.playerPosition, this.moveDirection, this.moveSpeed, deltaSeconds, this.bounds);
-    player.setPosition(this.playerPosition.x, this.playerPosition.y);
+    if (Phaser.Input.Keyboard.JustDown(keys.dash)) {
+      player.pressDash(this.moveDirection.x, this.moveDirection.y);
+    }
+    player.step(dt, this.moveDirection.x, this.moveDirection.y, this.moveSpeed);
+    this.stressPool?.update(dt);
+    this.stepPhysics(time, dt);
+    player.updateVisuals();
+    this.updateCamera();
 
-    this.stressPool?.update(deltaSeconds, this.playerPosition.x, this.playerPosition.y);
-    this.reportHud(deltaSeconds, runState);
-    this.reportPerf(delta);
+    this.reportHud(dt, runState);
+    this.reportPerf(rawDeltaMs);
+  }
+
+  /** New canvas size / k (render scaler): camera zoom k / 3 and the pixel grid. */
+  applyRenderLayout(layout: RenderLayout): void {
+    if (this.player === null) {
+      return;
+    }
+    this.cameras.main.setSize(layout.canvasWidth, layout.canvasHeight).setZoom(layout.zoom);
+    this.snapper?.setStep(layout.screenPixelSize);
+    this.updateCamera();
+  }
+
+  /** Settings that affect the running game (`settingsChanged`). */
+  applySettings(settings: Settings): void {
+    this.clock.setHitStopEnabled(settings.gameplay.hitStop);
   }
 
   /** Pauses the running run (Esc, focus loss or `pauseGame`); React takes over the input. */
@@ -108,8 +133,11 @@ export class GameScene extends Phaser.Scene {
       keyboard.enabled = false;
       keyboard.disableGlobalCapture();
     }
+    this.clock.pause();
     this.scene.pause();
     this.context.bus.emit('gamePaused', { reason });
+    // The canvas keeps the last frame; no CPU/GPU work while paused (PERF P-L2).
+    sleepLoop(this.game);
   }
 
   /** Resumes a paused run (`resumeGame`); Phaser takes the input back. */
@@ -127,6 +155,8 @@ export class GameScene extends Phaser.Scene {
       keyboard.enabled = true;
       keyboard.enableGlobalCapture();
     }
+    wakeLoop(this.game);
+    this.clock.resume();
     this.scene.resume();
     this.context.bus.emit('gameResumed');
   }
@@ -152,15 +182,26 @@ export class GameScene extends Phaser.Scene {
     const region = content.get('region', setup.regionId);
     const maxHealth = baseAttributeValue(content.get('attribute', 'max_health'));
     this.moveSpeed = resolveMoveSpeed(playerConstants.baseMoveSpeed, content.get('attribute', 'move_speed'));
-    this.bounds = createWorldBounds(region.worldWidth, region.worldHeight, playerConstants.radius);
+    const { worldWidth, worldHeight } = region;
+    this.worldWidth = worldWidth;
+    this.worldHeight = worldHeight;
+    const rng = createRng(setup.seed);
 
-    createWorldBackdrop(this, region.worldWidth, region.worldHeight);
-    this.playerPosition.x = region.worldWidth / 2;
-    this.playerPosition.y = region.worldHeight / 2;
-    const player = this.add.image(this.playerPosition.x, this.playerPosition.y, PLACEHOLDER_TEXTURE_KEYS.player);
-    player.setDepth(1);
+    this.clock.reset();
+    this.applySettings(this.context.settings);
+    this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
+    const startX = worldWidth / 2;
+    const startY = worldHeight / 2;
+    const { obstacles } = createRegionMap(this, region.id, worldWidth, worldHeight, startX, startY, rng);
+    const player = new PlayerAvatar(this, {
+      classId: setup.classId,
+      x: startX,
+      y: startY,
+      radius: playerConstants.radius,
+      dash: playerConstants.dash,
+    });
     this.player = player;
-    this.cameras.main.setBounds(0, 0, region.worldWidth, region.worldHeight).startFollow(player, true);
+    this.physics.add.collider(player.sprite, obstacles.group);
 
     this.keys = this.createKeys();
     this.game.events.on(Phaser.Core.Events.BLUR, this.handleFocusLost, this);
@@ -172,16 +213,29 @@ export class GameScene extends Phaser.Scene {
       if (enemyId === undefined) {
         throw new Error(`Region "${region.id}" has no enemy for the stress test`);
       }
-      this.stressPool = new StressEnemyPool(
-        this,
-        content.get('enemy', enemyId),
-        stressCount,
-        createRng(setup.seed),
-        createWorldBounds(region.worldWidth, region.worldHeight, 0),
-        this.playerPosition.x,
-        this.playerPosition.y,
-      );
+      this.stressPool = new StressEnemyPool(this, {
+        enemy: content.get('enemy', enemyId),
+        enemyCount: stressCount,
+        rng,
+        worldWidth,
+        worldHeight,
+        spawnBounds: createWorldBounds(worldWidth, worldHeight, 0),
+        target: player.sprite,
+        obstacles: obstacles.group,
+        isTargetIntangible: () => player.isDashing,
+        projectileFrame: stressProjectileFrame(this),
+      });
     }
+
+    const layout = this.context.render.layout;
+    const snapper = new PixelSnapper(this.game, layout.screenPixelSize);
+    snapper.track(player.sprite);
+    if (this.stressPool !== null) {
+      snapper.trackGroup(this.stressPool.enemies);
+      snapper.trackGroup(this.stressPool.projectiles);
+    }
+    this.snapper = snapper;
+    this.applyRenderLayout(layout);
 
     this.hudReporter.reset();
     this.perfSampler.reset();
@@ -207,7 +261,38 @@ export class GameScene extends Phaser.Scene {
       leftAlt: keyboard.addKey(codes.LEFT),
       rightAlt: keyboard.addKey(codes.RIGHT),
       pause: keyboard.addKey(codes.ESC),
+      dash: keyboard.addKey(codes.SPACE),
     };
+  }
+
+  /**
+   * Advances Arcade physics by `dt` game seconds (customUpdate). Long frames are
+   * split into substeps so fast bodies (dash) cannot tunnel through obstacles.
+   */
+  private stepPhysics(time: number, dt: number): void {
+    const steps = substepCount(dt, MAX_PHYSICS_SUBSTEP_SECONDS);
+    if (steps === 0) {
+      return;
+    }
+    const world = this.physics.world;
+    const stepMs = (dt / steps) * 1000;
+    for (let index = 0; index < steps; index += 1) {
+      world.update(time, stepMs);
+      world.postUpdate();
+    }
+  }
+
+  /** Camera centre follows the player, clamped to the world and snapped to screen pixels. */
+  private updateCamera(): void {
+    const player = this.player;
+    if (player === null) {
+      return;
+    }
+    const step = this.context.render.layout.screenPixelSize;
+    this.cameras.main.centerOn(
+      cameraCenterOnAxis(player.x, this.worldWidth, VIEW_WIDTH, step),
+      cameraCenterOnAxis(player.y, this.worldHeight, VIEW_HEIGHT, step),
+    );
   }
 
   private reportHud(deltaSeconds: number, runState: RunState): void {
@@ -227,8 +312,9 @@ export class GameScene extends Phaser.Scene {
     this.context.bus.emit('perfStatsUpdated', {
       fps: this.perfSampler.fps,
       frameTimeMs: this.perfSampler.frameTimeMs,
+      maxFrameTimeMs: this.perfSampler.maxFrameTimeMs,
       activeEnemies: this.stressPool?.activeCount ?? 0,
-      activeProjectiles: 0,
+      activeProjectiles: this.stressPool?.activeProjectiles ?? 0,
       activeParticles: 0,
     });
   }
@@ -247,6 +333,8 @@ export class GameScene extends Phaser.Scene {
       keyboard.enabled = true;
       keyboard.enableGlobalCapture();
     }
+    this.snapper?.destroy();
+    this.snapper = null;
     this.stressPool?.destroy();
     this.stressPool = null;
     this.player = null;
@@ -254,4 +342,11 @@ export class GameScene extends Phaser.Scene {
     this.runState = null;
     this.setup = null;
   }
+}
+
+/** Art frame for stress projectiles (physical orb) when the weapons atlas is loaded. */
+function stressProjectileFrame(scene: Phaser.Scene): { atlas: string; frame: string } | undefined {
+  const group = loadedGroup(scene.textures, 'proj_player_orb_physical');
+  const frame = group?.frames[0];
+  return group === undefined || frame === undefined ? undefined : { atlas: group.atlas, frame };
 }

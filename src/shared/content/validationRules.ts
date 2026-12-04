@@ -6,6 +6,22 @@ import { checkNumber, checkOneOf, type IssueCollector } from './validation';
 
 /** Small rules shared by the effect and M2 content validation. */
 
+/**
+ * Null-safe lookup by id (TA 10.5): a malformed entry (reported once by its own
+ * guard) never causes a follow-up error at the definition that references it.
+ */
+export function findById<T extends { readonly id: string }>(
+  definitions: readonly T[],
+  id: unknown,
+): T | undefined {
+  return definitions.find((definition) => (definition as T | null | undefined)?.id === id);
+}
+
+/** Like findById, for references that only need to exist. */
+export function hasId(definitions: readonly { readonly id: string }[], id: unknown): boolean {
+  return findById(definitions, id) !== undefined;
+}
+
 const SHARE_SUM_TOLERANCE = 1e-6;
 
 export function checkSoundRef(

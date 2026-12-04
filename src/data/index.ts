@@ -6,16 +6,14 @@ import { bosses } from './bosses';
 import { classes } from './classes';
 import { enemies } from './enemies';
 import { passives } from './passives';
+import { playerStates } from './playerStates';
 import { regions } from './regions';
 import { relics } from './relics';
 import { specializations } from './specializations';
 import { statusEffects } from './statusEffects';
 import { weapons } from './weapons';
 
-/**
- * All content definitions. Validated at startup by validateContent.
- * `player_state` has no data file yet (owner to be assigned, see TA 17.6).
- */
+/** All content definitions (every content kind). Validated at startup by validateContent. */
 export const contentBundle = {
   attribute: attributes,
   class: classes,
@@ -24,6 +22,7 @@ export const contentBundle = {
   enemy: enemies,
   region: regions,
   status_effect: statusEffects,
+  player_state: playerStates,
   passive: passives,
   relic: relics,
   specialization: specializations,

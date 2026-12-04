@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT_KINDS, createRegistry, weaponId } from '@/shared/content';
+import { CONTENT_KINDS, createRegistry, definitionsOf, weaponId, type ContentBundle } from '@/shared/content';
 import { createValidBundle, rustedSword, shambler, warrior, withKind } from './fixtures';
 
 describe('createRegistry', () => {
@@ -39,7 +39,17 @@ describe('createRegistry', () => {
     const registry = createRegistry(bundle);
 
     for (const kind of CONTENT_KINDS) {
-      expect(registry.all(kind)).toEqual(bundle[kind]);
+      expect(registry.all(kind), kind).toEqual(definitionsOf(bundle, kind));
+      expect(registry.all(kind).length, kind).toBeGreaterThan(0);
+    }
+  });
+
+  it('accepts a bundle with every kind empty', () => {
+    const empty = Object.fromEntries(CONTENT_KINDS.map((kind) => [kind, []])) as unknown as ContentBundle;
+    const registry = createRegistry(empty);
+
+    for (const kind of CONTENT_KINDS) {
+      expect(registry.all(kind), kind).toEqual([]);
     }
   });
 

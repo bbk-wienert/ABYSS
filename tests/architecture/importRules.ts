@@ -4,7 +4,17 @@
  * and need no Node APIs (@types/node is not allowed in M1).
  */
 
-export type Layer = 'shared' | 'data' | 'game' | 'game/systems' | 'bridge' | 'ui' | 'app' | 'main' | 'env';
+export type Layer =
+  | 'shared'
+  | 'data'
+  | 'audio'
+  | 'game'
+  | 'game/systems'
+  | 'bridge'
+  | 'ui'
+  | 'app'
+  | 'main'
+  | 'env';
 
 export interface ImportStatement {
   readonly specifier: string;
@@ -33,10 +43,12 @@ interface LayerRule {
 const RULES: Readonly<Record<Layer, LayerRule>> = {
   shared: { layers: ['shared'], packages: [] },
   data: { layers: ['shared', 'data'], packages: [] },
+  // Procedural audio engine (TA 17.3): Web Audio only, no packages; only the bridge hosts it.
+  audio: { layers: ['shared', 'data', 'audio'], packages: [] },
   game: { layers: ['shared', 'data', 'game', 'game/systems'], packages: PHASER_PACKAGES },
   'game/systems': { layers: ['shared', 'data', 'game/systems'], packages: [] },
   // bridge → game is only allowed as dynamic import of the game index (checked separately).
-  bridge: { layers: ['shared', 'bridge'], packages: REACT_PACKAGES },
+  bridge: { layers: ['shared', 'bridge', 'audio'], packages: REACT_PACKAGES },
   // ui → bridge is only allowed via the bridge index (checked separately).
   ui: { layers: ['shared', 'data', 'ui'], packages: REACT_PACKAGES },
   app: { layers: ['shared', 'data', 'bridge', 'ui', 'app'], packages: REACT_PACKAGES },
@@ -143,6 +155,7 @@ export function layerOf(path: string): Layer | undefined {
   switch (top) {
     case 'shared':
     case 'data':
+    case 'audio':
     case 'bridge':
     case 'ui':
     case 'app':

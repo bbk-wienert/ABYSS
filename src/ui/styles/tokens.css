@@ -5,6 +5,8 @@
  * und docs/UI_UX_GUIDELINES.md, Abschnitt 5.1 (Token-Gruppen), 13 (Skalierung), 14 (Bewegung).
  *
  * Besitz: in M1 vorläufig ui-ux-designer, ab M2 art-director (TECHNICAL_ARCHITECTURE.md, T1).
+ * Farbquelle: src/data/art/palette.json (TA 17.2). Jeder Hex-Wert hier muss dort unter dem
+ * gleichen Token stehen; tests/art/tokens.test.ts prüft das.
  * Regel: Dies ist die EINZIGE Stelle mit Hex-Werten für die React-UI. Komponenten und
  * global.css verwenden ausschließlich var(--…).
  *
@@ -62,6 +64,18 @@
   --color-base-gold-400: #c9a04e;
   --color-base-gold-300: #e2c27a;
 
+  --color-base-rot-900: #141c0f;
+  --color-base-rot-800: #1c2716;
+  --color-base-rot-700: #2a3a1c;
+  --color-base-rot-600: #3a5022;
+  --color-base-rot-500: #4c6b2a;
+  --color-base-rot-400: #6e8f3a;
+  --color-base-rot-300: #9cb65a;
+
+  --color-base-rust-700: #4a2618;
+  --color-base-rust-500: #8a4a2a;
+  --color-base-rust-300: #b87048;
+
   --color-base-ember-700: #9e3a17;
   --color-base-ember-500: #e8642a;
   --color-base-ember-300: #ff9a55;
@@ -72,6 +86,7 @@
 
   /* Signal: AUSSCHLIESSLICH gegnerische Gefahren (ART_DIRECTION 3.3.1, Reservierungsregel). */
   --color-base-signal-red: #ff2b2b;
+  --color-base-signal-red-light: #ffd0c4;
   --color-base-signal-red-text: #ff6b5e;
 
   /* ------------------------------------------------------------------ */
@@ -107,7 +122,8 @@
   /* 3.3.6 Ressourcen (HUD)                                             */
   /* ------------------------------------------------------------------ */
   --color-resource-health: var(--color-base-blood-400);
-  --color-resource-xp: #7fe8ff; /* = color.pickup.essence */
+  --color-pickup-essence: #7fe8ff;
+  --color-resource-xp: var(--color-pickup-essence);
   --color-resource-spark: var(--color-base-spark-500);
   --color-bar-track: var(--color-base-anthracite-900);
   --color-bar-border: var(--color-base-black);
