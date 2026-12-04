@@ -1,0 +1,31 @@
+{
+  // Own project for the procedural art build (docs/TECHNICAL_ARCHITECTURE.md, 17.2).
+  // Runs in Node via `node --experimental-strip-types`, never in the Vite bundle.
+  // Node APIs come from tools/art/node.d.ts (no @types/node). `nodenext` enforces
+  // relative imports with the `.ts` extension, as Node's type stripping requires.
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsconfig.art.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "moduleDetection": "force",
+    "types": [],
+    "allowImportingTsExtensions": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["**/*.ts"]
+}

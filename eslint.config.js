@@ -29,6 +29,7 @@ const NO_GAME = restrict(
   alias('game'),
   'src/game is only reachable through the bridge via dynamic import() (CreateGame contract).',
 );
+const NO_AUDIO = restrict(alias('audio'), 'Only src/bridge (audio host) may import src/audio (17.3).');
 
 /** One `no-restricted-imports` config per layer; later entries override earlier ones per file. */
 const layer = (files, patterns) => ({
@@ -44,6 +45,26 @@ export default defineConfig([
     files: ['*.{js,ts}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { ecmaVersion: 2022, globals: globals.node },
+  },
+
+  // Art build (tools/art, TECHNICAL_ARCHITECTURE.md 17.2): Node script, own tsconfig, no
+  // browser, engine or app code. Relative imports with `.ts` are checked by tsc (nodenext).
+  {
+    files: ['tools/**/*.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: { ecmaVersion: 2022, globals: globals.node },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...NO_REACT.map((rule) => ({ ...rule, message: 'tools/art runs in Node without React.' })),
+            restrict(pkg('phaser'), 'tools/art runs in Node without Phaser.'),
+            restrict('^@/', 'tools/art cannot use the Vite alias; it does not import src/ code.'),
+          ],
+        },
+      ],
+    },
   },
 
   // Application and test code.
@@ -70,8 +91,8 @@ export default defineConfig([
       restrict('^@/', 'src/shared uses relative imports only and depends on no other layer.'),
     ],
   ),
-  layer(['src/data/**/*.{ts,tsx}'], [...NO_REACT, NO_PHASER, NO_APP, NO_UI, NO_BRIDGE, NO_GAME]),
-  layer(['src/game/**/*.{ts,tsx}'], [...NO_REACT, NO_APP, NO_UI, NO_BRIDGE]),
+  layer(['src/data/**/*.{ts,tsx}'], [...NO_REACT, NO_PHASER, NO_APP, NO_UI, NO_BRIDGE, NO_GAME, NO_AUDIO]),
+  layer(['src/game/**/*.{ts,tsx}'], [...NO_REACT, NO_APP, NO_UI, NO_BRIDGE, NO_AUDIO]),
   layer(
     ['src/game/systems/**/*.{ts,tsx}'],
     [
@@ -80,12 +101,16 @@ export default defineConfig([
       NO_APP,
       NO_UI,
       NO_BRIDGE,
+      NO_AUDIO,
       restrict(
         '^@/game(?!/systems(/|$))(/.*)?$',
         'src/game/systems is pure logic and may only import other systems.',
       ),
     ],
   ),
+  // Audio layer (17.3): plain Web Audio, imports only src/shared and src/data. Applies as
+  // soon as src/audio exists.
+  layer(['src/audio/**/*.{ts,tsx}'], [...NO_REACT, NO_PHASER, NO_APP, NO_UI, NO_BRIDGE, NO_GAME]),
   layer(
     ['src/bridge/**/*.{ts,tsx}'],
     [
@@ -103,6 +128,7 @@ export default defineConfig([
       NO_PHASER,
       NO_APP,
       NO_GAME,
+      NO_AUDIO,
       restrict('^@/bridge/', 'src/ui uses the bridge only through its index: import from "@/bridge".'),
     ],
   ),
@@ -111,6 +137,7 @@ export default defineConfig([
     [
       NO_PHASER,
       NO_GAME,
+      NO_AUDIO,
       restrict(
         '^@/bridge/(?!(GameContainer|debugOptions)$)',
         'src/app uses "@/bridge" (hooks), "@/bridge/GameContainer" and "@/bridge/debugOptions" only.',
@@ -123,6 +150,7 @@ export default defineConfig([
       NO_PHASER,
       NO_GAME,
       NO_BRIDGE,
+      NO_AUDIO,
       restrict('^@/ui(?!/styles/)', 'main.tsx may only import styles from src/ui.'),
     ],
   ),

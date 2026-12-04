@@ -1,0 +1,56 @@
+import { DAMAGE_TYPES } from '../canon/combat';
+import { isEnemyKindTag, type Tag } from '../canon/tags';
+import type { DamageShare } from './effects';
+import { parseSoundRef } from './ids';
+import { checkNumber, checkOneOf, type IssueCollector } from './validation';
+
+/** Small rules shared by the effect and M2 content validation. */
+
+const SHARE_SUM_TOLERANCE = 1e-6;
+
+export function checkSoundRef(
+  issues: IssueCollector,
+  path: string,
+  ref: unknown,
+  soundIds: ReadonlySet<string>,
+): void {
+  const id = parseSoundRef(ref);
+  if (id === undefined) {
+    issues.error('invalid_id', path, `"${String(ref)}" is not a sound:<snake_case_id> reference`);
+  } else if (!soundIds.has(id)) {
+    issues.error('unknown_reference', path, `unknown sound "${id}"`);
+  }
+}
+
+/** Damage shares: known types, each type once, shares in (0, 1] summing to 1. */
+export function checkDamageShares(
+  issues: IssueCollector,
+  path: string,
+  shares: readonly DamageShare[],
+): void {
+  const seen = new Set<string>();
+  let sum = 0;
+  shares.forEach((share, index) => {
+    const sharePath = `${path}[${String(index)}]`;
+    checkNumber(issues, `${sharePath}.share`, share.share, { greaterThan: 0, max: 1 });
+    sum += share.share;
+    if (checkOneOf(issues, `${sharePath}.type`, DAMAGE_TYPES, share.type, 'damage type')) {
+      if (seen.has(share.type)) {
+        issues.error('invalid_value', path, `damage type "${share.type}" listed twice`);
+      }
+      seen.add(share.type);
+    }
+  });
+  if (Math.abs(sum - 1) > SHARE_SUM_TOLERANCE) {
+    issues.error('invalid_value', path, `shares must sum to 1, got ${String(sum)}`);
+  }
+}
+
+/** Player content never carries enemy kind tags in `tags` (canon 8.11). */
+export function checkPlayerTags(issues: IssueCollector, path: string, tags: readonly Tag[]): void {
+  tags.forEach((tag, index) => {
+    if (typeof tag === 'string' && isEnemyKindTag(tag)) {
+      issues.error('path_rule', `${path}.tags[${String(index)}]`, `enemy kind tag "${tag}" on player content`);
+    }
+  });
+}

@@ -1,10 +1,22 @@
 import type { RunSetup, RunSummary } from '../state/runState';
 import type { Settings } from '../state/settings';
 import type { EventEmitter, EventSubscriber, TypedEventBus } from './eventBus';
+import type {
+  BeatInfo,
+  BossBarSnapshot,
+  BossBeatInfo,
+  LevelUpChosenPayload,
+  LevelUpOffer,
+  PlayerStatesSnapshot,
+  SoundCueBatch,
+  SpecializationChosenPayload,
+  SpecializationOffer,
+} from './runEvents';
 
 /**
  * Central event map between React (UI) and Phaser (game).
- * Every event is documented in docs/TECHNICAL_ARCHITECTURE.md ("Event-Liste M1").
+ * Every event is documented in docs/TECHNICAL_ARCHITECTURE.md ("Event-Liste M1",
+ * M2 additions: 17.5 and MILESTONE_2_PLAN A1; payloads in runEvents.ts).
  * New events only via the software architect.
  *
  * Naming: notifications (Phaser → React) are past tense / state (`runStarted`),
@@ -13,8 +25,8 @@ import type { EventEmitter, EventSubscriber, TypedEventBus } from './eventBus';
 
 export type GameSceneKey = 'boot' | 'preload' | 'game';
 
-/** Why the run is paused. Later milestones add e.g. 'level_up', 'altar'. */
-export type PauseReason = 'menu' | 'focus_lost';
+/** Why the run is paused. Later milestones add e.g. 'altar'. */
+export type PauseReason = 'menu' | 'focus_lost' | 'level_up' | 'specialization';
 
 export type GameErrorKind = 'startup' | 'asset_load' | 'scene' | 'webgl_context_lost';
 
@@ -53,6 +65,8 @@ export interface PerfStats {
   readonly activeEnemies: number;
   readonly activeProjectiles: number;
   readonly activeParticles: number;
+  /** Longest frame of the sample window (M2; optional until the game sends it). */
+  readonly maxFrameTimeMs?: number;
 }
 
 export interface GameErrorPayload {
@@ -76,6 +90,20 @@ export interface GameToUiEvents {
   perfStatsUpdated: PerfStats;
   runEnded: RunSummary;
   gameError: GameErrorPayload;
+  // M2
+  levelUpOffered: LevelUpOffer;
+  specializationOffered: SpecializationOffer;
+  bossBarUpdated: BossBarSnapshot;
+  bossBarHidden: void;
+  playerStatesUpdated: PlayerStatesSnapshot;
+  /** TA 17.5 `region_beat`. */
+  regionBeat: BeatInfo;
+  /** TA 17.5 `boss_beat`. */
+  bossBeat: BossBeatInfo;
+  /** Sound triggers of one frame, for the AudioDirector (TA 17.3). */
+  soundCuesEmitted: SoundCueBatch;
+  /** The mute key was pressed in the run; the app toggles `audio.muted` (TA 17.3). */
+  muteToggleRequested: void;
 }
 
 /** React → Phaser: commands. */
@@ -85,6 +113,9 @@ export interface UiToGameEvents {
   resumeGame: void;
   abandonRun: void;
   settingsChanged: Settings;
+  // M2
+  levelUpChosen: LevelUpChosenPayload;
+  specializationChosen: SpecializationChosenPayload;
 }
 
 export type GameEventMap = GameToUiEvents & UiToGameEvents;

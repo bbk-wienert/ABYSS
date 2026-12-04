@@ -1,5 +1,7 @@
 import type { ClassId } from '../canon/classes';
-import type { RegionId } from '../canon/world';
+import type { BossId, RegionId } from '../canon/world';
+import type { ContentRef } from '../content/contentBundle';
+import type { SpecializationId } from '../content/ids';
 
 /** Everything Phaser needs to start a run. Sent with the `startRun` command. */
 export interface RunSetup {
@@ -34,4 +36,15 @@ export interface RunSummary {
   readonly elapsedSeconds: number;
   readonly levelReached: number;
   readonly kills: number;
+  // M2 (optional until the run systems fill them)
+  readonly bossesDefeated?: readonly BossId[];
+  readonly specializationId?: SpecializationId;
+  /** Final build: weapons, abilities, passives, relics with their level. */
+  readonly build?: readonly RunBuildEntry[];
+  readonly lightshardsEarned?: number;
+}
+
+export interface RunBuildEntry {
+  readonly ref: ContentRef;
+  readonly level: number;
 }

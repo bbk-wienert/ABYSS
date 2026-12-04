@@ -1,21 +1,33 @@
 import type { AttributeId } from '../canon/attributes';
 import type { ClassId } from '../canon/classes';
-import type { DamageType } from '../canon/combat';
+import type { DamageType, PlayerStateId } from '../canon/combat';
 import type { SchoolId } from '../canon/magic';
 import type { PathId } from '../canon/paths';
 import type { AbilityActivation } from '../canon/progression';
 import type { CostResourceId } from '../canon/resources';
-import type { Tag } from '../canon/tags';
-import type { TargetingMode, WeaponFamilyId } from '../canon/weapons';
-import type { BossId, EnemyRoleId, RegionId } from '../canon/world';
-import type { AbilityId, EnemyId, TextKey, WeaponId } from './ids';
+import type { EnemyKindTag, Tag } from '../canon/tags';
+import type { AbilityTargetingMode, TargetingMode, WeaponFamilyId } from '../canon/weapons';
+import type {
+  BossId,
+  EnemyRoleId,
+  RegionEventId,
+  RegionId,
+  RegionMechanicId,
+} from '../canon/world';
+import type { ContentRef } from './contentBundle';
+import type { DamageShare, EffectDef } from './effects';
+import type { AbilityId, EnemyId, SoundRef, SpecializationId, TextKey, WeaponId } from './ids';
 import type { AttributeModifier } from './modifiers';
+import type { BeatDef, RegionSpawnProfileDef } from './worldDefinitions';
 
 /*
  * M1 core definitions. Units: time in seconds, distances in px, percentages as
  * decimals (canon 8.1). Fields are camelCase in code; design documents may use
  * snake_case for the same field. Specialists extend these interfaces only via
  * the software architect (docs/TECHNICAL_ARCHITECTURE.md, "Datenarchitektur").
+ *
+ * M2 extensions (TA 17.6) are optional until every data file carries them;
+ * the validation checks them whenever they are present.
  */
 
 /** Canon 8.3 – base value and cap of a player attribute. */
@@ -41,12 +53,12 @@ export interface ClassDef {
   readonly secondarySchool?: SchoolId;
   readonly attributeModifiers: readonly AttributeModifier[];
   readonly tags: readonly Tag[];
-}
-
-/** Share of a hit's damage of one type; all shares of a weapon sum to 1. */
-export interface DamageShare {
-  readonly type: DamageType;
-  readonly share: number;
+  /** M2: player states this class can show (canon 8.7). */
+  readonly playerStates?: readonly PlayerStateId[];
+  /** M2: specializations of this class (`SpecializationDef.classId` must match). */
+  readonly specializations?: readonly SpecializationId[];
+  /** M2: class traits as effect blocks. */
+  readonly traitEffects?: readonly EffectDef[];
 }
 
 export interface WeaponLevelDef {
@@ -54,6 +66,14 @@ export interface WeaponLevelDef {
   /** Seconds between two automatic attacks. */
   readonly attackInterval: number;
   readonly modifiers?: readonly AttributeModifier[];
+  /** M2: effect blocks of this level. */
+  readonly effects?: readonly EffectDef[];
+}
+
+/** Without the partner in the run the evolution is never offered. */
+export interface WeaponEvolutionDef {
+  readonly partner: ContentRef | AttributeId;
+  readonly resultId: WeaponId;
 }
 
 export interface WeaponDef {
@@ -66,6 +86,10 @@ export interface WeaponDef {
   /** Index 0 = level 1. Length = max level (≤ canon maximum). */
   readonly levels: readonly WeaponLevelDef[];
   readonly tags: readonly Tag[];
+  /** M2: offer weight instead of a rarity (Q14); `luck` does not affect it. */
+  readonly baseWeight?: number;
+  readonly evolution?: WeaponEvolutionDef;
+  readonly synergyTags?: readonly Tag[];
 }
 
 export interface AbilityCost {
@@ -77,6 +101,8 @@ export interface AbilityLevelDef {
   readonly damage: number;
   readonly cooldown: number;
   readonly cost?: AbilityCost;
+  /** M2: effect blocks of this level. */
+  readonly effects?: readonly EffectDef[];
 }
 
 interface AbilityDefBase {
@@ -88,6 +114,11 @@ interface AbilityDefBase {
   /** Index 0 = level 1. */
   readonly levels: readonly AbilityLevelDef[];
   readonly tags: readonly Tag[];
+  /** M2 */
+  readonly targeting?: AbilityTargetingMode;
+  readonly synergyTags?: readonly Tag[];
+  /** M2: health share below which automatic blood spells pause (start 0.35). */
+  readonly bloodThreshold?: number;
 }
 
 /** Canon 8.7 – a spell always has a school and the `spell` tag (active magic). */
@@ -124,6 +155,17 @@ export interface EnemyDef {
   /** Damage taken reduction per type (formula: COMBAT_SYSTEM.md). Never immune to radiant. */
   readonly resistances?: Readonly<Partial<Record<DamageType, number>>>;
   readonly tags: readonly Tag[];
+  /** M2: canon 8.11 enemy kind tags (only here, never on player content). */
+  readonly kindTags?: readonly EnemyKindTag[];
+  /** M2: default `CANON_FLAG_DEFAULTS.staggerable`; only miniboss/boss. */
+  readonly staggerable?: boolean;
+  readonly staggerThreshold?: number;
+  readonly staggerEscalation?: number;
+  /** M2: every attack carries a telegraph. */
+  readonly attacks?: readonly EffectDef[];
+  readonly beatSync?: boolean;
+  readonly maxAlive?: number;
+  readonly sfxKeys?: Readonly<Record<string, SoundRef>>;
 }
 
 export interface RegionDef {
@@ -139,4 +181,9 @@ export interface RegionDef {
   readonly damageMultiplier: number;
   readonly densityMultiplier: number;
   readonly enemyIds: readonly EnemyId[];
+  /** M2: must match the canon (REGION_MECHANIC / REGION_EVENT). */
+  readonly mechanicId?: RegionMechanicId;
+  readonly eventId?: RegionEventId;
+  readonly beat?: BeatDef;
+  readonly spawnProfile?: RegionSpawnProfileDef;
 }

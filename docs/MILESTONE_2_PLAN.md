@@ -38,7 +38,7 @@ Ein vollständiger Run in Region 1 (Verlorener Wald, ca. 10 min) ist spielbar: K
 | audio-designer | `src/audio/**`, `src/data/audio/**` | `tests/audio/**` |
 | combat-weapon-specialist | `src/game/systems/combat/**`, `src/game/objects/projectiles/**`, `src/data/weapons.ts`, `src/data/statusEffects.ts` | `tests/game/systems/combat/**` |
 | magic-ability-specialist | `src/game/systems/magic/**`, `src/data/abilities.ts` | `tests/game/systems/magic/**` |
-| class-system-specialist | `src/game/systems/classes/**`, `src/data/classes.ts`, `src/data/specializations.ts` | `tests/game/systems/classes/**` |
+| class-system-specialist | `src/game/systems/classes/**`, `src/data/classes.ts`, `src/data/specializations.ts`, `src/data/playerStates.ts` (alle `player_state`-Definitionen; Einträge anderer Systeme auf Zuruf) | `tests/game/systems/classes/**` |
 | enemy-boss-designer | `src/game/systems/enemies/**`, `src/game/objects/enemies/**`, `src/data/{enemies,bosses,regions}.ts`, `src/data/waves/**` | `tests/game/systems/enemies/**` |
 | roguelite-progression-specialist | `src/game/systems/progression/**`, `src/data/{passives,relics,progression}.ts` | `tests/game/systems/progression/**` |
 | ui-ux-designer | `src/ui/**` (ohne `tokens.css`) | `tests/ui/**` |
@@ -68,6 +68,31 @@ Je Schritt laufen höchstens zwei Pakete parallel. Ein Schritt beginnt erst, wen
   - `npm run art:build` läuft unter Node 22.14 ohne neue Abhängigkeit.
   - ESLint verbietet Phaser- und React-Importe in `src/audio`.
   - Prüfung von T4, T5 und T8 im Bericht.
+
+### Schritt 1 – Ergebnis (2026-12-04)
+
+- A1 und B1 sind abgenommen: typecheck, lint, 341/341 Tests, build und `art:build` grün.
+- **Standardentscheidungen des project-directors:**
+  - `src/audio` darf `src/shared` und `src/data` importieren (TA 17.3).
+  - Neue Inhaltsarten stehen vorerst in `EXTENDED_CONTENT_KINDS`, neue Felder sind optional. Grund: Bestehende QA-Fixtures sollen nicht brechen.
+  - `player_state`-Daten liegen beim class-system-specialist (Tabelle 3).
+
+### Schritt 1b – Tests nachziehen und Verträge schließen
+
+**Q1 · qa-test-engineer** (allein, danach A2)
+- Inhalt:
+  - Fixtures auf alle Inhaltsarten umstellen.
+  - Testliste aus A1 umsetzen: 15 Regelgruppen, je Regel ein Positiv- und ein Negativfall.
+  - Architekturtest um den Layer `audio` erweitern; nur `bridge` darf ihn importieren.
+- Abnahme: Tests grün; jede Validierungsregel aus A1 hat beide Fälle.
+
+**A2 · software-architect** (klein)
+- Inhalt:
+  - `EXTENDED_CONTENT_KINDS` in `CONTENT_KINDS` zusammenführen.
+  - M2-Pflichtfelder wieder als Pflichtfelder führen.
+  - `playerStates` registrieren.
+  - `validateDefinitions.ts` unter 200 Zeilen teilen.
+- Abnahme: typecheck, lint, test grün.
 
 ### Schritt 2 – Spielwelt und Grafik-Pipeline
 

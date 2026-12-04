@@ -1,5 +1,6 @@
 import {
-  CONTENT_KINDS,
+  ALL_CONTENT_KINDS,
+  definitionsOf,
   type ContentBundle,
   type ContentDef,
   type ContentIdOf,
@@ -21,9 +22,9 @@ export interface ContentRegistry {
 
 export function createRegistry(bundle: ContentBundle): ContentRegistry {
   const indexes = new Map<ContentKind, ReadonlyMap<string, unknown>>();
-  for (const kind of CONTENT_KINDS) {
+  for (const kind of ALL_CONTENT_KINDS) {
     const index = new Map<string, unknown>();
-    const definitions: readonly { readonly id: string }[] = bundle[kind];
+    const definitions: readonly { readonly id: string }[] = definitionsOf(bundle, kind);
     for (const definition of definitions) {
       if (index.has(definition.id)) {
         throw new Error(`Duplicate ${kind} id "${definition.id}" – run validateContent first`);
@@ -51,7 +52,7 @@ export function createRegistry(bundle: ContentBundle): ContentRegistry {
       return indexes.get(kind)?.has(id) ?? false;
     },
     all<K extends ContentKind>(kind: K): readonly ContentDef<K>[] {
-      return bundle[kind];
+      return definitionsOf(bundle, kind);
     },
   };
 }

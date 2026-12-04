@@ -31,7 +31,7 @@ import {
 
 const SHARE_SUM_TOLERANCE = 1e-6;
 
-const COST_RESOURCE_IDS: readonly CostResourceId[] = [...RESOURCE_IDS, ...SCHOOL_RESOURCE_IDS];
+export const COST_RESOURCE_IDS: readonly CostResourceId[] = [...RESOURCE_IDS, ...SCHOOL_RESOURCE_IDS];
 
 const MAX_LEVEL_BY_ACTIVATION: Readonly<Record<AbilityActivation, number>> = {
   auto: MAX_LEVEL_BY_SLOT.ability,
@@ -40,10 +40,15 @@ const MAX_LEVEL_BY_ACTIVATION: Readonly<Record<AbilityActivation, number>> = {
   class_passive: MAX_LEVEL_BY_SLOT.ability,
 };
 
-export function checkTags(issues: IssueCollector, path: string, tags: readonly Tag[]): void {
+export function checkTags(
+  issues: IssueCollector,
+  path: string,
+  tags: readonly Tag[],
+  field: 'tags' | 'synergyTags' = 'tags',
+): void {
   const seen = new Set<string>();
   tags.forEach((tag, index) => {
-    const tagPath = `${path}.tags[${String(index)}]`;
+    const tagPath = `${path}.${field}[${String(index)}]`;
     if (typeof tag !== 'string' || !isTag(tag)) {
       issues.error('invalid_value', tagPath, `unknown tag "${String(tag)}"`);
       return;

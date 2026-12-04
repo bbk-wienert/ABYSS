@@ -158,7 +158,20 @@ export const COMBAT_CANON_LIMITS = {
   dashLockMaxDuration: 3,
   dashLockMinTelegraph: 0.5,
   dashLockMinGap: 6,
+  /** `untargetable` buff, per trigger (COMBAT 12.4). */
+  untargetableMaxDuration: 1.5,
+  /** Nesting depth of effect `children` (COMBAT 12.1). */
+  effectChildMaxDepth: 3,
 } as const;
+
+/** ENEMY_BOSS_DESIGN 1.3 / GAME_DESIGN 9.5 – telegraph classes and their minimum duration (s). */
+export const TELEGRAPH_MIN_DURATION = {
+  minor: 0.6,
+  major: 1,
+  critical: 1.5,
+} as const;
+export type TelegraphClass = keyof typeof TELEGRAPH_MIN_DURATION;
+export const TELEGRAPH_CLASSES = Object.keys(TELEGRAPH_MIN_DURATION) as readonly TelegraphClass[];
 
 /** Canon 8.3 – dash is a core mechanic of every class (Q6). */
 export const DASH_RULES = {

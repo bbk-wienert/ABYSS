@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import type { AudioSettings, Settings } from '@/shared/state';
+import type { AudioVolumeKey, Settings } from '@/shared/state';
 import { Button } from '../components/Button';
 import { KeyHint } from '../components/KeyHint';
 import { SliderField } from '../components/SliderField';
@@ -16,7 +16,7 @@ export interface SettingsScreenProps {
 
 const text = uiText.settings;
 
-const VOLUME_FIELDS: readonly { readonly key: keyof AudioSettings; readonly label: string }[] = [
+const VOLUME_FIELDS: readonly { readonly key: AudioVolumeKey; readonly label: string }[] = [
   { key: 'masterVolume', label: text.masterVolume },
   { key: 'musicVolume', label: text.musicVolume },
   { key: 'sfxVolume', label: text.sfxVolume },
@@ -41,7 +41,7 @@ export function SettingsScreen({ settings, onChange, onBack }: SettingsScreenPro
     onBack();
   });
 
-  const setVolume = (key: keyof AudioSettings, percent: number): void => {
+  const setVolume = (key: AudioVolumeKey, percent: number): void => {
     onChange({ ...settings, audio: { ...settings.audio, [key]: percent / 100 } });
   };
 
