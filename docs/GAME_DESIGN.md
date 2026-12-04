@@ -1,6 +1,6 @@
 # Game Design Document
 
-> Status: Entwurf – Entscheidungen eingearbeitet (2026-12-02)
+> Status: Entwurf – Entscheidungen eingearbeitet (2026-12-02), Abschlussrunde eingearbeitet (2026-12-04)
 
 Übergeordnetes Spielkonzept von **ABYSS – THE LAST SPARK**. Besitzer: **game-designer**.
 
@@ -108,8 +108,8 @@ Der Spieler beginnt jeden Run verletzlich und endet ihn als wandelnde Katastroph
 | Interagieren (Altar, Schrein) | E | `interact` |
 
 - **Waffen greifen automatisch an.** Das Zielverhalten jeder Waffe steht in ihren Daten (`nearest`, `facing`, `cursor`, `random`, `around`). Fähigkeiten dürfen zusätzlich `densest` (dichteste Gegnergruppe), `most_status` (Ziel mit den meisten Stapeln eines Status) und `self` nutzen.
-- **Menü- und Hilfsaktionen** (frei belegbar): `ui_confirm`, `ui_back`, `ui_tab_prev`, `ui_tab_next`, `ui_compare`, `reroll`, `banish`, `skip`. Standardtasten: `UI_UX_GUIDELINES.md`.
-- **Einstellungs-IDs mit Wirkung auf die Spiellogik:** `facing_mode` (`cursor` | `movement`), `auto_aim`, `madness_no_mirror`, `corruption_vfx_reduced`, `high_contrast_outlines`, `blood_display`, `auto_pause_on_blur`.
+- **Menü- und Hilfsaktionen** (frei belegbar): `ui_confirm`, `ui_back`, `ui_tab_prev`, `ui_tab_next`, `ui_compare`, `reroll`, `banish`, `skip`, `mute` (Stummschaltung, Standard M; DECISIONS Z5). Standardtasten: `UI_UX_GUIDELINES.md`.
+- **Einstellungs-IDs mit Wirkung auf die Spiellogik:** `facing_mode` (`cursor` | `movement`), `auto_aim`, `madness_no_mirror`, `corruption_vfx_reduced`, `high_contrast_outlines`, `blood_display`, `auto_pause_on_blur`, `hit_stop` (Treffer-Stopp an/aus, Standard an; DECISIONS COMBAT C5).
 - `facing` (die Blickrichtung) folgt standardmäßig der Maus. Option „Blickrichtung = Bewegungsrichtung“ für Spieler, die ohne Maus zielen möchten.
 - Option **Auto-Zielen**: Waffen mit `cursor`-Zielverhalten zielen auf den nächsten Gegner.
 - Die linke Maustaste ist im Kampf bewusst nicht belegt (Komfort bei langen Runs). In Menüs dient sie zur Auswahl.
@@ -352,6 +352,7 @@ Dieser Abschnitt ist **verbindlich** für alle Systemdokumente, Daten und den Co
 - Alle IDs sind englisch, in **`snake_case`**, und eindeutig **innerhalb ihres Typs**. Beispiel: Die Klasse `bloodblade` und die Waffenfamilie `blood_blade` sind verschiedene Typen.
 - In Daten wird empfohlen, IDs mit Typpräfix zu referenzieren (`class:bloodblade`, `weapon_family:blood_blade`). Die genaue Form legt `TECHNICAL_ARCHITECTURE.md` fest.
 - Anzeigenamen sind Daten (lokalisierbar) und nie Bezeichner im Code.
+- **Textfelder** sind Lokalisierungsschlüssel mit Endung `_key` (`name_key`, `description_key`, `flavor_key`). Ein Untertitel steht im eigenen Feld `subtitle_key`; er darf je Sprache leer sein (z. B. deutscher Untertitel der Verderbnisnamen, entfällt in der englischen Fassung; DECISIONS Q17 c, `CORRUPTION_SYSTEM.md` 13).
 - **Inhalts-IDs sind global eindeutig:** Waffen, Fähigkeiten, Evolutionen, Passive, Relikte, Verderbnis-Verbesserungen, Klassenmerkmale, Spezialisierungen und Funkenbaum-Knoten dürfen untereinander keine gleiche ID tragen (sie erscheinen gemeinsam in Angeboten, Kodex und Statistik). Ein Validierungstest prüft das.
 - Sound-Schlüssel sind ein eigener ID-Typ `sound` (Referenz z. B. `sound:sfx_player_dash`, Schema: `AUDIO_DESIGN.md`).
 - Prozentwerte werden in Daten als Dezimalzahl gespeichert (0,15 = 15 %), Zeiten in Sekunden.
@@ -548,6 +549,11 @@ Gemeinsames Datenformat: `id`, `duration`, `tick_interval`, `stack_rule` (`refre
 
 **Fairnessregel:** Der Spieler wird **nie** betäubt, erstarrt oder in Furcht versetzt. Kontrollverlust des Spielers gibt es nur als angekündigte Verderbnis-Nachteile (siehe `CORRUPTION_SYSTEM.md`), als Verlangsamung (max. −50 %) und als **angekündigte Zugeffekte**, die schwächer als 60 % des Spieler-Grundtempos sind (≤ 120 u/s, z. B. Devourer, Leerezonen). Gegner stoßen den Spieler **nie** zurück. Keine spielrelevante Information wird ausschließlich über Ton vermittelt; jede akustische Ankündigung hat ein visuelles Gegenstück.
 
+**Bewegungskontrolle (verbindlich, Abschlussrunde):**
+- **Zugeffekte** (`pull`) auf den Spieler: höchstens **120 u/s je Quelle**; die **Summe aller gleichzeitig wirkenden Züge** ist ebenfalls auf **120 u/s** gedeckelt. Ist der Spieler verlangsamt, gilt zusätzlich: Die Zugsumme beträgt höchstens **60 % des aktuellen Spielertempos** (nach allen Verlangsamungen). So kann der Spieler sich jedem Zug immer aktiv entgegenbewegen.
+- **Gegner-Effekte treffen Gegner nur mit Flag `hits_enemies`** (z. B. Erbfeinde, Umgebungsschaden). Ohne das Flag wirken Schaden, Status und Zug eines Gegner-Effekts ausschließlich auf den Spieler (`COMBAT_SYSTEM.md`, Pipeline-Schritt 2).
+- **Ausweichsperre** (`dash_lock`) nur als angekündigter Verderbnis-Nachteil: höchstens **3 s je Sperre**, Ankündigung ≥ 0,5 s, mindestens 6 s Abstand zwischen zwei Sperren (`COMBAT_SYSTEM.md` 12.4).
+
 ### 8.7 Begriffe und Abgrenzungen
 
 | Begriff | ID | Definition | Abgrenzung |
@@ -566,7 +572,7 @@ Gemeinsames Datenformat: `id`, `duration`, `tick_interval`, `stack_rule` (`refre
 | **Verderbnis** | `corruption_boon` | riskante Verbesserung mit **Vorteil und Nachteil** und einem Verderbniswert, nur an Verderbnis-Altären erhältlich. Anzeigebegriff im Spiel: **„Pakt“**. | keine Magie; für alle Pfade; eigene Slots; Details: `CORRUPTION_SYSTEM.md` |
 | **Verderbnispegel** | `corruption` | Summe der Verderbniswerte im Run (0–100), löst Schwellen aus | wird am Run-Ende zurückgesetzt |
 | **Spezialisierung** | `specialization` | dauerhaft freigeschaltete Ausprägung einer Klasse. Sie wird **im Run bei Level 15** gewählt und verändert die Klassenfähigkeit, das Klassenmerkmal und den klassenspezifischen Upgrade-Pool. Startwert: 2 Spezialisierungen pro Klasse. Wahl im Run bestätigt (DECISIONS Q8): Der Dialog erscheint **immer** bei Level 15, **vor** der Level-up-Auswahl; Spezialisierung A ist wählbar, gesperrte weitere als Umriss mit Freischaltbedingung; die Wahl ist Pflicht (DECISIONS 5.1, DR C22). | Die **erste** kommt mit der Klasse, weitere über Meta; nur eine pro Run; keine Rückgängigmachung im Run |
-| **Spielerzustand** | `player_state` | sichtbarer Zustand des Spielers, der **kein Statuseffekt** ist. Unterarten: `buff` (zeitlich, z. B. `attunement`, `shadow_veil`, `concealed`, `exposed`, `madness_episode`) und `counter` (Stapelzähler einer Klasse oder Verbesserung, z. B. `frenzy`, `hunger`, `glory`). Nicht durch fremde Systeme ausgebbar, keine neue Ressource. | Spezialisten dürfen Einträge in ihrem Bereich ergänzen und melden sie dem Game Designer; HUD, Events und Tests behandeln alle gleich |
+| **Spielerzustand** | `player_state` | sichtbarer Zustand des Spielers, der **kein Statuseffekt** ist. Unterarten: `buff` (zeitlich, z. B. `attunement`, `shadow_veil`, `concealed`, `exposed`, `madness_episode`) `counter` (Stapelzähler einer Klasse oder Verbesserung, z. B. `frenzy`, `hunger`, `glory`) und `mode` (Zustand **ohne Dauer und ohne Stapel** mit fester Werteliste, genau ein Wert aktiv, z. B. `lead_element`, `druid_form`, `combat_stance`; `CLASS_SYSTEM.md` 1.11). Nicht durch fremde Systeme ausgebbar, keine neue Ressource. | Spezialisten dürfen Einträge in ihrem Bereich ergänzen und melden sie dem Game Designer; HUD, Events und Tests behandeln alle gleich |
 | **Gefährte** | `companion` | nicht-magischer Verbündeter (nur Steel, z. B. Hund des Hunters) | keine Beschwörung |
 | **Beschwörung** | `summon` | magisch erschaffener Verbündeter (nur Arcane) | gilt als aktive Magie |
 | **Pickup** | `pickup` | einsammelbares Objekt in der Welt | siehe 8.10 |
@@ -801,6 +807,10 @@ Verbindliche Rollen-IDs für `ENEMY_BOSS_DESIGN.md`: `swarm` (Schwarm), `brute` 
 | 2026-12-02 | 8.18-24 | 7, 9.1, 10.4–10.6: Run-Längen (Regionen ~10 min, Abgrund ~12 min), Verderbnis nach Run ≥ 5:00, Endgame nach der ersten spielbaren Version, Nachtsiegel kosten Funkenkerne, Meta-Inhalte nach ~15–18 h, Funkenbaum kostenlos zurücksetzbar und abschaltbar, geheimes Ende eingeplant | DECISIONS Q18, Q19, Z1 |
 | 2026-12-02 | 8.18-25 | 11: „MVP“ = erste spielbare Version, erreicht über Milestone 2 (spielbarer Kern) und Milestone 3 (Verderbnis, Meta-Progression, Refugium); Gegner R1 plus Abgrundbote und Wiedergänger; Magie laut MAGIC M8; Vollversion 57 Waffen | DECISIONS Q21, Q9 |
 | 2026-12-02 | 8.18-26 | 13: Fragen F1–F15 als entschieden markiert (Verweise auf DECISIONS) | DECISIONS Abschnitt 2, 8 |
+| 2026-12-04 | 8.18-27 | 8.7: Unterart `mode` für `player_state` | Abschlussrunde (project-director); CLASS K9 |
+| 2026-12-04 | 8.18-28 | 2.3: Aktions-ID `mute`, Einstellungs-ID `hit_stop`; 8.1: Textfelder `_key`, `subtitle_key` | Abschlussrunde (project-director); UI K9 |
+| 2026-12-04 | 8.18-29 | 8.6: Bewegungskontrolle – Zugeffekte ≤ 120 u/s je Quelle und in Summe, bei Verlangsamung ≤ 60 % des aktuellen Tempos; Gegner-Effekte auf Gegner nur mit `hits_enemies`; `dash_lock` ≤ 3 s | Abschlussrunde (project-director); COMBAT 12.4, Pipeline-Schritt 2 |
+| 2026-12-04 | 8.18-30 | 10.6: Bedingung „Der Schwarze Funke“ präzisiert (dauerhafter Pegel 100 beim Sieg über The Origin) | Abschlussrunde (project-director); DECISIONS 4 |
 
 Grundlage der Einträge 8.18-1 bis 8.18-16: `DESIGN_REVIEW.md` (Konsistenzprüfung Phase C). Grundlage der Einträge ab 8.18-17: die Entscheidungen des Projektinhabers vom 2026-12-02 in `docs/DECISIONS.md` (Abschnitt 2 verbindlich, Abschnitt 4 vorläufige Standardentscheidungen). Die frühere Fragenliste in `DESIGN_REVIEW.md` Abschnitt 4 ist durch `DECISIONS.md` ersetzt.
 
@@ -949,7 +959,9 @@ XP und Level, gewählte Waffen, Fähigkeiten, Passive, Stufen, Evolutionen, Reli
 
 ### 10.6 Geheimes Ende (eingeplant, DECISIONS Z1)
 
-Wer The Origin bei Verderbnispegel 100 besiegt, erlebt das Ende **„Der Schwarze Funke“**: Der Funkenträger vernichtet die Dunkelheit nicht, sondern wird zu ihr. Das schaltet ein besonderes Achievement und einen kosmetischen Effekt frei. Es ist keine Spielstärke.
+Wer The Origin besiegt, während die **dauerhafte Verderbnis** (`corruption_permanent`, `CORRUPTION_SYSTEM.md` 3.1) **100** beträgt, erlebt das Ende **„Der Schwarze Funke“**: Der Funkenträger vernichtet die Dunkelheit nicht, sondern wird zu ihr. Das schaltet ein besonderes Achievement und einen kosmetischen Effekt frei. Es ist keine Spielstärke.
+
+**Bedingung präzisiert (vorläufig empfohlen, DECISIONS 4):** Maßgeblich ist der Wert im Moment des tödlichen Treffers auf The Origin. Es zählt nur der **dauerhafte** Pegel; temporäre Verderbnis aus Verderbnismagie zählt nicht, auch nicht, wenn der Gesamtpegel dadurch 100 erreicht. Da Verderbnis im Run endgültig ist (DECISIONS Q18 b), genügt es, den dauerhaften Pegel 100 irgendwann vor dem Sieg erreicht zu haben. Überschüssige Verderbniswerte verfallen (Deckel 100) und schaden nicht. Gleiche Regel wie Funkenkern-Bonus und Meta-Multiplikator (`CORRUPTION_SYSTEM.md` 8.2), damit kurzfristige Spitzen nicht ausgenutzt werden.
 
 ---
 

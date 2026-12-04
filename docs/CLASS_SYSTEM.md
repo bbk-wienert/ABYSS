@@ -467,7 +467,7 @@ Alle Fähigkeiten dieses Kapitels sind Techniken (`technique`) ohne Schule. Scha
 **Synergien**
 - Waffen: zweiter `shield` (doppelter Schildstoß), `hammer` (`stun` gegen geschwächte Gruppen).
 - Relikte: `on_damaged`, `defense`, Rüstung.
-- Verderbnis: **+** Hollow Crown, Black Covenant (6 s Schutz der Ultimate überdecken die 4 s ohne Ausweichen). **−** Cinder Veins (Wehrhaltung ist stationär), Shadowheart.
+- Verderbnis: **+** Hollow Crown, Black Covenant (6 s Schutz der Ultimate überdecken die 3 s ohne Ausweichen). **−** Cinder Veins (Wehrhaltung ist stationär), Shadowheart.
 
 **Freischaltung:** Regionswächter mit einer Steel-Klasse besiegt; 0 FK. Erste Steel-Klasse nach dem Warrior, führt Blocken ein.
 
@@ -512,7 +512,7 @@ Alle Fähigkeiten dieses Kapitels sind Techniken (`technique`) ohne Schule. Scha
 **Synergien**
 - Waffen: `hammer` (Fläche + `stun`), `shield` (Rüstung).
 - Relikte: `radiant`, `heal`, `aura`, `oath`.
-- Verderbnis: **+** Black Covenant (Ultimate +30 %; die 4 s ohne Heilung und Ausweichen trägt die hohe Rüstung), Hollow Crown. **−** Shadowheart (Heilung −50 %).
+- Verderbnis: **+** Black Covenant (Ultimate +30 %; die 4 s ohne Heilung, davon 3 s ohne Ausweichen, trägt die hohe Rüstung), Hollow Crown. **−** Shadowheart (Heilung −50 %).
 - **Gebrochener Eid (Sonderregel, freigegeben – entschieden, siehe DR C13, Kanon 8.2.2, DECISIONS 4 CLASS O2):** Wählt der Paladin `broken_oath`, wird Eidlicht zu **Gebrochenem Licht**: Die `damage_reduction` 0,10 entfällt, dafür verursacht die Aura zusätzlich 50 % ihres Schadens als `corruption`-Schaden. Der Effekt gehört zum Pakt (Kanon 8.2.1), nicht zur Klasse. Eigene Sprachzeile, dunkler Aurarand.
 
 **Freischaltung:** `fallen_queen` mit einer Steel-Klasse besiegt; 3 FK. Das Licht von Auralis braucht eine zweite entzündete Flamme.
@@ -1821,7 +1821,7 @@ An den Project Director zur Weitergabe an den Game Designer (Kanon 8.17).
 | K6 | Kanon 8.6 `stun` | Quelle „physical (Hämmer, Schilde)“ – unklar, ob das eine abschließende Liste ist. | Klarstellen. Arbeitsstand dieses Dokuments: `stun` nur aus Hämmern, Schilden und Chaos; Fallen, Netze und Speere nutzen `slow`. | angenommen – entschieden, siehe Kanon 8.6 (8.18-6) |
 | K7 | Kanon 8.2.2 | Unklar, ob Steel-Techniken Leben kosten dürfen (Kanon 8.2.1, Punkt 3 nennt „Leben als Zauberkosten“). | Klarstellen: Steel-Fähigkeiten kosten nie Leben. Dieses Dokument hält das bereits ein. | angenommen – entschieden, siehe Kanon 8.2.2 (8.18-8) |
 | K8 | Kanon 8.7 Spezialisierung | Unterstützt PROGRESSION K6: erste Spezialisierung kommt mit der Klasse. | übernehmen | angenommen – entschieden, siehe Kanon 8.7 (8.18-11) |
-| K9 | Kanon 8.7 `player_state` | Zustände ohne Dauer und ohne Stapel (Leitelement, Druidengestalt, Haltung des Haltungsmeisters) passen weder zu `buff` (zeitlich) noch zu `counter`. | Unterart `mode` ergänzen (sichtbarer Zustand mit fester Werteliste). Bis zur Entscheidung als `buff` ohne Dauer geführt (1.11). | neu, an game-designer |
+| K9 | Kanon 8.7 `player_state` | Zustände ohne Dauer und ohne Stapel (Leitelement, Druidengestalt, Haltung des Haltungsmeisters) passen weder zu `buff` (zeitlich) noch zu `counter`. | Unterart `mode` ergänzen (sichtbarer Zustand mit fester Werteliste). Bis zur Entscheidung als `buff` ohne Dauer geführt (1.11). | **angenommen** (Kanon 8.7, Abschlussrunde 2026-12-04) |
 
 ---
 
@@ -1863,3 +1863,4 @@ Stand 2026-12-02: **Alle Fragen O1–O9 sind entschieden** (DECISIONS 8: O1 B(Q7
 | 2026-12-03 | 9 | MVP aufgeteilt in Milestone 2 (drei Startklassen, je Spezialisierung A) und Milestone 3 (Hunter + `trapper`); Hinweise zu Spezialisierungsdialog und Klassen-Pools im MVP | DECISIONS Q7, Q21; PROGRESSION 12 |
 | 2026-12-03 | 1.12, 3.3 | Abgleich mit WEAPON 1.4 (identisch) und WEAPON 10.1 (`element_mode: class_state` für den Elementalist, `target_priority` `class_target` / `highest_health`) | DR C01 |
 | 2026-12-02 | 11, 12, 13 | Annahmen, Kanon-Vorschläge K1–K8 und offene Fragen O1–O9 als entschieden markiert | DECISIONS 8, DR 3.1 |
+| 2026-12-04 | Klassen mit Black Covenant, 12 | Black Covenant sperrt das Ausweichen 3 s statt 4 s (`dash_lock` ≤ 3 s, COMBAT 12.4); K9 (`mode`) als angenommen markiert | Abschlussrunde (project-director) |

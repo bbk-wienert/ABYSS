@@ -11,6 +11,14 @@ export type AbilityId = Brand<string, 'AbilityId'>;
 export type EnemyId = Brand<string, 'EnemyId'>;
 
 /**
+ * Canon 8.1 – sound keys are their own ID type. Other content references them
+ * with the prefix form `sound:<id>` (schema: AUDIO_DESIGN.md 8.4).
+ */
+export type SoundId = Brand<string, 'SoundId'>;
+export type SoundRef = `sound:${string}`;
+export const SOUND_REF_PREFIX = 'sound:';
+
+/**
  * Localisation key, e.g. `class.warrior.name`. Display names are data, never
  * identifiers in code (canon 8.1).
  */
@@ -34,4 +42,12 @@ export function abilityId(raw: string): AbilityId {
 
 export function enemyId(raw: string): EnemyId {
   return raw as EnemyId;
+}
+
+export function soundId(raw: string): SoundId {
+  return raw as SoundId;
+}
+
+export function toSoundRef(id: SoundId): SoundRef {
+  return `${SOUND_REF_PREFIX}${id}`;
 }

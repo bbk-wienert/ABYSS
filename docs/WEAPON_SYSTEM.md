@@ -230,7 +230,18 @@ Eigenes Modell von ABYSS: Die Evolution bindet eine Waffe nicht an ein bestimmte
 | `halberd` | `health_regen` | `rune_blade` | `area` |
 | `hammer` | `max_health` | `blood_blade` | `life_steal` |
 | `shield` | `armor` | `elemental_blade` | `cooldown_reduction` |
-| `bow` | `projectile_speed` | | |
+| `bow` | `projectile_speed` (Passiv z. B. `driving_wind`) | | |
+
+**Evolutionen im MVP (entschieden – Abschlussrunde, PROGRESSION-Befund):** Die MVP-Passive sind laut `PROGRESSION_SYSTEM.md` 12 die 10 allgemeinen (`war_fervor`, `vital_ember`, `mending_ash`, `fleetfoot`, `quick_hands`, `clear_mind`, `wide_reach`, `keen_eye`, `lodestar`, `lingering`) plus bis zu 4 magische. Partner-Attribute bleiben **unverändert**; Waffen, deren Partner-Attribut im MVP-Passivpool fehlt, bieten **im MVP keine Evolution an** (Waffe bleibt auf Stufe 5, kein Ersatz, Evolution erscheint automatisch, sobald ein passendes Passiv im Pool ist):
+
+| Waffe | Partner-Attribut | MVP-Status |
+|---|---|---|
+| `chaos_shard_focus` | `amount` | **Evolution nicht im MVP angeboten** (kein `amount`-Passiv im MVP) |
+| `soulcatcher` | `resource_gain` | **Evolution nicht im MVP angeboten** (kein `resource_gain`-Passiv im MVP) |
+| `yew_huntbow` (Hunter, Milestone 3) | `projectile_speed` | verfügbar, sobald `driving_wind` (oder ein anderes `projectile_speed`-Passiv) im Pool ist; Aufnahme in den Pool regelt PROGRESSION |
+| `woodcutters_grief` | `duration` | im MVP über `lingering` |
+
+Ein Datentest prüft für jede Waffe im Pool, ob ihr Partner-Attribut von mindestens einem Passiv im aktiven Pool verändert wird; sonst wird die Evolution ohne Fehler nicht angeboten (Hinweis im Debug-Log).
 
 ---
 
@@ -928,6 +939,8 @@ Diese Auswahl deckt alle Bausteinarten des Kampfkerns ab: `arc`, `thrust`, `aoe`
 - **Pfad- und Schulfilter:** Steel bekommt keine magische/hybride Waffe; Arcane keine physische; Union keine Bögen, Armbrüste, Stäbe, Katalysatoren und keine `bone_wand`.
 - **Stufen:** Stufenfaktoren 1,00 / 1,25 / 1,25 / 1,55 / 1,85; Abklingzeit ab Stufe 4 ×0,9; Max. Stufe 5.
 - **Evolution:** wird nur bei Stufe 5 und vorhandenem Partner-Passiv angeboten; erscheint in der nächsten Auswahl garantiert; belegt denselben Slot; ändert Kategorie und Schule nicht.
+- **Evolutionspartner im Pool (Abschnitt 4.2):** für jede Waffe im aktiven Pool wird geprüft, ob ihr Partner-Attribut von mindestens einem Passiv im aktiven Passivpool verändert wird; sonst wird die Evolution ohne Fehler nicht angeboten (Debug-Hinweis). MVP: `chaos_shard_focus` und `soulcatcher` bieten keine Evolution an, `woodcutters_grief` über `lingering`.
+- **Angebotsgewicht:** `luck` verändert `base_weight` nicht; Waffenangebote sind unabhängig vom Glückswert.
 - **Slots:** 3 Standard, Weaponmaster 4, Broken Oath +1; kein Ablegen im Run.
 - **Verhalten:** jede Familie erzeugt ihre eigene Angriffsform (Snapshot-Tests der erzeugten Bausteine); Zusatzinstanzen aus `amount` mit korrektem `amount_efficiency`.
 - **Blutklinge:** Kosten senken nie unter 1 Leben; Heilung respektiert Sekunden-Deckel und Heilmultiplikator.
@@ -946,7 +959,7 @@ Diese Auswahl deckt alle Bausteinarten des Kampfkerns ab: `arc`, `thrust`, `aoe`
 | System | Annahme |
 |---|---|
 | `CLASS_SYSTEM.md` | Startwaffen der Klassen sind die IDs aus 1.4 (entschieden – DR C01; Arbeits-IDs entfallen). Sonderverhalten (Leitelement, Runen, Zielvorrang) liegt im Klassenmerkmal und nutzt nur die Parameter aus 10.1. Weaponmaster-Bonus für gemischte Familien wird dort geregelt. Union-Klassen starten mit Waffe **und** Schulfähigkeit (Kanon 8.2.5). |
-| `PROGRESSION_SYSTEM.md` | Der Passiv-Pool enthält für **jedes Partner-Attribut** (4.2) mindestens ein Passiv: `crit_chance`, `crit_damage`, `area`, `move_speed`, `duration`, `attack_speed`, `health_regen`, `max_health`, `armor`, `projectile_speed`, `damage`, `amount`, `resource_gain`, `life_steal`, `cooldown_reduction`. Angebotsgewicht über **`base_weight`** (100 / 70 / 45) statt Waffenseltenheit (Q14, DR C15; Hinweis in PROGRESSION 2.5.4); Evolutionen als garantierte Option in Level-up-Auswahl oder Elite-Truhe. |
+| `PROGRESSION_SYSTEM.md` | Der Passiv-Pool enthält für **jedes Partner-Attribut** (4.2) mindestens ein Passiv: `crit_chance`, `crit_damage`, `area`, `move_speed`, `duration`, `attack_speed`, `health_regen`, `max_health`, `armor`, `projectile_speed`, `damage`, `amount`, `resource_gain`, `life_steal`, `cooldown_reduction`. Angebotsgewicht über **`base_weight`** (100 / 70 / 45) statt Waffenseltenheit (Q14, DR C15; Hinweis in PROGRESSION 2.5.4); **`luck` wirkt nicht auf `base_weight`** (Annahme, Abschlussrunde; `luck` verschiebt laut PROGRESSION nur Seltenheitswürfe für Upgrades und Relikte sowie Dropchancen). Im MVP-Passivpool (PROGRESSION 12) fehlen `amount` und `resource_gain`; die betroffenen Evolutionen werden im MVP nicht angeboten (4.2). Evolutionen als garantierte Option in Level-up-Auswahl oder Elite-Truhe. |
 | `MAGIC_SYSTEM.md` | Waffen und Zauber teilen Effekt-Bausteine (Namen: `COMBAT_SYSTEM.md` 12.2); Waffen machen etwa 70–75 % des Referenzschadens aus, Fähigkeiten den Rest (3.2). Chaos-Statusliste und Elementreaktionen gelten auch für Waffentreffer. `changeling_edge` braucht das Event „Zauber mit Element gewirkt“. **ID-Kollision `soul_lantern` (DR C09):** Die Waffe behält die ID; das gleichnamige Passiv in MAGIC wird umbenannt (Vorschlag `soul_beacon`, Auftrag an magic-ability-specialist). Angriffe magischer und hybrider Waffen sind aktive Magie, aber keine Zauber (DR C18). |
 | `ENEMY_BOSS_DESIGN.md` | `swarm`-Leben 10 bei 0:00 und ≤ ~20 bei 2:00; Gegnerprojektile mit `destructible` für Schildbarrieren und `blocked_by_obstacles` (Q20 a); Gegnerrüstung gegen alle Schadensarten (Q20 b); `knockback_resist` je Rolle; Stagger-Schwellen passend zur Skala in `COMBAT_SYSTEM.md` 7.6 (DR C06). |
 | `ART_DIRECTION.md` / `AUDIO_DESIGN.md` | Eigene Waffengrafiken und Klänge je Waffe (`vfx_key`, `sfx_key`, `icon_key`); Evolutionen mit sichtbar veränderter Optik derselben Grundform. |
@@ -997,3 +1010,4 @@ Neue Tags der Kategorien „Waffenfamilie“ und „Form“ werden **nicht** ben
 | 2026-12-02 | Evolution: Partner ID oder Attribut, Angebot auch in Elite-Truhe, `evolution_catalyst` reserviert | DR C17, Kanon 8.7, W3/W5 |
 | 2026-12-02 | ID-Kollision `soul_lantern` dokumentiert (Waffe behält ID, Passiv wird umbenannt); globale ID-Eindeutigkeit im Datentest | DR C09 |
 | 2026-12-02 | Kanon-Vorschläge W1–W5 mit Ergebnis, offene Fragen WQ1–WQ7 als entschieden markiert; Testkriterien und Annahmen ergänzt (Q20, Q21) | DR 3.3, DECISIONS 2/4 |
+| 2026-12-04 | Abschlussrunde: Bogen-Partner `projectile_speed` (z. B. `driving_wind`); Evolutionen im MVP ohne passendes Passiv nicht angeboten (`chaos_shard_focus`, `soulcatcher`); Datentest Evolutionspartner; Annahme `luck` wirkt nicht auf `base_weight` | Abschlussrunde (project-director) |

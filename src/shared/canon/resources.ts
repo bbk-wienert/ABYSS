@@ -1,3 +1,4 @@
+import type { AbilityActivation, AbilityCategory } from './progression';
 import type { PathId } from './paths';
 
 /** Canon 8.4 – resources every run tracks. */
@@ -18,4 +19,22 @@ export const PATH_RESOURCE: Readonly<Record<PathId, PathResourceId>> = {
   steel: 'resolve',
   arcane: 'mana',
   union: 'resonance',
+};
+
+/**
+ * Canon 8.4 – mana rule: every Arcane spell in an ability slot (automatic or
+ * active) and the Arcane class ability cost mana per cast. Ultimates and class
+ * passives never cost mana; Union never pays mana. Amounts are data. The blood
+ * threshold of automatic blood spells (start value 0.35) is data as well.
+ */
+export const MANA_COST_RULE = {
+  path: 'arcane',
+  abilitySlotCategory: 'spell',
+  includesClassAbility: true,
+  excludedActivations: ['ultimate', 'class_passive'],
+} as const satisfies {
+  readonly path: PathId;
+  readonly abilitySlotCategory: AbilityCategory;
+  readonly includesClassAbility: boolean;
+  readonly excludedActivations: readonly AbilityActivation[];
 };

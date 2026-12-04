@@ -1,6 +1,6 @@
 # Verderbnissystem
 
-> Status: Entwurf – Entscheidungen eingearbeitet (2026-12-02)
+> Status: Entwurf – Entscheidungen eingearbeitet (2026-12-02), Abschlussrunde eingearbeitet (2026-12-04)
 
 Macht hat einen Preis: riskante Verbesserungen mit Vor- und Nachteilen. Besitzer: **game-designer**.
 
@@ -254,7 +254,7 @@ Anzeigenamen: Die englischen Namen sind die Hauptnamen, die deutschen stehen als
 
 **Auftrag:** DECISIONS Q12 – gespiegelte Steuerung als Standard, als Option eine alternative negative Konsequenz. Sie muss **gleichwertig im Risiko**, **fair** und **angekündigt** sein.
 
-**In einem Satz:** Statt die Richtung zu verdrehen, nehmen die Stimmen dem Funkenträger in der Wahnphase Tempo und Ausweichen – er kann sich nicht herauswinden und muss die Phase vorher planen.
+**In einem Satz:** Statt die Richtung zu verdrehen, nehmen die Stimmen dem Funkenträger in der Wahnphase Tempo und für 3 s das Ausweichen – er kann sich nicht herauswinden und muss die Phase vorher planen.
 
 **Was gleich bleibt** (beide Varianten identisch):
 - Vorteil (+25 % Schaden, Echo 15 %), Verderbniswert 30, Angebotsregeln.
@@ -267,32 +267,32 @@ Anzeigenamen: Die englischen Namen sind die Hauptnamen, die deutschen stehen als
 | Regel | Wert (Startwert) | Erläuterung |
 |---|---|---|
 | Bewegungstempo | **−35 %** | Zählt zur Verlangsamungsobergrenze des Spielers (insgesamt max. −50 %, Kanon 8.6); was darüber hinausgeht, verfällt. |
-| Ausweichen | **gesperrt** | `dash` kann 4 s lang nicht ausgelöst werden. Die Abklingzeit läuft weiter. Eine bereitstehende Ladung bleibt erhalten und ist mit Ende der Phase sofort nutzbar. |
+| Ausweichen | **3 s gesperrt** | Buff-Modifikator `dash_lock` (`COMBAT_SYSTEM.md` 12.4, Deckel 3 s): Die Sperre beginnt mit der Wahnphase und endet nach **3 s**, also **1 s vor** Phasenende; in der letzten Sekunde ist Ausweichen wieder möglich. Ankündigung ≥ 0,5 s (erfüllt durch die 2-s-Ankündigung der Phase). Zwischen zwei Sperren liegen mindestens **6 s** (erfüllt durch den 30-s-Takt; eine Sperre aus Black Covenant zählt mit, siehe unten). Die Abklingzeit läuft weiter. Eine bereitstehende Ladung bleibt erhalten und ist mit Ende der Sperre sofort nutzbar. |
 | Steuerung | **unverändert** | Richtungen, Zielrichtung und Tastenbelegung bleiben normal. Keine Eingabeverzögerung, kein Zufall, kein Zwangsweg. |
 
 **Warum gleichwertig im Risiko:**
 - Beide Varianten treffen dieselbe Nachteil-Achse („weniger Kontrolle“, 11.1): In der Wahnphase kann der Spieler Gefahren schlechter ausweichen.
 - **Spiegelung:** Das Ausweichen bleibt möglich, aber jede Bewegung und jeder Dash ist fehleranfällig; geübte Spieler gewöhnen sich innerhalb der Phase teilweise daran.
-- **Bleierne Glieder:** Der Spieler macht keine Richtungsfehler, kann sich aber die vollen 4 s weder schnell bewegen noch herausdashen – Gewöhnung hilft nicht. Das gleicht den Vorteil der klaren Steuerung aus.
+- **Bleierne Glieder:** Der Spieler macht keine Richtungsfehler, kann sich aber die vollen 4 s nicht schnell bewegen und 3 s lang nicht herausdashen – Gewöhnung hilft nicht. Das gleicht den Vorteil der klaren Steuerung aus.
 - Die Spielstil-Folge ist dieselbe: Vor der Phase (2 s Ankündigung) sicheres Gelände aufsuchen und den Dash nicht kurz davor verbrauchen.
 - Weil der Dash gesperrt ist, reicht der Tempoabzug allein nicht als Maß; ein reiner Tempoabzug (alter Stand: −35 % ohne Dash-Sperre) wäre schwächer als die Spiegelung gewesen und ein bloßer Zahlenabzug (Leitsatz 2).
 
-**Abnahme (Playtest, Kalibrierung):** Erlittener Schaden je Wahnphase und Anteil der Tode in Wahnphasen liegen bei beiden Varianten innerhalb von **±20 %** zueinander (Referenz-Builds der drei Pfade, Regionen 1–3). Stellschraube ist nur der Tempoabzug (Spanne −25 % bis −45 %); Dash-Sperre, Dauer und Ankündigung bleiben fest.
+**Abnahme (Playtest, Kalibrierung):** Erlittener Schaden je Wahnphase und Anteil der Tode in Wahnphasen liegen bei beiden Varianten innerhalb von **±20 %** zueinander (Referenz-Builds der drei Pfade, Regionen 1–3). Stellschraube ist nur der Tempoabzug (Spanne −25 % bis −45 %); Dash-Sperre (3 s, Deckel), Dauer und Ankündigung bleiben fest.
 
 **Fairness und Darstellung:**
-- **Angekündigt** wie die Spiegelung (2 s). Im HUD zeigt das Madness-Widget in der Phase Symbol, Text **„Bleierne Glieder – verlangsamt, kein Ausweichen“** und die Restzeit; die Dash-Anzeige ist sichtbar gesperrt (Umsetzung `UI_UX_GUIDELINES.md`).
+- **Angekündigt** wie die Spiegelung (2 s). Im HUD zeigt das Madness-Widget in der Phase Symbol, Text **„Bleierne Glieder – verlangsamt, kein Ausweichen“** und die Restzeit; die Dash-Anzeige ist für die 3 s der Sperre sichtbar gesperrt und zeigt deren Restzeit (Umsetzung `UI_UX_GUIDELINES.md`).
 - **Altarvorschau und Tooltips** zeigen den **tatsächlich geltenden** Nachteil der eingestellten Variante, mit Hinweis „Variante aktiv (Einstellungen)“.
 - **Keine Benachteiligung:** Runs mit der Option zählen voll für Belohnungen, Achievements und lokale Bestenlisten (die Varianten sind gleichwertig).
 - **Umschalten:** Die Option ist jederzeit änderbar (auch im Pausenmenü). Sie wirkt ab der **nächsten** Wahnphase, nie mitten in einer laufenden.
-- Kein Konflikt mit Zugeffekten: Zugeffekte bleiben auf ≤ 120 u/s begrenzt (Kanon 8.6); während der Phase hat der Spieler 130 u/s (bei weiteren Verlangsamungen bis zur Obergrenze weniger, wie in jeder anderen Situation).
+- Kein Konflikt mit Zugeffekten: Zugeffekte sind je Quelle und in Summe auf ≤ 120 u/s begrenzt, bei verlangsamtem Spieler auf ≤ 60 % des aktuellen Tempos (Kanon 8.6, Bewegungskontrolle). Während der Phase hat der Spieler 130 u/s, Züge wirken also mit höchstens 78 u/s (bei weiteren Verlangsamungen bis zur Obergrenze entsprechend weniger).
 
 **Zusammenspiel mit anderen Pakten:**
 - **Shadowheart:** Der Schleier lädt normal; die Verkürzung um 2 s pro Dash entfällt in der Phase mangels Dash.
 - **Hollow Crown:** Die verdoppelte Dash-Abklingzeit läuft während der Phase weiter.
-- **Black Covenant:** Überschneidet sich dessen 4-s-Dash-Sperre mit der Wahnphase, gibt es keine zusätzliche Strafe.
+- **Black Covenant:** Beide Sperren nutzen `dash_lock` und unterliegen gemeinsam dem Mindestabstand von 6 s (`COMBAT_SYSTEM.md` 12.4). Fällt der Beginn einer Wahnphase in die 6 s nach einer Black-Covenant-Sperre (oder umgekehrt), entfällt die spätere Sperre; Tempoabzug bzw. Heilsperre gelten trotzdem. Keine zusätzliche Strafe, keine Verlängerung.
 - **Cinder Veins:** Bewegung mit −35 % gilt weiter als Bewegung (Schwelle 10 % Bewegungstempo); bleibt Anti-Synergie wie bisher.
 
-**Daten:** Die Wahnphase ist ein Spielerzustand `madness_episode` (Kanon 8.7, Unterart `buff`) mit dem Feld `variant`: `mirror` (Standard) oder `leaden` (Option). Die alternative Konsequenz steht im Feld `accessibility_variant` der Verbesserung `madness` (Abschnitt 13) als eigene Liste von Effekt-Bausteinen: Tempo-Modifikator auf den Spieler und Sperre von `dash`.
+**Daten:** Die Wahnphase ist ein Spielerzustand `madness_episode` (Kanon 8.7, Unterart `buff`) mit dem Feld `variant`: `mirror` (Standard) oder `leaden` (Option). Die alternative Konsequenz steht im Feld `accessibility_variant` der Verbesserung `madness` (Abschnitt 13) als eigene Liste von Effekt-Bausteinen: Tempo-Modifikator auf den Spieler und Buff-Modifikator `dash_lock` (`duration` 3, `telegraph` aus der Phasenankündigung).
 
 ### 6.4 Soul Hunger – Seelenhunger
 
@@ -363,8 +363,8 @@ Anzeigenamen: Die englischen Namen sind die Hauptnamen, die deutschen stehen als
 | ID | `abyss_gaze` |
 | Verderbniswert | **20** |
 | Vorteil | **+20 % kritische Chance**, **+50 Prozentpunkte kritischer Schaden** (z. B. 150 % → 200 %). |
-| Nachteil | Das **Sichtfeld schrumpft**: Ab 55 % des Bildschirmradius liegt eine dunkle Vignette. Gegner und Projektile außerhalb davon sind **nur als heller Umriss** zu sehen (ohne leuchtende Augen: rote Augen sind bei Gegnern das Signal für einen Angriffsaufbau, `ART_DIRECTION.md`). Pickups und Altäre außerhalb sind nicht sichtbar (Altäre bleiben über den HUD-Pfeil auffindbar). |
-| Fairness | Angriffsankündigungen und gegnerische Projektile werden **immer** voll über der Vignette dargestellt. Sichtreduktionen (z. B. Nebel im Verlorenen Wald) stapeln sich nicht; es gilt nur die stärkste. |
+| Nachteil | Das **Sichtfeld schrumpft**: Ab 55 % des Bildschirmradius liegt eine dunkle Vignette. Gegner und **Spieler-Projektile** außerhalb davon sind **nur als heller Umriss** zu sehen (ohne leuchtende Augen: rote Augen sind bei Gegnern das Signal für einen Angriffsaufbau, `ART_DIRECTION.md`). Pickups und Altäre außerhalb sind nicht sichtbar (Altäre bleiben über den HUD-Pfeil auffindbar). |
+| Fairness | Der Umriss gilt **nur für Spieler-Projektile**. Angriffsankündigungen und **gegnerische Projektile** bleiben unverändert lesbar: Sie werden **immer** voll (Farbe, Form, Leuchten) über der Vignette dargestellt. Sichtreduktionen (z. B. Nebel im Verlorenen Wald) stapeln sich nicht; es gilt nur die stärkste. |
 | Spielstil | Näher am Geschehen spielen, Informationen aktiv suchen, Pickups bewusst ansteuern. |
 | Synergien | `crit`, `on_crit`, `status_mark`; Klassen: Assassin, Duelist, Arcane Duelist, Hunter (Krit), Shadowblade |
 | Anti-Synergien | Soul Hunger, Builds mit großer Reichweite |
@@ -378,9 +378,9 @@ Anzeigenamen: Die englischen Namen sind die Hauptnamen, die deutschen stehen als
 | ID | `black_covenant` |
 | Verderbniswert | **30** |
 | Vorteil | Funkenladung **+100 %** (Ultimate doppelt so schnell bereit). Ultimate **+30 % Schaden**, außerdem verursacht sie zusätzlich 20 % ihres Schadens als `corruption`-Schaden (**Schwarze Entladung**). |
-| Nachteil | Das Auslösen der Ultimate kostet **25 % des aktuellen Lebens** (kann nicht töten). Danach **4 s** lang **keine Heilung** und **kein Ausweichen**. |
+| Nachteil | Das Auslösen der Ultimate kostet **25 % des aktuellen Lebens** (kann nicht töten). Danach **4 s** lang **keine Heilung** und **3 s** lang **kein Ausweichen** (`dash_lock`, Deckel 3 s; Ankündigung ≥ 0,5 s durch Aufladeanimation und HUD-Symbol beim Auslösen; mind. 6 s Abstand zu jeder anderen Ausweichsperre, `COMBAT_SYSTEM.md` 12.4). |
 | Spielstil | Die Ultimate kommt doppelt so oft, aber jede Auslösung ist ein bewusster Risikomoment, der gutes Timing verlangt. |
-| Synergien | `ultimate`, `radiant`, `defense` (für die 4 s); Klassen: Paladin, Berserker (Lebensverlust erwünscht), Dragon Knight, Elementalist |
+| Synergien | `ultimate`, `radiant`, `defense` (für die Sperrzeit); Klassen: Paladin, Berserker (Lebensverlust erwünscht), Dragon Knight, Elementalist |
 | Anti-Synergien | Shadowheart, Bloodlust (Heilsperre), Soul Hunger |
 
 ### 6.10 Broken Oath – Gebrochener Eid
@@ -441,7 +441,7 @@ Verderbnismagie (`corruption_magic`) ist eine **Magieschule** (Kanon 8.12). Verd
 | | Boss besiegt bei dauerhaftem Pegel = 100 | +2 Funkenkerne (statt +1) |
 | **Verderbte Relikte** | Abgrundbote besiegt | schaltet verderbte Relikte im Meta-Pool frei; sie haben Vor- und Nachteil, aber keinen Verderbniswert, und gelten für alle Pfade (DECISIONS 4, V3; Details: `PROGRESSION_SYSTEM.md` 4.4) |
 | **Achievements** | z. B. „Boss X bei Stufe 4 besiegt“, „Alle 10 Verbesserungen je einmal gewählt“ | `PROGRESSION_SYSTEM.md` |
-| **Geheimes Ende** (eingeplant, DECISIONS Z1) | The Origin besiegt bei **dauerhaftem** Pegel 100 | „Der Schwarze Funke“ (`GAME_DESIGN.md` 10.6) |
+| **Geheimes Ende** (eingeplant, DECISIONS Z1) | The Origin besiegt, während `corruption_permanent` = 100 (Moment des tödlichen Treffers; temporäre Verderbnis zählt nicht) | „Der Schwarze Funke“ (`GAME_DESIGN.md` 10.6; vorläufig empfohlen, DECISIONS 4) |
 
 Die Meta-Belohnung nutzt bewusst nur den dauerhaften Pegel. So kann man sie nicht durch kurzfristige Spitzen aus Verderbnismagie ausnutzen.
 
@@ -553,7 +553,7 @@ Jede Änderung eines Startwerts wird mit altem Wert, neuem Wert und Begründung 
 8. **Run-Grenze:** Verderbnis endet mit dem Run. Kein dauerhafter Nachteil im Meta-Spiel.
 9. **Barrierefreiheit** (Optionen, Umsetzung: `UI_UX_GUIDELINES.md`):
    - „Verderbnis-Bildeffekte reduzieren“: Vignette, Verzerrung und Farbverschiebung um 50 % schwächer. Die Mechanik bleibt.
-   - „Wahnsinn ohne Spiegelung“ (`madness_no_mirror`): gleichwertiger Ersatz-Nachteil „Bleierne Glieder“ (−35 % Tempo, kein Ausweichen; Regeln 6.3.1, DECISIONS Q12).
+   - „Wahnsinn ohne Spiegelung“ (`madness_no_mirror`): gleichwertiger Ersatz-Nachteil „Bleierne Glieder“ (−35 % Tempo, 3 s kein Ausweichen; Regeln 6.3.1, DECISIONS Q12).
    - Abyss Gaze: Option für Umrisse in hohem Kontrast.
    - Keine Blitzeffekte über 3 Hz.
 
@@ -594,10 +594,12 @@ Für den QA & Test Engineer:
 - Stufen: Beginn an der Schwelle, Ende unter Schwelle − 5 (Hysterese), Ersetzen statt Addieren.
 - Vorteil und Nachteil werden zusammen angewendet und zusammen entfernt.
 - Lebensentzug endet bei 10 % max. Leben; Black Covenant tötet nicht.
+- Jede `dash_lock`-Sperre dauert höchstens 3 s, ist ≥ 0,5 s angekündigt, und zwischen zwei Sperren (Madness-Alternative, Black Covenant) liegen mindestens 6 s.
+- Abyss Gaze: außerhalb der Sicht nur Spieler-Projektile als Umriss; gegnerische Projektile und Angriffsankündigungen unverändert.
 - Angebote: keine Duplikate, Angebotsbedingungen werden eingehalten, max. 5 Verbesserungen, keine Altäre im Bosskampf.
 - Meta-Multiplikator nutzt nur den dauerhaften Pegel.
 - Madness-Phase verschiebt sich bei aktiver Boss-Großangriffsankündigung.
-- Madness mit `madness_no_mirror`: keine Spiegelung; −35 % Tempo innerhalb der Verlangsamungsobergrenze; `dash` in der Phase gesperrt, Abklingzeit läuft weiter, bereitstehende Ladung bleibt erhalten; Umschalten der Option wirkt erst ab der nächsten Phase; Ankündigung, Rhythmus und Dauer identisch mit der Standardvariante.
+- Madness mit `madness_no_mirror`: keine Spiegelung; −35 % Tempo innerhalb der Verlangsamungsobergrenze; `dash` in den ersten 3 s der Phase gesperrt (letzte Sekunde frei), Abklingzeit läuft weiter, bereitstehende Ladung bleibt erhalten; Umschalten der Option wirkt erst ab der nächsten Phase; Ankündigung, Rhythmus und Dauer identisch mit der Standardvariante.
 - Freischaltung: Verderbnis erst nach dem ersten Run ≥ 5:00; vorher erscheinen keine Altäre.
 - Keine Möglichkeit, einen Pakt im Run zu entfernen (keine Läuterung).
 - Deterministischer Zufall (Seed) für Ziehungen und Echo-Chancen.
@@ -643,3 +645,7 @@ Die frühere Sammelliste in `DESIGN_REVIEW.md` Abschnitt 4 ist durch `docs/DECIS
 | 2026-12-02 | 8.2, 9.1 | geheimes Ende „Vorschlag“; Lore beim Abgrundboten offen | geheimes Ende eingeplant; 15 % Lore-Fragment; verderbte Relikte mit Vor-/Nachteil ohne Verderbniswert | DECISIONS Z1, 4 (V3, V7) |
 | 2026-12-02 | 14 | – | Tests für `madness_no_mirror`, Freischaltung und fehlende Läuterung | DECISIONS Q12, Q18 |
 | 2026-12-02 | 15 | V1–V7 mit Arbeitsstand | V1–V7 als entschieden markiert (Verweise auf DECISIONS) | `DECISIONS.md` |
+| 2026-12-04 | 6.3.1, 6.9, 14 | Ausweichsperre 4 s (Madness-Alternative, Black Covenant) | `dash_lock` ≤ 3 s je Sperre, Ankündigung ≥ 0,5 s, mind. 6 s Abstand; Madness-Alternative: 4-s-Phase mit −35 % Tempo, davon 3 s Sperre | Abschlussrunde (project-director); COMBAT 12.4 |
+| 2026-12-04 | 6.3.1 | Zugeffekte ≤ 120 u/s | zusätzlich ≤ 60 % des aktuellen Tempos bei Verlangsamung (78 u/s in der Phase) | Abschlussrunde (project-director); Kanon 8.6 |
+| 2026-12-04 | 6.8, 14 | „Gegner und Projektile“ als Umriss | Umriss nur für Spieler-Projektile; Gegnerprojektile unverändert lesbar | Abschlussrunde (project-director) |
+| 2026-12-04 | 8.2 | geheimes Ende „bei dauerhaftem Pegel 100“ | präzisiert: `corruption_permanent` = 100 im Moment des Siegs, temporäre zählt nicht | Abschlussrunde (project-director); GDD 10.6, DECISIONS 4 |

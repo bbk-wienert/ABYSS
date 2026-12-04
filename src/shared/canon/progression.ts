@@ -1,4 +1,8 @@
-/** Canon 8.9 – rarities. `corrupted` is never rolled normally. */
+/**
+ * Canon 8.9 – rarities. Only passive upgrades and relics have a rarity;
+ * weapons and abilities have none (weapons use `baseWeight`, Q14).
+ * `corrupted` is never rolled normally.
+ */
 export const RARITY_IDS = ['common', 'rare', 'epic', 'legendary', 'corrupted'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
@@ -6,16 +10,25 @@ export type RarityId = (typeof RARITY_IDS)[number];
 export const CURRENCY_IDS = ['essence', 'lightshards', 'spark_cores'] as const;
 export type CurrencyId = (typeof CURRENCY_IDS)[number];
 
+/** Canon 8.10 – the three chests; `chest` is only the umbrella object kind. */
+export const CHEST_IDS = ['chest_elite', 'chest_relic', 'chest_corrupted'] as const;
+export type ChestId = (typeof CHEST_IDS)[number];
+
 /** Canon 8.10 – pickups and interactables in the world. */
 export const PICKUP_IDS = [
   'essence_orb',
   'lightshard',
   'heal_vial',
   'spark_lure',
-  'chest',
+  ...CHEST_IDS,
   'corruption_altar',
+  'secret_shrine',
 ] as const;
 export type PickupId = (typeof PICKUP_IDS)[number];
+
+/** Canon 10.2 – meta progression features in the sanctuary. */
+export const META_FEATURE_IDS = ['spark_tree', 'codex'] as const;
+export type MetaFeatureId = (typeof META_FEATURE_IDS)[number];
 
 /** Canon 8.8 – slot kinds of a run build. */
 export const SLOT_KINDS = [

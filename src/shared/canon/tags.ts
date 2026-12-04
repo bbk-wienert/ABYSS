@@ -37,6 +37,11 @@ export const FORM_TAGS = [
   'rune',
   'dash_effect',
   'dot',
+  'stance',
+  'leap',
+  'transformation',
+  'buff',
+  'imbue',
 ] as const;
 export type FormTag = (typeof FORM_TAGS)[number];
 
@@ -66,12 +71,31 @@ export const THEME_TAGS = [
 ] as const;
 export type ThemeTag = (typeof THEME_TAGS)[number];
 
+/**
+ * Canon 8.11 – enemy kind tags. Only for enemy data and conditions
+ * (e.g. "+damage against undead"), never on player content.
+ */
+export const ENEMY_KIND_TAGS = [
+  'undead',
+  'spirit',
+  'abyssal',
+  'cursed_mortal',
+  'plant',
+  'beast',
+  'construct',
+] as const;
+export type EnemyKindTag = (typeof ENEMY_KIND_TAGS)[number];
+
 /** Canon 8.11 – `status_` + status effect ID. */
 export type StatusTag = `status_${StatusEffectId}`;
 
 export type DamageTag = DamageType | 'elemental';
 
-/** Every valid synergy tag (closed union, canon 8.11). */
+/**
+ * Every valid tag (closed union, canon 8.11). Definitions carry two fields:
+ * `tags` (what the object is; drives path filters and the active-magic check)
+ * and `synergyTags` (references to other objects; never makes an object magic).
+ */
 export type Tag =
   | PathId
   | ObjectKindTag
@@ -82,6 +106,7 @@ export type Tag =
   | FormTag
   | TriggerTag
   | ThemeTag
+  | EnemyKindTag
   | StatusTag;
 
 export function toStatusTag(statusId: StatusEffectId): StatusTag {
@@ -103,6 +128,7 @@ function getTagLookup(): ReadonlySet<string> {
       ...FORM_TAGS,
       ...TRIGGER_TAGS,
       ...THEME_TAGS,
+      ...ENEMY_KIND_TAGS,
       ...STATUS_EFFECT_IDS.map(toStatusTag),
     ]);
   }
@@ -112,4 +138,12 @@ function getTagLookup(): ReadonlySet<string> {
 /** Runtime check for data that did not pass the compiler (e.g. JSON). */
 export function isTag(value: string): value is Tag {
   return getTagLookup().has(value);
+}
+
+let enemyKindLookup: ReadonlySet<string> | undefined;
+
+/** True for tags of the category `enemy_kind` (allowed on enemy data only). */
+export function isEnemyKindTag(value: string): value is EnemyKindTag {
+  enemyKindLookup ??= new Set<string>(ENEMY_KIND_TAGS);
+  return enemyKindLookup.has(value);
 }

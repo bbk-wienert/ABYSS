@@ -1,15 +1,15 @@
 # Entwicklungs-Roadmap
 
-> Status: Entwurf · Stand 2026-12-02 · Besitzer: **project-director**
+> Status: Entwurf · Stand 2026-12-04 · Besitzer: **project-director**
 
 Phasen und Meilensteine von ABYSS – THE LAST SPARK.
 
 | Phase | Status |
 |---|---|
 | Phase 0: Setup | abgeschlossen |
-| Phase 1: Game Design | alle Fragen entschieden (`DECISIONS.md`), Korrekturrunde abgeschlossen (2026-12-03); kleine Restabstimmungen offen |
+| Phase 1: Game Design | alle Fragen entschieden (`DECISIONS.md`), Korrekturrunde (2026-12-03), Abschlussrunde und Kanon-Nachzug im Code (2026-12-04) abgeschlossen |
 | Milestone 1: Technische Grundlage | abgeschlossen |
-| Milestone 2: Spielbarer Kern | geplant (Teil 1 der ersten spielbaren Version) |
+| Milestone 2: Spielbarer Kern | in Arbeit, Plan freigegeben 2026-12-04 (Teil 1 der ersten spielbaren Version) |
 | Milestone 3: Verderbnis und Meta | geplant (Teil 2 der ersten spielbaren Version) |
 
 Die **erste spielbare Version** ist der MVP aus `GAME_DESIGN.md` 11 und entsteht aus Milestone 2 plus Milestone 3 (DECISIONS Q21).
@@ -20,15 +20,15 @@ Die **erste spielbare Version** ist der MVP aus `GAME_DESIGN.md` 11 und entsteht
 - 10 Claude-Code-Plugins (Projekt-Scope), 27 Projekt-Skills, 16 Subagents.
 - Details: [CLAUDE_CODE_SETUP.md](CLAUDE_CODE_SETUP.md).
 
-## Phase 1: Game Design – Entwurf fertig
+## Phase 1: Game Design – abgeschlossen (2026-12-04)
 
 - Game Design Document mit verbindlichem Kanon und 10 Systemdokumente (Status „Entwurf – zur Freigabe“).
 - Konsistenzprüfung: [DESIGN_REVIEW.md](DESIGN_REVIEW.md) – 25 Konflikte als Klarstellung im Kanon entschieden.
-- **Offen:**
-  1. Antworten des Projektinhabers auf die Fragen Q1–Q15 in `DESIGN_REVIEW.md`.
-  2. Korrekturrunde der Spezialisten nach `DESIGN_REVIEW.md` Abschnitt 5 (in einem Durchgang nach den Antworten).
-  3. Nachzug des Kanons in `src/shared/canon` (software-architect, `DESIGN_REVIEW.md` Abschnitt 6).
-  4. Freigabe der Dokumente durch den Projektinhaber.
+- Entscheidungen Q1–Q22 und Z1–Z5 verbindlich (`DECISIONS.md`, 2026-12-02).
+- Korrekturrunde aller Dokumente abgeschlossen (2026-12-03, Commit d6adc39).
+- Abschlussrunde abgeschlossen (2026-12-04): `dash_lock` ≤ 3 s, `hits_enemies`, `imbue`-Ladungen, `staggerable`, Evolutionen im MVP, Kanon-Ergänzungen (`mode`, `mute`, `hit_stop`, `subtitle_key`, Zugeffekte), Schwarzer Funke; `DESIGN_REVIEW.md` abgeschlossen.
+- Nachzug von `TECHNICAL_ARCHITECTURE.md` (neuer Abschnitt 17) und Kanon in `src/shared/canon` abgeschlossen (2026-12-04; typecheck, lint, 333/333 Tests grün).
+- Dokumente und Milestone-2-Plan vom Projektinhaber freigegeben (2026-12-04).
 
 ## Milestone 1: Technische Grundlage – abgeschlossen (2026-12-02)
 
@@ -41,7 +41,7 @@ Die **erste spielbare Version** ist der MVP aus `GAME_DESIGN.md` 11 und entsteht
 
 ## Milestone 2: Spielbarer Kern – geplant
 
-Umfang laut `GAME_DESIGN.md` 11.1 (DECISIONS Q21). Detailplanung folgt nach Abschluss der Korrekturrunde.
+Umfang laut `GAME_DESIGN.md` 11.1 (DECISIONS Q21). Detailplanung mit Arbeitspaketen, Dateibesitz und Abnahmekriterien: [MILESTONE_2_PLAN.md](MILESTONE_2_PLAN.md) (freigegeben 2026-12-04).
 
 - Datenübergabe `src/data/*` an die Spezialisten; Schemas für Effekt-Bausteine, Statuseffekte, Passive (T2, T7).
 - Kanon-Nachzug in `src/shared/canon` (DESIGN_REVIEW 6, DECISIONS 6).

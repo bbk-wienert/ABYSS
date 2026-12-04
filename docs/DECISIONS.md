@@ -1,6 +1,6 @@
 # Entscheidungsliste
 
-> Status: zentrale Entscheidungsliste · Stand: 2026-12-02 · Besitzer: **project-director** (erstellt vom game-designer im Auftrag des project-director)
+> Status: zentrale Entscheidungsliste · Stand: 2026-12-04 · Besitzer: **project-director** (erstellt vom game-designer im Auftrag des project-director)
 
 Diese Datei sammelt alle Fragen an den Projektinhaber aus allen Dokumenten in `docs/` und hält fest, was entschieden ist. Sie ersetzt die Fragenlisten in `DESIGN_REVIEW.md` Abschnitt 4 und die Abschnitte „Offene Fragen“ der Einzeldokumente **als Arbeitsgrundlage**. Die Einzeldokumente werden in der Korrekturrunde nachgezogen.
 
@@ -77,6 +77,10 @@ Bestätigt durch den Projektinhaber am **2026-12-02**.
 | **Q19** | (a) Endgame mit **Nachtgraden und Endloser Nacht nach der ersten spielbaren Version**; (b) Nachtsiegel kosten **Funkenkerne**; (c) Meta-Inhalte nach ca. **15–18 h** ausgeschöpft; (d) Funkenbaum **kostenlos zurücksetzbar und abschaltbar**. | GDD F15; PROGRESSION P2, P9, P10; DR C22 | PROGRESSION, UI (Funkenbaum), GDD |
 | **Q20** | (a) **Spielerprojektile fliegen durch Hindernisse, Gegnerprojektile werden blockiert**; (b) **Gegnerrüstung wirkt gegen alle Schadensarten.** | COMBAT C1, C2 | COMBAT 4.6, ENEMY (Gegnerwerte), WEAPON, MAGIC |
 | **Q21** | (a) Die **erste spielbare Version ist der MVP aus GDD 11**, erreicht als **Milestone 2** (spielbarer Kern) plus **Milestone 3** (Verderbnis und Meta); (b) Gegner im MVP: **Region 1 plus Abgrundbote und Wiedergänger**; (c) Zauberauswahl laut **MAGIC M8**; (d) Vollversion mit **57 Waffen** (3 pro Familie). | GDD 11; ENEMY E10; MAGIC M8; WEAPON WQ1; Roadmap | GDD 11, Roadmap, ENEMY, MAGIC, WEAPON, TA (Reihenfolge der Schemas T2, T7) |
+| **Z6** | Geheimes Ende „Der Schwarze Funke“: The Origin wird besiegt, während die **dauerhafte** Verderbnis (`corruption_permanent`) **100** beträgt (Moment des tödlichen Treffers); temporäre Verderbnis zählt nicht. *Bestätigt am 2026-12-04.* | GDD 10.6, Z1 | GDD 10.6, CORRUPTION 8.2, PROGRESSION |
+| **M2-F1** | **Rendering:** große Zeichenfläche 640·k × 360·k mit Kamera-Zoom k/3, Rundung auf Bildschirmpixel (TA 17.1). *Bestätigt am 2026-12-04.* | `MILESTONE_2_PLAN.md` 6; DECISIONS 6 (Q4 Rendering) | TA, ART, gameplay-developer |
+| **M2-F2** | **Grafik-Pipeline zur Build-Zeit** (`npm run art:build`, Atlanten eingecheckt, Node-Flag `--experimental-strip-types`, keine neue Abhängigkeit; TA 17.2). *Bestätigt am 2026-12-04.* | `MILESTONE_2_PLAN.md` 6; DECISIONS 6 (Grafik-Pipeline) | TA, ART, web-platform-engineer |
+| **M2-F3/F4** | Datei- und Testbesitz ab M2 (löst TA T2, T3) sowie Schritte und Prüfpunkte laut `MILESTONE_2_PLAN.md` 3–4. *Bestätigt am 2026-12-04.* | `MILESTONE_2_PLAN.md` 6 | `AGENT_RESPONSIBILITIES.md`, alle Agenten |
 | **Q22** | **Keine Option „Spieltempo“ in der ersten spielbaren Version**; nach Playtests neu prüfen. Ein **globaler Zeitfaktor** wird trotzdem früh in der Architektur vorgesehen. | UI O9 | UI, TA |
 
 ---
@@ -256,6 +260,7 @@ Detailfragen ohne große Gameplay- oder Architekturwirkung. Es gilt die Empfehlu
 | ART A8 | Alternative Gefahrenfarbe | ja, Magenta-Weiß als Barrierefreiheitsoption | art-director |
 | AUDIO AF8 | Refugiumsmusik mit sieben Flammenschichten | ja (wächst mit den Kronen) | audio-designer |
 | AUDIO AF11 | Takt von Verdammnis und Silent Choir | Spiellogik-Takt führt; Region 72 BPM, Boss je Phase 72 / 84 / 96 BPM, wenn ENEMY die Mindestankündigungen nachweist | audio-designer, enemy-boss-designer; DR C12 |
+| WEAPON (Angebotsgewicht) | `luck` und Waffenangebote | `luck` verändert `base_weight` nicht; Waffenangebote sind unabhängig vom Glückswert | combat-weapon-specialist; WEAPON (Angebotsgewicht) |
 
 ---
 
@@ -347,6 +352,21 @@ Keine dieser Stellen braucht den Projektinhaber, außer Nr. 1 (Teil von Q21).
 | 11 | Freischaltschwellen: Verderbnis nach Run ≥ 5:00 (V4), Hunter nach Run ≥ 6:00 (Q7). Kein Widerspruch, aber zwei ähnliche Schwellen; Reihenfolge ist gewollt (Verderbnis zuerst). | Hinweis, keine Änderung |
 | 12 | Q5 lautet „automatische Zauber verbrauchen Mana“; Union-Zauber kosten laut Kanon kein Mana. | Q5 gilt für Arcane (Abschnitt 5.2) |
 
+**Abschlussrunde (2026-12-04, project-director):** aufgelöste Widersprüche.
+
+| Nr. | Widerspruch | Auflösung | Dokument |
+|---|---|---|---|
+| 13 | Dauer der Ausweichsperre: CORRUPTION 4 s (Madness-Alternative, Black Covenant) gegen den Deckel in COMBAT. | `dash_lock` ≤ 3 s je Sperre, Ankündigung ≥ 0,5 s, mind. 6 s Abstand; Madness-Alternative: 4-s-Wahnphase mit −35 % Tempo, davon 3 s Sperre; Black Covenant 3 s | COMBAT 12.4; CORRUPTION 6.3.1, 6.9; Kanon 8.6 |
+| 14 | `imbue`-Ladungen: unterschiedliche Zählweise in COMBAT und MAGIC. | Eine Ladung = eine **treffende Angriffsinstanz** | COMBAT 12; MAGIC 12.2 |
+| 15 | Gegner-Effekte (Erbfeinde, `split_sentence`, Umgebungsschaden) trafen teils auch Gegner, ohne Regel. | Gegner-Effekte treffen Gegner nur mit Flag `hits_enemies` | COMBAT Pipeline-Schritt 2; Kanon 8.6 |
+| 16 | ENEMY nutzte `stagger_immune`, COMBAT `staggerable`. | Flag `staggerable` (Standard `true`) plus `stagger_escalation`; `stagger_immune` entfällt | COMBAT 7.6; ENEMY |
+| 17 | Evolutionen `chaos_shard_focus` (`amount`) und `soulcatcher` (`resource_gain`) haben im MVP kein Partner-Passiv. | Evolution wird im MVP ohne Fehler **nicht angeboten**; Datentest prüft Partner im Pool | WEAPON 4.2, Tests |
+| 18 | Bogen ohne festen Evolutionspartner. | Partner-Attribut `projectile_speed` (z. B. Passiv `driving_wind`) | WEAPON 4.2 |
+| 19 | Unklar, ob `luck` das Waffen-Angebotsgewicht verändert. | `luck` wirkt **nicht** auf `base_weight` (Abschnitt 4) | WEAPON (Angebot) |
+| 20 | GDD 10.6 „Verderbnispegel 100“ gegen CORRUPTION 8.2 „dauerhafter Pegel 100“. | dauerhafter Pegel 100 im Moment des Siegs, temporäre zählt nicht (Abschnitt 4) | GDD 10.6; CORRUPTION 8.2 |
+| 21 | Abyss Gaze: „Gegner und Projektile als Umriss“ gegen Fairnessregel (Gegnerprojektile immer voll sichtbar). | Umriss gilt nur für **Spieler-Projektile**; Gegnerprojektile unverändert lesbar | CORRUPTION 6.8 |
+| 22 | Zugeffekte: nur Deckel je Quelle, keine Regel für Summen und verlangsamten Spieler. | ≤ 120 u/s je Quelle und in Summe; bei Verlangsamung ≤ 60 % des aktuellen Spielertempos | Kanon 8.6 (Bewegungskontrolle) |
+
 ---
 
 ## 8. Zuordnung aller Quellfragen
@@ -377,3 +397,5 @@ Keine dieser Stellen braucht den Projektinhaber, außer Nr. 1 (Teil von Q21).
 |---|---|---|
 | 2026-12-02 | Datei angelegt: Bestätigungen Q1–Q14 und Z1–Z5, offene Fragen Q16–Q22, Standardentscheidungen, technische Punkte | Antworten des Projektinhabers vom 2026-12-02; Bereinigung der Fragenliste (Auftrag des project-director) |
 | 2026-12-02 | Q15–Q22 als verbindlich bestätigt in Abschnitt 2 übernommen (jeweils Empfehlung A); Abschnitt 3 als beantwortet markiert | Antwort des Projektinhabers: „die Empfehlungen sind super, benutze die“ (project-director) |
+| 2026-12-04 | Kopf-Stand 2026-12-04; Abschnitt 4: Bedingung „Der Schwarze Funke“, `luck` ohne Wirkung auf `base_weight`; Abschnitt 7: Widersprüche 13–22 der Abschlussrunde mit Auflösung und Dokument | Abschlussrunde (project-director) |
+| 2026-12-04 | Z6 (Schwarzer Funke, vorher Abschnitt 4) und M2-F1–F4 (Rendering, Grafik-Pipeline, Dateibesitz, Ablauf M2) als bestätigt in Abschnitt 2 | Freigabe des Projektinhabers „alles freigeben“ (project-director) |

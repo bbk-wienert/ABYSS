@@ -65,3 +65,7 @@ export const WEAPON_FAMILIES: Readonly<Record<WeaponFamilyId, WeaponFamilyRule>>
 /** Canon 2.3 – targeting behaviour of automatic weapons. */
 export const TARGETING_MODES = ['nearest', 'facing', 'cursor', 'random', 'around'] as const;
 export type TargetingMode = (typeof TARGETING_MODES)[number];
+
+/** Canon 2.3 – abilities may additionally use `densest`, `most_status` and `self`. */
+export const ABILITY_TARGETING_MODES = [...TARGETING_MODES, 'densest', 'most_status', 'self'] as const;
+export type AbilityTargetingMode = (typeof ABILITY_TARGETING_MODES)[number];

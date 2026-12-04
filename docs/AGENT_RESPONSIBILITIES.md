@@ -68,20 +68,9 @@ Details je Datei: `docs/TECHNICAL_ARCHITECTURE.md`, Abschnitt „Milestone-1-Dat
 
 Übergaben ab Milestone 2: `tokens.css` an art-director; `src/data/*` dateiweise an die Spezialisten (classes → class-system-specialist, weapons/attributes → combat-weapon-specialist, abilities → magic-ability-specialist, enemies/regions → enemy-boss-designer).
 
-### Code und Assets (ab Milestone 2, vorläufig)
+### Code und Assets (ab Milestone 2, bestätigt 2026-12-04)
 
-| Bereich | Besitzer |
-|---|---|
-| Kampflogik, Effekt-Bausteine für Angriffe, Waffendaten | combat-weapon-specialist |
-| Fähigkeiten, Zauber, Magiedaten | magic-ability-specialist |
-| Klassendaten | class-system-specialist |
-| Gegner-KI, Bosse, Spawn-System, Gegner- und Wellendaten | enemy-boss-designer |
-| Level-up, Upgrade-Auswahl, Meta-Progression, Speicherstand, zugehörige Daten | roguelite-progression-specialist |
-| React-UI (Menüs, HUD, Bildschirme) | ui-ux-designer |
-| Design-Tokens, Grafik-Assets | art-director |
-| Audio-System, Audio-Assets | audio-designer |
-| `tests/`, Testkonfiguration | qa-test-engineer |
-| keine festen Dateien (Änderungen nur mit Freigabe) | performance-engineer |
+Verbindlich ist die Tabelle in [MILESTONE_2_PLAN.md](MILESTONE_2_PLAN.md) Abschnitt 3 (DECISIONS M2-F3). Sie ersetzt die vorläufige Zuordnung und löst TA T2 (Datenübergabe `src/data/*`) und T3 (Testbesitz). Gemeinsame Verträge (`src/shared/**`, `src/data/index.ts`) ändert nur der software-architect.
 
 ## Berichtsformat
 

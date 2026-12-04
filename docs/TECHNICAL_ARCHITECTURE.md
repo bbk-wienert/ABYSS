@@ -1,6 +1,6 @@
 # Technische Architektur
 
-> Status: Milestone 1
+> Status: Milestone 1 abgeschlossen; Vorgaben für Milestone 2 eingearbeitet (Stand 2026-12-04, Entscheidungen aus `DECISIONS.md`, Abschnitt 17)
 
 Aufbau der Codebasis, Schichten, Schnittstellen zwischen React und Phaser, Datenarchitektur, Fehlerbehandlung, Tests, Performance und Build. Besitzer: **software-architect**.
 
@@ -26,6 +26,9 @@ Dieses Dokument ist für den Code verbindlich. Änderungen an Ordnerstruktur, Sc
 14. Build, Skripte, Konfiguration, Browserziele
 15. Milestone-1-Dateizuständigkeiten
 16. Änderungsprozess und offene Punkte
+17. Milestone-2-Architektur: Rendering, Grafik, Audio, Spielzeit, Schemas
+
+Änderungsprotokoll
 
 ---
 
@@ -103,7 +106,9 @@ Der Web & Platform Engineer installiert genau diese Pakete, keine weiteren. Die 
 ```
 index.html                 Einstieg für Vite (enthält #root)
 public/
-  assets/                  statische Spiel-Assets (Bilder, Atlanten, Audio), von Phaser geladen
+  assets/                  statische Spiel-Assets, von Phaser geladen; atlases/ = erzeugte Atlanten (17.2), kein Audio
+tools/
+  art/                     Grafik-Generator (Build-Zeit, wird nicht ausgeliefert, 17.2)
 src/
   main.tsx                 Einstieg: StrictMode, globale Fehlerhandler, Inhalte laden, <App/> rendern
   vite-env.d.ts            Vite-Client-Typen (import.meta.env, import.meta.glob)
@@ -116,7 +121,8 @@ src/
     text/                  gesammelte UI-Texte (Lokalisierung vorbereitet)
     styles/                tokens.css (Design-Tokens), global.css
   bridge/                  einzige Stelle, an der React und das Spiel zusammenkommen:
-                           Bus-Instanz, Game-Host, Game-Container, React-Hooks für den Bus
+                           Bus-Instanz, Game-Host, Audio-Host, Game-Container, React-Hooks für den Bus
+  audio/                   prozedurale Audio-Schicht ab M2: AudioDirector, Sequencer, Synth (17.3)
   game/                    Phaser-Schicht
     index.ts               öffentlicher Einstieg: export { createGame }
     createGame.ts          baut Phaser.Game, Szenen, Command-Router; liefert GameHandle
@@ -138,7 +144,8 @@ src/
     errors/                ErrorReport und Normalisierung
     utils/                 Result, assertNever, deterministischer Zufall (Rng)
   data/                    Inhaltsdaten (ContentBundle): Attribute, Klassen, Waffen, Fähigkeiten,
-                           Gegner, Regionen. Nur Daten, keine Logik.
+                           Gegner, Regionen; ab M2 auch audio/ (Klangrezepte, Musik) und art/ (Palette).
+                           Nur Daten, keine Logik.
 tests/                     alle Tests, spiegeln die Struktur von src/ (Abschnitt 12)
 ```
 
@@ -164,6 +171,8 @@ tests/                     alle Tests, spiegeln die Struktur von src/ (Abschnitt
 | **ui** | ✓ | ✓ | nur `@/bridge` (Index: Hooks) | – | ✓ (intern) | – | ✓ | – |
 | **app** | ✓ | ✓ | nur `@/bridge` (Hooks), `@/bridge/GameContainer`, `@/bridge/debugOptions` | – | ✓ | ✓ (intern) | ✓ | – |
 | `main.tsx` | ✓ | ✓ | – | – | `ui/styles` | ✓ | ✓ | – |
+
+**audio** (ab M2, 17.3): importiert nur `shared` und `data`, weder React noch Phaser noch andere Schichten. Einziger Importeur von `@/audio` ist `bridge` (statisch, `bridge/audioHost.ts`). ESLint-Regel und Architekturtest werden beim Anlegen des Ordners ergänzt (web-platform-engineer, qa-test-engineer). `tools/art` importiert nichts aus `src/` außer JSON-Daten (17.2).
 
 Kurz:
 - **ui ↛ game**, **game ↛ ui**, **game ↛ bridge/app**, **ui ↛ app** (keine Zyklen).
@@ -276,13 +285,14 @@ Die App-Schicht (`app/`) darf zusätzlich `GameContainer` aus `@/bridge/GameCont
 | Option | Wert | Grund |
 |---|---|---|
 | `type` | `Phaser.AUTO` | WebGL, Canvas als Rückfallebene |
-| Logische Auflösung | 1920 × 1080 | gleiche sichtbare Weltfläche für alle Spieler (Fairness), Mindestauflösung 1280 × 720 laut GDD |
-| `scale` | `mode: Phaser.Scale.FIT`, `autoCenter: Phaser.Scale.CENTER_BOTH` | passt in die 16:9-Stage |
+| Sichtfläche / Zeichenfläche | Welt 1920 × 1080 u über Kamera-Zoom `k/3`; Zeichenfläche 640·k × 360·k (ab M2, 17.1) | gleiche sichtbare Weltfläche für alle Spieler (Fairness), ganzzahlige Art-Pixel; Mindestauflösung 1280 × 720 laut GDD |
+| `scale` | M1: `mode: FIT`, `autoCenter: CENTER_BOTH`; ab M2: `mode: NONE` mit eigenem Resize-Handler (17.1) | passt in die 16:9-Stage, ganzzahlig skaliert |
 | `physics` | Arcade, Schwerkraft 0, `debug` nur bei `debug.isEnabled` | Survivors-like, Top-down |
 | `disableContextMenu` | `true` | Rechte Maustaste = Klassenfähigkeit |
 | `banner` | `false` | keine Konsolenausgabe |
 | `render.powerPreference` | `'high-performance'` | |
-| `render.pixelArt` / `antialias` | nach `ART_DIRECTION.md` | |
+| `render.pixelArt` / `roundPixels` | `true` / `true` (17.1) | Nearest-Neighbor, Rundung auf Bildschirmpixel (ART 2.3) |
+| `audio` | `{ noAudio: true }` (ab M2) | eigene Audio-Schicht (17.3) |
 | `input.gamepad` | `false` in M1 | Gamepad erst nach dem MVP |
 | `backgroundColor` | aus Art-Tokens (als Konstante in `game/`) | |
 
@@ -436,6 +446,7 @@ Diese Namen sind vorgemerkt, damit die Systemdokumente darauf verweisen können.
 | Richtung | Namen |
 |---|---|
 | Phaser → React | `levelUpOffered`, `specializationOffered`, `chestOpened`, `altarOffered`, `corruptionChanged` (dauerhaft, temporär, gesamt), `corruptionTierChanged`, `bossSpawned`, `bossPhaseChanged`, `bossDefeated`, `playerDied`, `playerRevived`, `hudWarning` (z. B. Abgrundbote naht) |
+| Phaser → Audio, React | `regionBeat`, `bossBeat` (Payload in 17.5), `muteToggleRequested` (Taste M im Run, 17.3) |
 | React → Phaser | `upgradeChosen`, `upgradeRerolled`, `upgradeBanished`, `upgradeSkipped`, `specializationChosen`, `altarChoiceMade`, `chestChoiceMade` |
 
 Pausierende Dialoge folgen immer demselben Muster: Phaser pausiert und sendet `…Offered`. React zeigt den Dialog und sendet `…Chosen`/`…Made`. Phaser wendet die Wahl an und setzt fort (`gameResumed`).
@@ -455,12 +466,12 @@ Pausierende Dialoge folgen immer demselben Muster: Phaser pausiert und sendet `�
 
 ### 10.2 ID-Typen
 
-- **Kanon-feste Mengen** sind Literal-Unions aus `shared/canon`: `PathId`, `AttributeId`, `ResourceId`, `SchoolResourceId`, `CostResourceId`, `PathResourceId`, `DamageType`, `StatusEffectId`, `StackRule`, `SchoolId`, `WeaponCategory`, `WeaponFamilyId`, `TargetingMode`, `ClassId` (28), `RegionId`, `BossId`, `EnemyRoleId`, `RarityId`, `CurrencyId`, `PickupId`, `SlotKind`, `AbilityActivation`, `AbilityCategory`, `CorruptionTierId`, `CorruptionBoonId`, `InputActionId` sowie `Tag` (geschlossene Union aller Tag-Kategorien aus Kanon 8.11, inklusive `status_${StatusEffectId}`).
-- **Offene Mengen** (von Spezialisten frei erweiterbar) sind **gebrandete Strings**: `WeaponId`, `AbilityId`, `EnemyId`. Sie werden in Daten mit `weaponId('rusted_sword')`, `abilityId(…)` bzw. `enemyId(…)` erzeugt. Format (snake_case) und Eindeutigkeit prüft die Validierung. Ein `WeaponId` kann nie versehentlich als `EnemyId` übergeben werden. Weitere offene Mengen (Relikte, Passive, Upgrades, Spezialisierungen, Verderbnis-Verbesserungs-Definitionen) kommen nach demselben Muster hinzu, wenn ihr System gebaut wird.
+- **Kanon-feste Mengen** sind Literal-Unions aus `shared/canon`: `PathId`, `AttributeId`, `ResourceId`, `SchoolResourceId`, `CostResourceId`, `PathResourceId`, `DamageType`, `StatusEffectId`, `StackRule`, `SchoolId`, `WeaponCategory`, `WeaponFamilyId`, `TargetingMode`, `ClassId` (28), `RegionId`, `BossId`, `EnemyRoleId`, `RarityId`, `CurrencyId`, `PickupId`, `SlotKind`, `AbilityActivation`, `AbilityCategory`, `CorruptionTierId`, `CorruptionBoonId`, `InputActionId` (Spiel- und UI-Aktionen inkl. `mute`), `GameplaySettingId` (inkl. `hit_stop`), `FacingMode`, `AbilityTargetingMode`, `HitClass`, `EffectKind`, `BuffModifierId`, `CombatModifierId`, `PlayerStateKind`/`PlayerStateId`, `ChestId`, `MetaFeatureId`, `RegionMechanicId`, `RegionEventId`, `CorruptionBossModifierId`, `MadnessEpisodeVariant` sowie `Tag` (geschlossene Union aller Tag-Kategorien aus Kanon 8.11, inklusive `status_${StatusEffectId}` und `enemy_kind`). Kanon-Regeln mit festen Werten (Deckel, Ausweichen, Sichtfläche, Art-Pixel, Grundtempo, Standard-Zeitfaktor, Flag-Standards) stehen als `as const`-Objekte in `shared/canon` (`COMBAT_CANON_LIMITS`, `DASH_RULES`, `ATTRIBUTE_CANON_RULES`, `CANON_FLAG_DEFAULTS`, `MANA_COST_RULE`, `VISIBLE_WORLD_SIZE` …). Startwerte gehören dagegen in `src/data`.
+- **Offene Mengen** (von Spezialisten frei erweiterbar) sind **gebrandete Strings**: `WeaponId`, `AbilityId`, `EnemyId`. Sie werden in Daten mit `weaponId('rusted_sword')`, `abilityId(…)` bzw. `enemyId(…)` erzeugt. Format (snake_case) und Eindeutigkeit prüft die Validierung. Ein `WeaponId` kann nie versehentlich als `EnemyId` übergeben werden. Weitere offene Mengen (Relikte, Passive, Upgrades, Spezialisierungen, Verderbnis-Verbesserungs-Definitionen) kommen nach demselben Muster hinzu, wenn ihr System gebaut wird (17.6). **Sound** ist ein eigener ID-Typ (`SoundId`, Referenz `SoundRef` = `sound:<id>`, Kanon 8.1).
 - **Referenzform (Kanon 8.1):** Ein Feld, das genau eine Inhaltsart referenziert, nutzt den typisierten ID-Typ **ohne Präfix** (z. B. `startWeaponId: WeaponId`). Der Typ ersetzt das Präfix. Die Präfixform `kind:id` (`ContentRef`, z. B. `weapon:rusted_sword`, erzeugt mit `toContentRef`) wird **nur** dort verwendet, wo ein Feld verschiedene Arten referenzieren kann (Freischaltungen, Evolutionspartner, Speicherstand).
 - **Feldnamen:** Im Code sind Felder `camelCase` (`corruptionValue`, `nameKey`). Designdokumente dürfen dieselben Felder in `snake_case` beschreiben (`corruption_value`). IDs (Werte) bleiben immer `snake_case`.
-- **Einheiten:** Zeit in Sekunden, Strecken in px, Prozente als Dezimalzahl (0,15 = 15 %), Geschwindigkeiten in px/s.
-- **Texte:** Felder `nameKey`/`descriptionKey` (`TextKey`) sind Lokalisierungsschlüssel, z. B. `class.warrior.name`. Anzeigenamen stehen nie im Code.
+- **Einheiten:** Zeit in Sekunden (Spielzeit der `GameClock`, 17.4), Strecken in Welteinheiten `u` (Kanon 8.1; „px“ in älteren Texten = u), Prozente als Dezimalzahl (0,15 = 15 %), Geschwindigkeiten in u/s.
+- **Texte:** Felder `nameKey`/`descriptionKey`/`flavorKey`/`subtitleKey` (`TextKey`) sind Lokalisierungsschlüssel, z. B. `class.warrior.name`. `subtitleKey` darf je Sprache leer sein. Anzeigenamen stehen nie im Code.
 
 ### 10.3 Definitionen (M1-Kern)
 
@@ -476,7 +487,7 @@ Datei: `src/shared/content/definitions.ts`.
 | `RegionDef` | `id`, `order`, `nameKey`, `descriptionKey`, `bossId`, `worldWidth`, `worldHeight`, `healthMultiplier`, `damageMultiplier`, `densityMultiplier`, `enemyIds` | |
 | `AttributeModifier` | `attribute`, `mode: 'add' \| 'multiply'`, `value` | Die Verrechnungsformel legt `COMBAT_SYSTEM.md` fest. |
 
-**Erweiterung:** Spezialisten (Waffen, Magie, Gegner, Klassen, Progression, Verderbnis) beantragen neue Felder und neue Definitionstypen (z. B. `EffectDef` als gemeinsame Effekt-Bausteine, `RelicDef`, `PassiveDef`, `CorruptionBoonDef` mit den Feldern aus `CORRUPTION_SYSTEM.md` 13, `StatusEffectDef`) beim Software Architect. Der legt sie in `shared/content` an, ergänzt die Validierung und dokumentiert sie hier.
+**Erweiterung:** Spezialisten (Waffen, Magie, Gegner, Klassen, Progression, Verderbnis) beantragen neue Felder und neue Definitionstypen (z. B. `EffectDef` als gemeinsame Effekt-Bausteine, `RelicDef`, `PassiveDef`, `CorruptionBoonDef` mit den Feldern aus `CORRUPTION_SYSTEM.md` 13, `StatusEffectDef`) beim Software Architect. Der legt sie in `shared/content` an, ergänzt die Validierung und dokumentiert sie hier. Schemas und Reihenfolge für M2/M3: **17.6**.
 
 ### 10.4 ContentBundle und Registry
 
@@ -605,28 +616,37 @@ Abnahme (CLAUDE.md): `npm run typecheck`, `npm run lint`, `npm run test` und `np
 1. **Keine Allokationen pro Frame** in `update()` und in Systemen des Hot Paths: keine neuen Arrays, Objekte, Closures oder Vektoren. Arbeitsobjekte werden wiederverwendet (z. B. ein `Phaser.Math.Vector2` pro System). Kein `map`/`filter`/Spread im Hot Path.
 2. **Pooling** für alles, was häufig entsteht und vergeht: Gegner, Projektile, Pickups, Schadenszahlen, Partikel (`group.get()`, `setActive(false).setVisible(false)`).
 3. **Kollisionen** nur zwischen Gruppen (`physics.add.overlap(groupA, groupB)`), nie pro Objekt. Bei Bedarf ein Spatial Grid (Entscheidung des Performance Engineers).
-4. **Zeit** immer über `delta`, Timer über `this.time`, nie `setTimeout`/`setInterval` im Spiel.
+4. **Zeit** für Spiellogik nur über die `GameClock` (17.4: Zeitfaktor, Hit-Stop, Pause), nie `setTimeout`/`setInterval` im Spiel. `this.time`/Tweens nur für rein visuelle Effekte. Ausnahme: der Planungs-Takt der Audio-Schicht (17.3).
 5. **React rendert nicht im Spieltakt:** HUD höchstens 10 Hz (Abschnitt 9.2). Das HUD abonniert nur die Events, die es anzeigt.
 6. **Menüs:** Der Loop schläft (6.4).
 7. **Assets:** Texture-Atlanten, wenige Texturwechsel; Phaser liegt durch den dynamischen Import im eigenen Chunk.
 8. **Erst messen, dann optimieren.** FPS-/Perf-Anzeige über `?debug=1` oder `showFps`; Stresstest über `?stress=N` (nur in der Entwicklung).
 
-### 13.2 Budgets (Platzhalter, der Performance Engineer ergänzt und präzisiert)
+### 13.2 Budgets (M2, übernommen aus `PERFORMANCE_REVIEW_M1.md` 5, bereinigt nach PERF O1/P-L1)
 
-| Messgröße | Budget (vorläufig) |
+Referenzgerät: Laptop mit integrierter GPU (Klasse Radeon Vega/680M bzw. Iris Xe), aktueller Chrome, 60 Hz. Zielszenario: Minute 8–10, 300 Gegner, Flächenbuild, Verderbnisstufe 4. Endgültige Werte legt der performance-engineer nach der Messung auf dem Referenz-Laptop fest (PERF O6). Bei Widerspruch zu anderen Dokumenten gilt diese Tabelle.
+
+| Messgröße | Budget |
 |---|---|
-| Bildrate | 60 FPS stabil; Referenz: durchschnittlicher Laptop, Chrome |
-| Frame-Zeit gesamt | ≤ 16,7 ms; Spiel-Logik (`update` aller Systeme) ≤ 6 ms bei 300 Gegnern |
-| Aktive Gegner | technische Obergrenze **300** (Kanon 9.6) |
-| Aktive Projektile | ≤ 400 |
-| Partikel gesamt | ≤ 1500 |
-| Schadenszahlen gleichzeitig | ≤ 60 |
-| Pickups gleichzeitig | ≤ 500 |
-| React-Renders während eines Runs | ≤ 10 pro Sekunde |
-| JS-Bundle (gzip) | App-Code ohne Phaser ≤ 250 KB; Phaser-Chunk separat (≈ 350 KB) |
-| Zeit bis zum Hauptmenü | ≤ 2 s (Breitband, Cache leer); Phaser lädt danach im Hintergrund |
-| Speicher | Heap nach 5 aufeinanderfolgenden Runs ±10 % stabil; keine stetig wachsende Zahl von Bus-Handlern |
-| GC | keine sichtbaren GC-Spitzen (> 5 ms) während eines Runs |
+| Bildrate | 60 FPS; p95 Frame ≤ 17,5 ms, p99 ≤ 20 ms; höchstens 1 Frame > 33 ms pro Minute |
+| Frame-Zeit | ≤ 16,7 ms gesamt; Simulation ≤ 4 ms + Arcade-Physik/Kollisionen ≤ 3 ms (zusammen ≤ 7 ms, ersetzt „Spiel-Logik ≤ 6 ms“); Render-Übergabe ≤ 3 ms, ≤ 40 Draw Calls, ≤ 8 Texturwechsel; React/DOM im Mittel ≤ 0,3 ms; Audio-Hauptthread im Mittel ≤ 0,5 ms (Spitze ≤ 1,0 ms); Reserve ≥ 5 ms |
+| Menü / Pause | ≤ 2 ms CPU pro Sekunde im Menü (Loop schläft), ≤ 10 ms/s in Pause und Dialogen |
+| Gegner | **300** hart (Kanon 2.2) = 280 normale + 20 reserviert (Elites, Wächter, Abgrundbote, Boss, Adds); Boss-Adds ≤ 16 |
+| Projektile | gegnerische ≤ **200** (≤ 3 pro Gegner), Spieler inkl. Verbündete ≤ **250** (vorläufig); ersetzt „Projektile ≤ 400“ |
+| Arcade-Bodies dynamisch | ≤ 800 |
+| Pickups | ≤ 500; darüber verschmelzen Essenz-Kugeln |
+| Telegraphs / Gegnerzonen / Todeseffekte | ≤ 64 / ≤ 40 / ≤ 40 |
+| Partikel gesamt | **≤ 1200** (200 Gegner-Gefahren reserviert, 600 Spieler, 250 Treffer/Tode, 150 Umgebung); Emitter ≤ 40; ersetzt 1500 |
+| Licht-Sprites / Vollbild-Ebenen | ≤ 48 / ≤ 3 |
+| Schadenszahlen sichtbar | **≤ 50**, Zusammenfassen 150 ms; ersetzt 60 |
+| Offscreen-Gegner | keine Animation, KI ≤ 10 Hz außerhalb 1,2 × Bildschirm |
+| Audio (Synthese, AUDIO 8.9; ersetzt das Speicherbudget 120 MB) | Renderthread-Auslastung Mittel ≤ 35 %, Spitze ≤ 60 %, keine Aussetzer; Stimmen: Musik ≤ 24, Ambiente/Verderbnis ≤ 10, SFX ≤ 40 (davon ≤ 12 live, 4 P0 + 6 P1 reserviert), UI ≤ 4; neue SFX-Stimmen ≤ 12 pro Frame; Quellknoten ≤ 160; neue Knoten ≤ 60 pro Frame; Hall ≤ 2; Vorrendern ≤ 1,5 s und ≤ 2 ms pro Frame; vorgerenderte Puffer ≤ 32 MB |
+| HUD / Events | `hudUpdated` ≤ 10 Hz nur bei Änderung; `perfStatsUpdated` ≤ 2 Hz nur Debug; React-Commits und Layouts je ≤ 10/s; `regionBeat`/`bossBeat` ≤ 2 Hz |
+| Speicher | JS-Heap im Run ≤ 150 MB; GPU-Texturen ≤ 96 MB (≤ 6 Atlasseiten 2048²); Tab ≤ 600 MB; Heap nach GC über 5 Runs ±10 %, über 20 Runs ohne Anstieg; Bus-Handler, DOM-Knoten, Listener nach jedem Run gleich |
+| GC | keine Pause > 5 ms; Allokationsrate im Run ≤ 200 KB/s |
+| Bundle / Laden | Einstieg ≤ 120 KB gzip; CSS ≤ 20 KB; Spiel-Chunk ≤ 380 KB; erster Download ohne Atlanten ≤ 500 KB; Assets beim Start ≤ 5 MB, je Region ≤ 12 MB, je Boss ≤ 5 MB (Ton-Anteile entfallen durch Q16; der performance-engineer präzisiert die reinen Atlas-Werte); Hauptmenü ≤ 2 s, `gameReady` ≤ 4 s, Run-Start ≤ 1 s |
+
+**Messbarkeit (PERF O2 / P-M2):** `PerfStats` erhält mit M2 das Feld `maxFrameTimeMs` (größte **ungeglättete** Frame-Zeit aus `game.loop.rawDelta` im Meldefenster). `frameTimeMs` wird ebenfalls aus `rawDelta` gemittelt. Event-Map-Änderung durch den software-architect zu Beginn von M2 zusammen mit der Umsetzung (gameplay-developer: `perfSampler`, ui-ux-designer: Anzeige), damit Typprüfung und Tests in einem Schritt grün bleiben. Dazu kommen Zähler für Audio-Stimmen im Perf-Panel.
 
 M1-Messpunkt: Stresstest mit 300 Platzhalter-Gegnern (`?stress=300`) in der Platzhalter-Spielwelt, gemessen und berichtet vom Performance Engineer.
 
@@ -663,7 +683,8 @@ M1-Messpunkt: Stresstest mit 300 Platzhalter-Gegnern (`?stress=300`) in der Plat
 
 - Spiel-Assets liegen unter `public/assets/<bereich>/` und werden ausschließlich von Phaser über das Manifest geladen (Pfade relativ, ohne führenden `/`, wegen `base: './'`).
 - UI-Grafiken (falls nötig) werden in React-Komponenten importiert (`import url from './x.svg'`).
-- In M1 gibt es keine externen Assets. Platzhaltergrafiken werden zur Laufzeit erzeugt. Fremde oder generierte Assets nur mit Zustimmung des Projektinhabers (Art Director).
+- In M1 gibt es keine externen Assets. Platzhaltergrafiken werden zur Laufzeit erzeugt.
+- Ab M2 entstehen alle Grafiken aus Code und Daten (Q1): Atlanten werden zur Build-Zeit mit `npm run art:build` erzeugt und eingecheckt (17.2). Ton entsteht zur Laufzeit, es gibt keine Audiodateien (Q16, 17.3). Fremde Assets nur mit Zustimmung des Projektinhabers (Ausnahme: OFL-Schriften, DECISIONS 5.1).
 
 ### 14.5 Browserziele
 
@@ -757,14 +778,156 @@ Abgestimmte Schnittstellen zwischen den parallelen Paketen: Event-Map (9.3), `Cr
 
 ### 16.2 Offene Punkte
 
-| # | Punkt | Vorschlag |
+Stand 2026-12-04. Status: **erledigt**, **entschieden** (Umsetzung im genannten Milestone) oder **offen**.
+
+| # | Punkt | Status |
 |---|---|---|
-| T1 | Design-Tokens: `src/ui/styles/tokens.css` gehört laut Zuständigkeiten dem Art Director, in M1 legt sie der UI/UX Designer vorläufig an | Ab M2 Besitz an art-director übergeben |
-| T2 | `src/data/*` gehört in M1 dem Gameplay Developer (Platzhalter) | Ab den System-Milestones dateiweise übergeben: `classes.ts` → class-system-specialist, `weapons.ts` → combat-weapon-specialist, `abilities.ts` → magic-ability-specialist, `enemies.ts`/`regions.ts` → enemy-boss-designer, `attributes.ts` → combat-weapon-specialist (Werte laut Kanon) |
-| T3 | Tests in `tests/ui/**` und `tests/game/**` gehören nicht dem QA Engineer, sondern den Implementierern | Vom Project Director in `AGENT_RESPONSIBILITIES.md` bestätigen lassen |
-| T4 | TypeScript 7 | Wechsel, sobald `typescript-eslint` TS 7 unterstützt; die Schnittstellen kompilieren bereits mit 7.0.2 |
-| T5 | Node-Version | Ein Update auf Node 24 LTS würde jsdom ≥ 30 erlauben; kein Muss für M1 |
-| T6 | `silent_choir` ist im Kanon noch ein Vorschlag | Bei einer Kanon-Änderung `BOSS_IDS`/`REGION_BOSS` anpassen |
-| T7 | Effekt-Bausteine (`EffectDef`), Relikte, Passive, Verderbnis-Verbesserungen, Statuseffekt-Definitionen | Schema-Entwurf durch den software-architect zusammen mit den Spezialisten, sobald `COMBAT_SYSTEM.md`, `MAGIC_SYSTEM.md` und `PROGRESSION_SYSTEM.md` freigegeben sind |
-| T8 | `vitest.config.ts` importiert `./vite.config` ohne Dateiendung; Vite 8 warnt (`configLoader: 'native'` wird künftig Standard und verlangt Endungen) | Zwei Schritte, nur gemeinsam: (1) web-platform-engineer setzt `"allowImportingTsExtensions": true` in `tsconfig.node.json` (erlaubt mit `noEmit`); (2) qa-test-engineer ändert den Import auf `./vite.config.ts`. Bis dahin unkritisch (nur Warnung) |
-| T9 | Strukturprüfung für Rohdaten (JSON, Speicherstand) | `validateContent` fängt falsche Formen pro Definition ab (`invalid_structure`). Eine vollständige Schema-Prüfung jedes Feldes ist erst nötig, wenn Inhalte tatsächlich aus JSON geladen werden; dann als eigener Parse-Schritt vor `validateContent` |
+| T1 | Design-Tokens: Besitz von `src/ui/styles/tokens.css` | **M2:** Übergabe an art-director (project-director). Farb-Tokens leiten sich aus `src/data/art/palette.json` ab (17.2) |
+| T2 | `src/data/*` dateiweise an die Spezialisten | **M2**, in der Reihenfolge von 17.6: `attributes.ts`/`weapons.ts` → combat-weapon-specialist, `abilities.ts` → magic-ability-specialist, `classes.ts` → class-system-specialist, `enemies.ts`/`regions.ts` (+ Boss) → enemy-boss-designer, Passive/Relikte → roguelite-progression-specialist, `data/audio/**` → audio-designer, `data/art/**` → art-director. **M3:** Verderbnis-Daten → game-designer bzw. zuständiger Spezialist. Bestätigung in `AGENT_RESPONSIBILITIES.md` durch den project-director |
+| T3 | Besitz der Tests in `tests/ui/**`, `tests/game/**` | offen beim project-director (Vorschlag: Implementierer); neu: `tests/art/**`, `tests/audio/**` analog |
+| T4 | TypeScript 7 | offen, web-platform-engineer (sobald `typescript-eslint` TS 7 unterstützt) |
+| T5 | Node 24 LTS | offen, web-platform-engineer; nicht nötig für die Grafik-Pipeline (17.2 läuft ab Node 22.6 mit Flag) |
+| T6 | `silent_choir` in `BOSS_IDS`/`REGION_BOSS` | **erledigt** (Q3 bestätigt; Kommentar in `canon/world.ts` angepasst, ID war bereits enthalten) |
+| T7 | Schemas für Effekt-Bausteine, Statuseffekte, Spielerzustände, Passive, Relikte, Verderbnis | **entschieden**, Entwurf und Reihenfolge in 17.6; Umsetzung M2 (Effekte, Status, Waffen, Fähigkeiten, Passive, Relikte, Gegner, Boss, Audio), M3 (Verderbnis, Sondergegner, Meta) |
+| T8 | `vitest.config.ts` importiert `./vite.config` ohne Endung | offen, unverändert: web-platform-engineer (`allowImportingTsExtensions` in `tsconfig.node.json`) und qa-test-engineer (Import) gemeinsam |
+| T9 | Strukturprüfung für Rohdaten (JSON, Speicherstand) | **entschieden:** eigener Parse-Schritt vor `validateContent`, spätestens mit dem Speichern in **M3** (17.6) |
+| Q4 | Rendering des Art-Rasters | **entschieden** (17.1), Umsetzung M2 |
+| Grafik | Pipeline Code/Daten → Atlanten | **entschieden** (17.2), Umsetzung M2 |
+| AF7 | Phaser-Sound oder eigene Schicht | **entschieden:** eigene Schicht, `noAudio: true` (17.3) |
+| P-M2 | `maxFrameTimeMs` | **entschieden** (13.2), Umsetzung zu Beginn von M2 |
+| P-L1 | widersprüchliche Budgets | **erledigt** (13.2) |
+| UI O10 | Klassenvorschau als Phaser-Miniszene oder vorgerendert | offen (software-architect, art-director, ui-ux-designer); Vorschlag: Animation aus dem Klassen-Atlas in einem React-Canvas ohne Phaser, Entscheidung mit der Charakterauswahl (M2/M3) |
+
+---
+
+## 17. Milestone-2-Architektur: Rendering, Grafik, Audio, Spielzeit, Schemas
+
+Umsetzung der Entscheidungen aus `DECISIONS.md` (Q1, Q4, Q16, Q20–Q22, Z5, Abschnitt 4 und 6). Kanon-Konstanten dazu liegen in `src/shared/canon` (Abschnitt 10.2). Werte, die Startwerte sind (z. B. Hit-Stop 40 ms, Blutschwelle 0,35), stehen in `src/data`, nicht im Code.
+
+### 17.1 Rendering des Art-Rasters (entschieden: DECISIONS 6 „Q4 (Rendering)“)
+
+**Entscheidung: große Zeichenfläche in ganzzahliger Bildschirmauflösung, Sprites ×1 im Atlas, Darstellung mit 3 u pro Art-Pixel. Keine interne 640 × 360-Zeichenfläche.**
+
+| Größe | Festlegung |
+|---|---|
+| Welt | Positionen, Tempo und Kollision in **u** (Kanon 8.1). Sichtfläche fest **1920 × 1080 u** (`VISIBLE_WORLD_SIZE`). |
+| Art-Raster | 640 × 360 Art-Pixel, **1 Art-Pixel = 3 u** (`ART_RASTER_SIZE`, `ART_PIXEL_SIZE`, ART 2.3). Sprites liegen im Atlas in Art-Pixel-Größe (×1) und werden mit `setScale(ART_PIXEL_SIZE)` in die Welt gestellt. |
+| Skalierfaktor `k` | größte ganze Zahl mit 640·k ≤ Viewport-Breite × `devicePixelRatio` und 360·k ≤ Höhe (1280 × 720 → 2, 1080p → 3, 1440p → 4, 4K → 6). Mindestens 1. |
+| Zeichenfläche (Backbuffer) | **640·k × 360·k** Bildschirmpixel; Phaser `scale.mode: NONE`, Größe setzt ein kleiner Resize-Handler in `game/` (`scale.resize`). Rest des Fensters: dunkler Rand (ART 2.3). |
+| Kamera | `zoom = k / 3`, damit immer genau 1920 × 1080 u sichtbar sind. Ein Art-Pixel ist damit **k Bildschirmpixel** (ganzzahlig). |
+| Filter und Rundung | `pixelArt: true` (Nearest-Neighbor), `roundPixels: true` → Positionen werden auf **Bildschirmpixel** gerundet, nicht auf Art-Pixel (ART 2.3, flüssige Bewegung). Masken und Licht-Sprites erhalten pro Textur `FilterMode.LINEAR` (weiche additive Lichtebene, ART 2.1). |
+| Leistungsgrenze | `render_quality` (PERF O7) darf `k` deckeln (Vorschlag: höchstens 4). Der Rest wird per CSS ganzzahlig vergrößert (`image-rendering: pixelated`), die Gesamtvergrößerung bleibt ganzzahlig. |
+| „Bildschirm füllen“ (ART A3) | Canvas per CSS nicht ganzzahlig auf die Stage skaliert (leicht weicher). Sichtfläche bleibt 1920 × 1080 u. |
+
+**Begründung:** Eine interne 640 × 360-Fläche rundet jede Position auf 3 u. Bei 200 u/s und 60 FPS (3,3 u pro Frame) entsteht sichtbares Zittern von Spieler und Kamera, langsame Gegner und Zugeffekte (≤ 120 u/s) springen. Das widerspricht ART 2.3. Lichtebene, gedrehte Effekte und Bitmap-Schrift würden zusätzlich grob. Die große Zeichenfläche hält Art-Pixel ganzzahlig und erlaubt trotzdem bildschirmpixelgenaue Bewegung. Die Füllrate wächst mit `k`. Bis k = 3 ist das nach M1-Messung unkritisch, darüber deckelt `render_quality`. Abnahme in M2: Stresstest bei 1080p und 1440p (performance-engineer).
+
+Besitz: `game/config.ts` und Resize-Handler gameplay-developer, Messung performance-engineer, Sichtprüfung art-director.
+
+### 17.2 Prozedurale Grafik-Pipeline (entschieden: DECISIONS 6 „Grafik-Pipeline“, ART 9.4)
+
+**Entscheidung: Hybrid mit Schwerpunkt Build-Zeit (ART 9.4, Empfehlung übernommen).**
+
+1. **Generator-Kern** `tools/art/core/` in TypeScript, **ohne DOM, Phaser und React**: Rezept → indizierter Pixelpuffer (`Uint8Array`) → RGBA. Seed-Zufall, nie `Math.random`. Bitgleiche Ausgaben bei gleichen Eingaben.
+2. **Build-Skript** `npm run art:build` (web-platform-engineer legt das Skript an): `node --experimental-strip-types tools/art/build.ts`. Das läuft ab Node 22.6 (unser `engines`: ≥ 22.13) ohne neue Abhängigkeit, ab Node 22.18/23.6 ohne Flag. Daraus folgen drei Regeln für `tools/art/`:
+   - nur löschbare TS-Syntax (`erasableSyntaxOnly`: keine `enum`, keine `namespace`, keine Parameter-Properties);
+   - relative Importe **mit** `.ts`-Endung, nur innerhalb von `tools/art/` sowie JSON-Daten (per `node:fs` gelesen); keine Importe aus `src/` mit endungslosen Pfaden;
+   - Node-APIs (`node:fs/promises`, `node:zlib`, `node:path`) über eine kleine eigene Deklarationsdatei `tools/art/node.d.ts` (kein `@types/node`).
+   - eigene `tools/art/tsconfig.json` (`noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`), als Referenz in `tsconfig.json`, damit `npm run typecheck` sie prüft (web-platform-engineer).
+3. **Ausgabe:** PNG-32 (eigener Encoder über `node:zlib`), Phaser-JSON-Hash-Atlas (eigener Regal-Packer, max. 2048², ART 9.2), Herkunftsdatei, `ASSET_REGISTER.json`, Kontaktbögen (nicht eingecheckt). Ziel `public/assets/atlases/`.
+4. **Erzeugte Atlanten werden eingecheckt.** Dev-Server und Build brauchen keine Vorstufe. Ein Test (`tests/art/`, QA) erzeugt die RGBA-Puffer im Speicher neu und vergleicht sie mit dem im Atlas-JSON gespeicherten Hash („Ausgaben aktuell“).
+5. **Palette:** eine Quelle `src/data/art/palette.json` (art-director). Generator, Spiel (Tönung von Masken, Hintergrundfarbe) und die Farb-Tokens in `tokens.css` leiten sich davon ab. Ein Test prüft, dass `tokens.css` dazu passt.
+6. **Laufzeit-Erzeugung** (`generateTexture`, `CanvasTexture`) nur für Platzhalter (`BootScene`), einfache Masken, Debug-Ansichten und eine Rezept-Vorschau im Dev-Server. Bei WebGL-`contextlost` müssen nur diese neu erzeugt werden.
+7. Laden laut ART 9.2: `atlas_core`, `atlas_weapons`, `ui_icons` beim Start, Klassen-, Regions- und Boss-Atlanten beim Run-Start. Keys als Konstanten im Asset-Manifest (6.3).
+
+Besitz: `tools/art/**` art-director (Rezepte, Generatoren), Kern-Schnittstellen und Ordner software-architect, Skript und tsconfig web-platform-engineer, Budgets performance-engineer.
+
+### 17.3 Prozedurale Audio-Schicht (entschieden: Q16, AUDIO 8, AF7, PERF P-I6, Z5)
+
+**Neue Schicht `src/audio/`** (Laufzeit), Daten in `src/data/audio/` (Klangrezepte `SoundPatchDef`, Musik `MusicPieceDef`, Instrumente). Keine Audiodateien, keine neue Abhängigkeit.
+
+| Baustein | Aufgabe | Web Audio |
+|---|---|---|
+| `AudioDirector` (`audio/AudioDirector.ts`) | **einziger Ort, der Klänge startet**; abonniert Bus-Events, setzt sie in Klang- und Musikbefehle um; besitzt den einzigen `AudioContext` | dünn |
+| `VoiceAllocator` | Stimmenbudget, Prioritäten, Verdrängung, `minInterval`, Bündelung (50 ms) | nein |
+| `MusicSequencer` | Musikuhr, Lookahead (Takt 25 ms, Vorlauf 120 ms), Schichten, Taktkopplung (17.5) | Planung nein |
+| `IntensityModel` | Intensitätsstufen aus Spielereignissen | nein |
+| `SynthEngine`, `PatchBaker`, `MixGraph` | Knotengraphen aus Rezepten, Vorrendern per `OfflineAudioContext`, Busse (`master`, `music`, `sfx`, `ambience`, `ui`), Ducking, Hall, Limiter | ja |
+| `AudioBackend` (Schnittstelle) | kapselt alle Web-Audio-Aufrufe; in Tests eine Attrappe | – |
+
+Regeln:
+- **Phaser ohne Ton:** `audio: { noAudio: true }` in `game/config.ts`. Phaser-Sound wird nicht benutzt (AF7: eigene Schicht).
+- **Lebenszyklus:** Die Bridge erzeugt den AudioDirector einmal beim App-Start (`bridge/audioHost.ts`, besitzt die Bus-Instanz) unabhängig von der Phaser-Instanz. Menümusik läuft ohne Spielszene.
+- **Entsperrung (PERF P-I6, AUDIO 8.7):** Der `AudioContext` entsteht erst in der **ersten echten Geste** (`pointerdown` oder `keydown` an `window`, einmalig), danach `resume()`. Vorher keine Klänge und keine Fehler. SFX-Ereignisse werden verworfen, Musik wird nachgeholt. Vorrendern darf schon vorher laufen.
+- **Stumm (`mute`, Z5, Standard M):** `Settings.audio.muted` (gehört der App, 10.6). Im Run erkennt Phaser die Taste und sendet `muteToggleRequested`, im Menü behandelt React sie selbst. Die App schaltet die Einstellung um und sendet `settingsChanged`. Der AudioDirector liest den Wert beim Start und bei jedem `settingsChanged`, auch vor der Entsperrung (beim Erzeugen des Kontexts angewendet). Bleibt der Ton > 2 s stumm, gehen Sequencer und Kontext in `suspend()`.
+- **Zufall:** eigener Seed-Zufall der Audio-Schicht, getrennt vom Spielzufall (Seed-Runs bleiben gleich).
+- **Hauptthread:** keine Objekte pro Klangstart außer Quellknoten; Ereignisse aus heißen Pfaden gebündelt (vorab angelegte Zähler pro Sound-ID).
+- **Referenzen:** Fremde Daten tragen nur `SoundRef` (`sound:<id>`, Kanon 8.1). Lautstärken und Syntheseparameter stehen nur in `src/data/audio`. Die Validierung prüft, dass jede `SoundRef` existiert.
+- **Importregeln:** `audio` importiert nur `shared` und `data` (kein React, kein Phaser). Nur `bridge` importiert `@/audio` (4.1).
+- **Budgets:** 13.2 (Audio).
+
+Besitz: `src/audio/**` und `src/data/audio/**` audio-designer, Schnittstellen und Event-Payloads software-architect, Entsperrung und Safari-Prüfung web-platform-engineer.
+
+### 17.4 Zentrale Spielzeit, Zeitfaktor, Hit-Stop, Pause (entschieden: Q22, COMBAT C5)
+
+- **Eine Uhr:** `GameClock` (`game/systems/gameClock.ts`, ohne Phaser) ist die **einzige** Zeitquelle für Spiellogik: Run-Timer, Wellen, Abklingzeiten, Statusdauern, Zonen, Takt (17.5), Ausweichen. Pro Frame: `clock.advance(rawDeltaMs)` → liefert `dt` in Sekunden Spielzeit und `now`.
+- **Rechnung:** `dt = 0` bei Pause oder aktivem Hit-Stop, sonst `min(rawDelta, maxStep) × timeScale`. `maxStep` (Vorschlag 0,1 s) verhindert Sprünge nach Rucklern.
+- **Zeitfaktor:** `timeScale` mit Standard `DEFAULT_TIME_SCALE` (1,0, Kanon 2.4). In der ersten spielbaren Version gibt es keine Spieleroption, nur einen Debug-Parameter im Entwicklungsmodus. Balancing gilt für 1,0.
+- **Hit-Stop:** `clock.hitStop(durationSeconds)` friert die Spielzeit für die Dauer in **Echtzeit** ein (nicht skaliert). Kein Stapeln, es gilt das Maximum der Restzeit. Dauer aus Daten (Startwert 0,04 s bei Elite- und Bosstod). Ist die Einstellung `hit_stop` aus, wird nicht angehalten.
+- **Pause:** `clock.pause()`/`resume()` über die bestehenden Pausepfade (6.5). Der Loop darf in der Pause schlafen (PERF O5).
+- **Darstellung:** Rein visuelle Tweens und Partikel dürfen in Echtzeit laufen. Alles mit Spielwirkung liest `GameClock`. Phaser-`this.time`-Timer werden für Spiellogik **nicht** mehr verwendet (ersetzt 13.1 Regel 4).
+- **Audio** hat eine eigene Uhr (`AudioContext.currentTime`) und folgt der Spielzeit nur über Events (17.5).
+
+### 17.5 Takt: `region_beat` und `boss_beat` (entschieden: DR C12, DECISIONS 4 AF11)
+
+- **Die Spiellogik besitzt den Takt.** Ein `BeatClock` (`game/systems/beatClock.ts`) zählt Schläge auf der `GameClock`. Tempo aus Daten: Region Verdammnis 72 BPM 4/4 (`RegionDef.beat`), Silent Choir je Phase 72 / 84 / 96 BPM (`BossDef.phases[].bpm`). Tempo-Modifikatoren (Mitternacht, Totenglocke, Verderbnis) ändern den Takt nie. Gegner mit `beatSync` handeln auf Schläge. Ankündigungen dauern ganze Schläge.
+- **Events** (Phaser → Audio, React; Name im Code camelCase, in Designdokumenten `region_beat`/`boss_beat`):
+
+| Event | Payload | Rate |
+|---|---|---|
+| `regionBeat` | `BeatInfo { beatIndex, beatInBar, beatsPerBar, bpm, gameTime }` | ≤ 2 Hz (72 BPM = 1,2 Hz) |
+| `bossBeat` | `BeatInfo & { bossId: BossId, phase: number }` | ≤ 2 Hz (96 BPM = 1,6 Hz) |
+
+- **Die Musik folgt:** Der `MusicSequencer` plant aus eigener Uhr und korrigiert über die Events (Phasenregelung ±2 %, > 50 ms harter Neuansatz am nächsten Takt, AUDIO 8.6). Ziel ±20 ms zwischen hörbarem und sichtbarem Schlag.
+- Pause, Dialog und Hit-Stop halten die `GameClock` und damit den Takt an. Die gedämpfte Musik läuft frei weiter und richtet sich am nächsten Schlag 1 neu aus. Ein globaler Zeitfaktor wirkt über `bpm × timeScale` im Payload mit.
+- Ohne Ton (stumm, blockiert) ändert sich am Kampfverhalten nichts. Der Takt ist immer auch sichtbar.
+
+### 17.6 Neue Schemas und Datenfelder (TA T2, T7, T9)
+
+Ort: `src/shared/content/` (Typen und Validierung, software-architect), Inhalte in `src/data/` (Spezialisten). Feldnamen im Code `camelCase`, in Designdokumenten `snake_case` (10.2). Neue Kinds werden in `ContentBundle` und `CONTENT_KINDS` ergänzt. **Inhalts-IDs sind global eindeutig** (Kanon 8.1): Die Validierung prüft Waffen, Fähigkeiten, Evolutionen, Passive, Relikte, Verderbnis-Verbesserungen, Klassenmerkmale, Spezialisierungen und Funkenbaum-Knoten gemeinsam.
+
+**Gemeinsame Felder und Regeln:**
+- Texte: `nameKey`, `descriptionKey`, `flavorKey?`, `subtitleKey?` (darf je Sprache leer sein, Kanon 8.1).
+- `tags` (was das Objekt **ist**) und `synergyTags` (Bezüge auf andere Objekte, nie aktive Magie; Kanon 8.11). `enemy_kind`-Tags nur in Gegnerdaten (`isEnemyKindTag`).
+- Seltenheit `rarity` **nur** bei Passiven und Relikten (Verderbnis immer `corrupted`). Waffen tragen **`baseWeight`** statt `rarity` (Q14, DR C15). `luck` wirkt nicht auf `baseWeight`.
+- Ton: `sfxKey: SoundRef` bzw. `sfxKeys` (Objekt), Grafik: `vfxKey`.
+
+| Schema | Kernfelder (Auszug) | Milestone |
+|---|---|---|
+| `EffectDef` | Discriminated Union über `kind: EffectKind` (`EFFECT_KINDS`, COMBAT 12.2). Gemeinsam: `effectId`, `tags`, `synergyTags`, `school?`, `hitClass`, `damage?`, `instanceFactor`, `statuses`, `knockback?`, `pull? { strength, to, duration }`, `staggerPower`, `targeting: AbilityTargetingMode`, `targetPriority?`, `scaling`, `children` (max. Tiefe 3), `telegraph?` (nur Gegner), `hitsEnemies` (nur Gegner-Effekte, Standard `false`), `vfxKey`, `sfxKey`, `shakeClass`. Je Art: `projectile.blockedByObstacles` (Standard Spieler `false`, Gegner `true`, `CANON_FLAG_DEFAULTS`), `buff.modifiers` inkl. `BuffModifierId` (`dashLock.duration` ≤ 3 s, Ankündigung ≥ 0,5 s, Abstand ≥ 6 s), `buff.playerState`, `imbue { affects, charges, duration, addComponent, statuses, replace }`, `barrier`, `zone.blocksEnemies` | M2 |
+| `StatusEffectDef` | `id: StatusEffectId`, `stackRule`, `maxStacks`, `duration`, `tickInterval?`, `damageType?`, Kontrollregeln je Gegnerrang, `affectedByDuration` (nie bei `stun`/`freeze`/`fear`, Deckel +0,50) | M2 |
+| `PlayerStateDef` | `id: PlayerStateId`, `kind: 'buff' \| 'counter' \| 'mode'`, `nameKey`, `iconKey`; `counter`: `maxStacks`; `mode`: `values` (feste Liste, genau ein Wert aktiv, ohne Dauer und Stapel); `madness_episode`: `variant: 'mirror' \| 'leaden'` | M2 (`mode`, `buff`, `counter`), M3 (`madness_episode`) |
+| `WeaponDef` (erweitert) | `baseWeight`, `effects: EffectDef[]` je Stufe, `evolution? { partner: ContentRef \| AttributeId, resultId }` (ohne Partner im Pool wird nicht angeboten) | M2 |
+| `AbilityDef` (erweitert) | `targeting: AbilityTargetingMode`, `effects`, `cost?` nach Manaregel (`MANA_COST_RULE`), Blutschwelle als Datenwert (Start 0,35) | M2 |
+| `PassiveDef` | `id: PassiveId`, `rarity`, `levels[]` mit `modifiers`, `tags`, `synergyTags`, `evolutionPartnerFor?` | M2 |
+| `RelicDef` | `id: RelicId`, `rarity`, `effects`, `tags`, `synergyTags`, `unique` | M2 |
+| `EnemyDef` (erweitert) | `kindTags: EnemyKindTag[]`, `staggerable` (Standard `true`), `staggerEscalation`, `staggerThreshold?`, `attacks: EffectDef[]` mit `telegraph`, `beatSync?`, `sfxKeys` | M2 |
+| `BossDef` | `id: BossId`, `phases[] { healthThreshold, bpm?, attacks }`, `stagger { threshold, escalation }` | M2 (`bone_king`) |
+| `RegionDef` (erweitert) | `mechanicId: RegionMechanicId`, `eventId: RegionEventId`, `beat? { bpm, beatsPerBar }`, Wellenplan | M2 (Region 1) |
+| `ClassDef` (erweitert) | `playerStates: PlayerStateId[]`, `specializations`, Klassenmerkmale als `EffectDef` | M2 |
+| `SoundPatchDef`, `MusicPieceDef` | AUDIO 8.4/8.5: `bus`, `priority`, `variation`, `limits`, `render: 'live' \| 'baked'`, `captionKey`, `visualCue`; Stücke mit `tempo: { bpm } \| { source: 'region_beat' \| 'boss_beat' }` | M2 |
+| `CorruptionBoonDef` | CORRUPTION 13: `corruptionValue`, `rarity: 'corrupted'`, `advantageEffects`, `drawbackEffects`, `antiSynergyTags`, `offerConditions`, `hudElements`, `accessibilityVariant? { settingId: GameplaySettingId, replaceEffects: EffectDef[] }`, `sfxKeys`, `subtitleKey`, `unlockCondition` | M3 |
+| `CorruptionRulesDef` | Stufen (`threshold`, `hysteresis`), Abklingmodell der temporären Verderbnis als Daten (5 %/s, mind. 0,5/s, nach 3 s ohne Zuwachs +2/s), Altäre, Boss-Modifikator `abyss_echo` | M3 |
+| `SpecialEnemyDef` | `abyss_herald`, `revenant` (mit `sourceEnemyId`) als `EnemyDef` mit Sonderregeln | M3 |
+| `SparkTreeNodeDef`, `UnlockDef` | Funkenbaum, Freischaltbedingungen (`ContentRef`) | M3 |
+
+**Reihenfolge (Q21):** M2 in dieser Folge, weil jede Stufe die vorige nutzt: (1) `EffectDef` + `StatusEffectDef` + `PlayerStateDef`, (2) Waffen-, Fähigkeits-, Passiv- und Relikt-Erweiterungen, (3) Gegner, Boss und Region 1 mit Takt, (4) Audio-Daten. M3: Verderbnis (`CorruptionBoonDef`, `CorruptionRulesDef`), Sondergegner, Meta (Funkenbaum, Freischaltungen, Speicherstand). Jede Stufe zuerst als Typ und Validierung (software-architect), danach Daten (Spezialist) und Tests (QA).
+
+**Rohdaten (T9):** Solange alle Inhalte TypeScript-Module sind, reicht `validateContent`. Speicherstand und künftige JSON-Daten bekommen einen eigenen Parse-Schritt (`parseSaveGame`, unbekannte Felder verwerfen, Version prüfen) vor der Validierung, spätestens mit dem Speichern in M3.
+
+---
+
+## Änderungsprotokoll
+
+| Datum | Abschnitt | Änderung | Anlass |
+|---|---|---|---|
+| 2026-12-04 | Kopf, 3, 4.1, 6.2, 9.4, 10.2, 10.3, 13.1, 13.2, 14.4, 16.2, 17 (neu) | Vorgaben für M2: Rendering (große Zeichenfläche 640·k × 360·k, Kamera-Zoom k/3), Build-Zeit-Grafik-Pipeline ohne neue Abhängigkeit, Audio-Schicht `src/audio` mit `noAudio: true`, `GameClock` mit Zeitfaktor, Hit-Stop und Pause, `regionBeat`/`bossBeat`, Schemas und Reihenfolge (M2/M3), Budgets aus PERF bereinigt, offene Punkte T1–T9 aktualisiert; Kanon-Nachzug in `src/shared/canon` | DECISIONS Q1, Q4, Q16, Q20–Q22, Z5, Abschnitt 4 und 6; DR 6; Kanon 8.18-27 bis 8.18-29; PERF O1, O2 |

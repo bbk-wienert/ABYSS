@@ -1,6 +1,6 @@
 # Design-Review – Konsistenzprüfung Phase C
 
-> Status: Prüfbericht – Entscheidungen eingearbeitet (2026-12-02), **Korrekturrunde läuft** · Stand: 2026-12-02 · Besitzer: **game-designer**
+> Status: Prüfbericht – **abgeschlossen** (Entscheidungen 2026-12-02 eingearbeitet, Korrektur- und Abschlussrunde erledigt) · Stand: 2026-12-04 · Besitzer: **game-designer**
 
 > **Hinweis (2026-12-02):** Abschnitt 4 („Fragen an den Projektinhaber“) ist **durch `docs/DECISIONS.md` ersetzt**. Dort stehen alle Entscheidungen des Projektinhabers (Q1–Q22, Z1–Z5 verbindlich bestätigt), die vorläufigen Standardentscheidungen und die Zuordnung aller Quellfragen. Abschnitt 4 bleibt nur zur Nachvollziehbarkeit stehen. Die **Konflikte C01–C25** (Abschnitt 2), die Bewertung der Kanon-Vorschläge (Abschnitt 3) und die Aufträge (Abschnitt 5) **gelten weiter**; wo ein Konflikt an einer Frage hing, ist die Entscheidung jetzt vermerkt. Die Korrekturrunde läuft; Fortschritt pro Dokument meldet der jeweilige Besitzer an den project-director.
 
@@ -356,3 +356,4 @@ Weitere Abhängigkeiten:
 |---|---|---|
 | 2026-12-02 | Datei angelegt: Konsistenzprüfung Phase C (C01–C25, Kanon-Vorschläge, Fragen Q1–Q15, Aufträge) | Phase C |
 | 2026-12-02 | Status „Entscheidungen eingearbeitet, Korrekturrunde läuft“; Kopf-Hinweis: Abschnitt 4 durch `DECISIONS.md` ersetzt; Nachträge zu C03, C12, C15, C22, MAGIC K2, ART K4, W5; Aufträge des game-designer als erledigt und ergänzende Aufträge in Abschnitt 5; Abhängigkeiten in Abschnitt 6 aktualisiert | Entscheidungen des Projektinhabers vom 2026-12-02 (`DECISIONS.md`) |
+| 2026-12-04 | Status „abgeschlossen“, Stand 2026-12-04; letzte Widersprüche der Abschlussrunde in `DECISIONS.md` 7 (Nr. 13–22) aufgelöst | Abschlussrunde (project-director) |
