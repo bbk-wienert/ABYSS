@@ -21,6 +21,8 @@ export interface AtlasSpec {
   /** Recipe source files (provenance, ART 9.5). */
   readonly recipes: readonly string[];
   readonly frames: readonly FrameSpec[];
+  /** Frame name rule; default: animation frames `<name>_NN` (ART 9.1). */
+  readonly namePattern?: RegExp;
 }
 
 export interface PhaserFrame {
@@ -133,7 +135,7 @@ export function paletteHash(palette: Palette): string {
 export function buildAtlas(spec: AtlasSpec, palette: Palette): GeneratedAtlas {
   const names = new Set<string>();
   for (const frame of spec.frames) {
-    if (!FRAME_NAME.test(frame.name)) throw new Error(`atlas ${spec.key}: bad frame name "${frame.name}"`);
+    if (!(spec.namePattern ?? FRAME_NAME).test(frame.name)) throw new Error(`atlas ${spec.key}: bad frame name "${frame.name}"`);
     if (names.has(frame.name)) throw new Error(`atlas ${spec.key}: duplicate frame "${frame.name}"`);
     names.add(frame.name);
   }

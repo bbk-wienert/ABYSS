@@ -17,6 +17,10 @@ export { GENERATOR_VERSION } from './core/atlas.ts';
 export type { AtlasJson, GeneratedAtlas } from './core/atlas.ts';
 export { Palette, hexToRgb, resolveColor } from './core/palette.ts';
 export { renderManifestModule } from './manifest.ts';
+export { UI_ATLAS_KEY, generateUiAtlas, renderUiAtlasModule, uiIconIds } from './uiAtlas.ts';
+export { WEAPON_ICON_ALIASES } from './recipes/uiIconsWeapons.ts';
+export { ULTIMATE_ICON_IDS } from './recipes/uiIconsMagic.ts';
+export { relicIconRarity } from './recipes/uiIconsItems.ts';
 
 const RECIPES = 'tools/art/recipes';
 

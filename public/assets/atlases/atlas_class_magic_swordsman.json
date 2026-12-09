@@ -324,7 +324,7 @@
     },
     "scale": "1",
     "rgbaSha256": "77b0d3aa8494389558c2386954d147fdbbb9711d2908ed854f745df2aa812bc2",
-    "paletteSha256": "98dd48e0268fe654cbefb00ac801f15910ee04a6987104bf717d89adf6a6f629",
+    "paletteSha256": "de0ba04501daf0960939a11eeeb4102751affacbcabb34a2751296ac9e553846",
     "provenance": {
       "origin": "procedural",
       "generator": "tools/art/build.ts@1.0.0",

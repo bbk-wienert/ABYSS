@@ -56,4 +56,14 @@ describe('tokens.css ↔ palette.json', () => {
     }
     expect(mismatches).toEqual([]);
   });
+
+  it('declares the semantic tokens for cards, slots and icons (D3)', async () => {
+    const declared = await declarations();
+    const required = Object.keys(paletteSource.colors).filter((token) =>
+      /^(rarity|category|path)\./.test(token) || /^ui\.cooldown_/.test(token),
+    );
+    required.push('resource.mana', 'resource.resonance', 'resource.resolve', 'pickup.heal', 'danger.text');
+    expect(required.length).toBeGreaterThan(15);
+    expect(required.filter((token) => !declared.has(cssName(token)))).toEqual([]);
+  });
 });

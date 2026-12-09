@@ -11,7 +11,12 @@ export interface ContactSheet {
   readonly rgba: Uint8Array;
 }
 
-export function contactSheet(atlas: GeneratedAtlas, palette: Palette, scale: number): ContactSheet {
+export function contactSheet(
+  atlas: GeneratedAtlas,
+  palette: Palette,
+  scale: number,
+  background = 'region.lost_forest.floor',
+): ContactSheet {
   const frames = Object.entries(atlas.json.frames);
   const cell = Math.max(...frames.map(([, f]) => Math.max(f.frame.w, f.frame.h))) + 2;
   const columns = Math.min(frames.length, Math.max(1, Math.floor(1600 / (cell * scale))));
@@ -19,7 +24,7 @@ export function contactSheet(atlas: GeneratedAtlas, palette: Palette, scale: num
   const width = columns * cell * scale;
   const height = rows * cell * scale * 2;
   const rgba = new Uint8Array(width * height * 4);
-  const floor = hexToRgb(palette.hexes[palette.index('region.lost_forest.floor')] ?? '#000000');
+  const floor = hexToRgb(palette.hexes[palette.index(background)] ?? '#000000');
   const grey = hexToRgb(palette.hexes[palette.index('base.ash_500')] ?? '#808080');
   for (let i = 0; i < width * height; i++) {
     const silhouetteRow = Math.floor(i / width / (cell * scale)) % 2 === 1;

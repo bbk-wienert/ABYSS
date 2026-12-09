@@ -154,6 +154,16 @@
     "ui.text_accent": "base.gold_300",
     "ui.text_warning": "danger.text",
     "ui.heal_number": "pickup.heal",
+    "ui.cooldown_wiper": "base.void",
+    "ui.cooldown_edge": "base.spark_300",
+    "ui.cooldown_ready": "base.spark_100",
+
+    "category.weapon": "base.bone_100",
+    "category.technique": "base.gold_400",
+    "category.spell": "path.arcane",
+    "category.passive": "base.rot_300",
+    "category.relic": "base.rust_300",
+    "category.ultimate": "resource.spark",
 
     "region.lost_forest.floor": "#1C2118",
     "region.lost_forest.floor_alt": "#232A1E",
@@ -175,6 +185,7 @@
     "shadow_blob": 0.35,
     "fog_top_max": 0.15,
     "summon_body": 0.85,
-    "player_invulnerable": 0.6
+    "player_invulnerable": 0.6,
+    "cooldown_wiper": 0.65
   }
 }

@@ -35,6 +35,14 @@ export interface ArtGenerator {
   renderManifestModule(atlases: readonly GeneratedAtlas[]): string;
   sha256Hex(input: Uint8Array | string): string;
   resolveColor(source: PaletteSource, key: string): string;
+  // UI atlas (D3): icons and portraits for React.
+  UI_ATLAS_KEY: string;
+  generateUiAtlas(source: PaletteSource): GeneratedAtlas;
+  renderUiAtlasModule(atlas: GeneratedAtlas): string;
+  uiIconIds(): string[];
+  WEAPON_ICON_ALIASES: Readonly<Record<string, string>>;
+  ULTIMATE_ICON_IDS: readonly string[];
+  relicIconRarity(id: string): string | undefined;
 }
 
 const GENERATOR_MODULE = '../../tools/art/generate.ts';

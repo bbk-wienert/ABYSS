@@ -128,6 +128,45 @@
   --color-bar-track: var(--color-base-anthracite-900);
   --color-bar-border: var(--color-base-black);
   --color-bar-tick: color-mix(in srgb, var(--color-base-black) 55%, transparent);
+  --color-resource-resolve: var(--color-base-gold-400);
+  --color-resource-mana: #4f8fe0; /* 5,44:1 auf anthracite_900 */
+  --color-resource-resonance: #c77a90;
+
+  /* ------------------------------------------------------------------ */
+  /* Semantische Tokens für Karten, HUD-Slots und Icons (D3, K1-Wunsch) */
+  /* ------------------------------------------------------------------ */
+  /* Gefahr nur für gegnerische Gefahren und Warnungen (ART 3.3.1). */
+  --color-danger-text: var(--color-base-signal-red-text);
+  /* Heilung: einziges helles Grün (Heilzahlen, Heil-Hinweise). */
+  --color-pickup-heal: #9ef0a0;
+  --color-ui-heal-number: var(--color-pickup-heal);
+
+  /* Abklingzeit-Wischer (Slots): Abdunklung über dem Icon, Kante, Bereit-Aufblitzen. */
+  --color-ui-cooldown-wiper: color-mix(in srgb, var(--color-base-void) 65%, transparent);
+  --color-ui-cooldown-edge: var(--color-base-spark-300);
+  --color-ui-cooldown-ready: var(--color-base-spark-100);
+
+  /* Kategorien (Typ-Glyphe, Typrahmen; Kontrast auf anthracite_900). Waffen und Fähigkeiten
+     haben keine Seltenheit (DECISIONS Q14) und nutzen nur diese Farben. */
+  --color-category-weapon: var(--color-base-bone-100); /* 13,72:1 */
+  --color-category-technique: var(--color-base-gold-400); /* 7,40:1 */
+  --color-category-spell: var(--color-path-arcane); /* 7,13:1 */
+  --color-category-passive: var(--color-base-rot-300); /* 7,94:1 */
+  --color-category-relic: var(--color-base-rust-300); /* 4,67:1 */
+  --color-category-ultimate: var(--color-resource-spark); /* 10,12:1 */
+
+  /* 3.3.3 Seltenheiten – nur Passive, Relikte, corrupted; immer mit Pips/Rahmenform. */
+  --color-rarity-common: #b4aeb5;
+  --color-rarity-rare: #4fa3f0;
+  --color-rarity-epic: #b07cf0;
+  --color-rarity-legendary: #e8b54a;
+  --color-rarity-corrupted: #e8576c;
+  --color-rarity-corrupted-accent: #8fb83a;
+
+  /* 3.3.6 Pfade */
+  --color-path-steel: var(--color-base-gold-400);
+  --color-path-arcane: #6fa8dc;
+  --color-path-union: #c77a90;
 
   /* ------------------------------------------------------------------ */
   /* 4 Typografie                                                       */
