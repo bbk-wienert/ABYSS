@@ -35,6 +35,7 @@ export function createRunController(
   game: Phaser.Game,
   gameScene: GameScene,
   context: GameContext,
+  refreshRenderLayout: () => void,
 ): RunController {
   return {
     getPhase: () => context.session.phase,
@@ -56,11 +57,22 @@ export function createRunController(
       // Menus need no game loop (docs/TECHNICAL_ARCHITECTURE.md 6.4).
       sleepLoop(game);
     },
+    canResume: () => !context.session.isContextLost && !gameScene.hasOpenChoice,
+    hasOpenOffer: () => gameScene.hasOpenOffer,
+    hasOpenSpecialization: () => gameScene.hasOpenSpecialization,
+    chooseLevelUp(answer) {
+      gameScene.answerChoice(answer);
+    },
+    chooseSpecialization(answer) {
+      gameScene.answerChoice(answer);
+    },
     applySettings(settings) {
       context.settings = settings;
       // Audio is not used in M1; the master volume is already applied globally.
       game.sound.volume = settings.audio.masterVolume;
       gameScene.applySettings(settings);
+      // `graphics.renderQuality` may have changed the k cap.
+      refreshRenderLayout();
     },
   };
 }

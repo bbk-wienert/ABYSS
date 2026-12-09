@@ -1,5 +1,5 @@
 /*
- * ABYSS – Basis-Komponenten: Button, Schieberegler, Umschalter, Tastenhinweis.
+ * ABYSS – Basis-Komponenten: Button, Schieberegler, Umschalter, Auswahlliste, Tastenhinweis.
  * Nur Token-Variablen aus tokens.css, keine Hex-Werte. Eingebunden über global.css.
  */
 
@@ -35,7 +35,8 @@
 /* Fokus immer sichtbar, auch bei Maus (UI_UX 6.2): Ring ≥ 3 dp in color.ui.focus, +2 % Größe. */
 .ui-button:focus,
 .toggle:focus,
-.slider:focus {
+.slider:focus,
+.choice__option:focus {
   outline: var(--border-focus) solid var(--color-ui-focus);
   outline-offset: calc(2 * var(--dp));
 }
@@ -183,6 +184,35 @@
 
 .toggle__state {
   min-width: 2.5em;
+}
+
+/* Auswahlliste ohne Aufklappmenü (UI_UX 8.18): Auswahl über Rahmen und Schriftgewicht, nicht nur Farbe. */
+.choice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  outline: none;
+}
+
+.choice__option {
+  min-width: 3em;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-surface);
+  color: var(--color-ui-text-secondary);
+  cursor: pointer;
+}
+
+.choice__option:hover {
+  border-color: var(--color-ui-ornament-hover);
+}
+
+.choice__option[aria-checked='true'] {
+  border-color: var(--color-resource-spark);
+  color: var(--color-ui-text-primary);
+  font-weight: var(--font-weight-bold);
 }
 
 .key-hint {

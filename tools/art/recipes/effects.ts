@@ -13,7 +13,7 @@ const nn = (i: number): string => String(i).padStart(2, '0');
 export const EFFECT_DAMAGE_TYPES = ['physical', 'fire', 'frost', 'lightning'] as const;
 type DamageType = (typeof EFFECT_DAMAGE_TYPES)[number];
 
-interface Ramp {
+export interface Ramp {
   readonly core: string;
   readonly rim: string;
   readonly shade: string;
@@ -30,7 +30,7 @@ const RAMPS: Readonly<Record<DamageType, Ramp>> = {
 // Player projectiles (atlas_weapons)
 // ---------------------------------------------------------------------------------------
 
-function orb(p: Palette, ramp: Ramp, frame: number): Canvas {
+export function orb(p: Palette, ramp: Ramp, frame: number): Canvas {
   const c = new Canvas(8, 8);
   c.ellipse(3.5, 3.5, 3, 3, p.index(ramp.shade));
   c.ellipse(3.5, 3.5, 2.4, 2.4, p.index(ramp.rim));
@@ -39,7 +39,7 @@ function orb(p: Palette, ramp: Ramp, frame: number): Canvas {
 }
 
 /** Elongated bolt flying to the right; rotate at runtime to the flight direction. */
-function bolt(p: Palette, ramp: Ramp, frame: number): Canvas {
+export function bolt(p: Palette, ramp: Ramp, frame: number): Canvas {
   const c = new Canvas(16, 8);
   for (let x = 1; x <= 13; x++) {
     const t = (x - 1) / 12;

@@ -1,6 +1,7 @@
 import type { RunSetup, RunSummary } from '../state/runState';
 import type { Settings } from '../state/settings';
 import type { EventEmitter, EventSubscriber, TypedEventBus } from './eventBus';
+import type { ActionBarSnapshot, HudSnapshot, LoadoutSnapshot, SoundCaption } from './hudEvents';
 import type {
   BeatInfo,
   BossBarSnapshot,
@@ -25,8 +26,11 @@ import type {
 
 export type GameSceneKey = 'boot' | 'preload' | 'game';
 
-/** Why the run is paused. Later milestones add e.g. 'altar'. */
-export type PauseReason = 'menu' | 'focus_lost' | 'level_up' | 'specialization';
+/**
+ * Why the run is paused (AUDIO 3.7 mixes per reason). `chest`: elite or relic
+ * chest offer (`LevelUpOffer.source`). Later milestones add e.g. 'altar'.
+ */
+export type PauseReason = 'menu' | 'focus_lost' | 'level_up' | 'specialization' | 'chest';
 
 export type GameErrorKind = 'startup' | 'asset_load' | 'scene' | 'webgl_context_lost';
 
@@ -45,17 +49,6 @@ export interface RunStartedPayload {
 
 export interface PausePayload {
   readonly reason: PauseReason;
-}
-
-/** Throttled HUD data (max. 10 Hz, only on change). New object per emit. */
-export interface HudSnapshot {
-  readonly health: number;
-  readonly maxHealth: number;
-  readonly level: number;
-  readonly xp: number;
-  readonly xpToNextLevel: number;
-  readonly elapsedSeconds: number;
-  readonly kills: number;
 }
 
 /** Debug/performance data (max. 2 Hz, only when debug or showFps is on). */
@@ -104,6 +97,13 @@ export interface GameToUiEvents {
   soundCuesEmitted: SoundCueBatch;
   /** The mute key was pressed in the run; the app toggles `audio.muted` (TA 17.3). */
   muteToggleRequested: void;
+  // M2 HUD (A5a, TA 17.8; payloads in hudEvents.ts)
+  /** Dash, class ability, ultimate: at run start and on change (never per frame). */
+  actionsUpdated: ActionBarSnapshot;
+  /** Equipped weapons, abilities, passives, relics: at run start and on change. */
+  loadoutUpdated: LoadoutSnapshot;
+  /** A captioned sound was triggered (only with `audio.soundCaptions`, rate-limited). */
+  soundCaptioned: SoundCaption;
 }
 
 /** React → Phaser: commands. */

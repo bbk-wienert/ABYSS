@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useReducer } from 'react';
 import { useGameCommands, useGameEvent } from '@/bridge';
 import { readDebugOptions } from '@/bridge/debugOptions';
 import { GameContainer } from '@/bridge/GameContainer';
@@ -8,8 +8,7 @@ import type { ErrorReport, ErrorSource } from '@/shared/errors';
 import type { GameErrorPayload } from '@/shared/events';
 import type { Settings } from '@/shared/state';
 import type { Result } from '@/shared/utils';
-import { Hud } from '@/ui/hud/Hud';
-import { PauseMenu } from '@/ui/overlays/PauseMenu';
+import { ContentContext } from '@/ui/content/contentContext';
 import { ErrorScreen } from '@/ui/screens/ErrorScreen';
 import { MainMenuScreen } from '@/ui/screens/MainMenuScreen';
 import { SettingsScreen } from '@/ui/screens/SettingsScreen';
@@ -24,9 +23,28 @@ export interface AppProps {
   errorReports?: ErrorReportChannel;
 }
 
-// M1: class and region are fixed; the character selection replaces this later.
-const M1_CLASS_ID: ClassId = 'warrior';
-const M1_REGION_ID: RegionId = 'lost_forest';
+// M2: only region 1, the region selection is skipped (UI O2).
+const M2_REGION_ID: RegionId = 'lost_forest';
+
+// Screens after the main menu load on demand (entry budget, TA 13.2). They are
+// preloaded once the game is ready, so the HUD is mounted before the first
+// `actionsUpdated` / `loadoutUpdated` of a run (those are sent only on change).
+const loadCharacterSelect = () => import('@/ui/screens/CharacterSelectScreen');
+const loadResult = () => import('@/ui/screens/ResultScreen');
+const loadHud = () => import('@/ui/hud/Hud');
+const loadRunOverlays = () => import('@/ui/overlays/RunOverlays');
+
+const CharacterSelectScreen = lazy(() =>
+  loadCharacterSelect().then((module) => ({ default: module.CharacterSelectScreen })),
+);
+const ResultScreen = lazy(() => loadResult().then((module) => ({ default: module.ResultScreen })));
+const Hud = lazy(() => loadHud().then((module) => ({ default: module.Hud })));
+const RunOverlays = lazy(() => loadRunOverlays().then((module) => ({ default: module.RunOverlays })));
+
+function preloadRunScreens(): void {
+  // A failed preload is retried by the lazy component, which reports to the ErrorBoundary.
+  Promise.all([loadCharacterSelect(), loadResult(), loadHud(), loadRunOverlays()]).catch(() => undefined);
+}
 
 export function App(props: AppProps) {
   return (
@@ -45,6 +63,11 @@ function AppShell({ content, errorReports }: AppProps) {
   }, []);
 
   useEffect(() => errorReports?.subscribe(reportFatal), [errorReports, reportFatal]);
+  useEffect(() => {
+    if (state.isGameReady) {
+      preloadRunScreens();
+    }
+  }, [state.isGameReady]);
 
   useGameEvent('loadProgress', ({ progress }) => {
     dispatch({ type: 'loadProgressed', progress });
@@ -52,14 +75,14 @@ function AppShell({ content, errorReports }: AppProps) {
   useGameEvent('gameReady', () => {
     dispatch({ type: 'gameReady' });
   });
-  useGameEvent('gamePaused', () => {
-    dispatch({ type: 'gamePaused' });
+  useGameEvent('gamePaused', ({ reason }) => {
+    dispatch({ type: 'gamePaused', reason });
   });
   useGameEvent('gameResumed', () => {
     dispatch({ type: 'gameResumed' });
   });
-  useGameEvent('runEnded', () => {
-    dispatch({ type: 'runEnded' });
+  useGameEvent('runEnded', (summary) => {
+    dispatch({ type: 'runEnded', summary });
   });
   useGameEvent('gameError', (payload) => {
     const report = gameErrorToReport(payload);
@@ -71,23 +94,30 @@ function AppShell({ content, errorReports }: AppProps) {
     }
   });
 
+  const handleSettingsChange = (next: Settings): void => {
+    dispatch({ type: 'settingsChanged', settings: next });
+    commands.emit('settingsChanged', next);
+  };
+
+  // TA 17.3: the game detects the mute key in a run; the app owns `audio.muted`.
+  useGameEvent('muteToggleRequested', () => {
+    const { settings } = state;
+    handleSettingsChange({ ...settings, audio: { ...settings.audio, muted: !settings.audio.muted } });
+  });
+
   if (state.screen === 'error' || !content.ok) {
     const report = state.error ?? (content.ok ? null : content.error);
     return report === null ? null : renderErrorScreen(report);
   }
 
-  const handleStartRun = (): void => {
-    if (state.screen !== 'mainMenu' || !state.isGameReady) {
+  const startRun = (classId: ClassId): void => {
+    if (!state.isGameReady) {
       return;
     }
-    commands.emit('startRun', { classId: M1_CLASS_ID, regionId: M1_REGION_ID, seed: createSeed() });
-    dispatch({ type: 'runStartRequested' });
+    commands.emit('startRun', { classId, regionId: M2_REGION_ID, seed: createSeed() });
+    dispatch({ type: 'runStartRequested', classId });
   };
-
-  const handleSettingsChange = (next: Settings): void => {
-    dispatch({ type: 'settingsChanged', settings: next });
-    commands.emit('settingsChanged', next);
-  };
+  const lastClass = state.lastClassId === null ? undefined : content.value.find('class', state.lastClassId);
 
   const showPerfStats = readDebugOptions().isEnabled || state.settings.display.showFps;
 
@@ -95,36 +125,65 @@ function AppShell({ content, errorReports }: AppProps) {
     <div className="app-stage">
       <GameContainer content={content.value} settings={state.settings} onError={reportFatal} />
       <div className="ui-layer">
-        {state.screen === 'mainMenu' && (
-          <MainMenuScreen
-            isGameReady={state.isGameReady}
-            loadProgress={state.loadProgress}
-            onStartRun={handleStartRun}
-            onOpenSettings={() => {
-              dispatch({ type: 'settingsOpened' });
-            }}
-          />
-        )}
-        {state.screen === 'settings' && (
-          <SettingsScreen
-            settings={state.settings}
-            onChange={handleSettingsChange}
-            onBack={() => {
-              dispatch({ type: 'settingsClosed' });
-            }}
-          />
-        )}
-        {state.screen === 'game' && <Hud showPerfStats={showPerfStats} />}
-        {state.screen === 'game' && state.isPaused && (
-          <PauseMenu
-            onResume={() => {
-              commands.emit('resumeGame');
-            }}
-            onAbandonRun={() => {
-              commands.emit('abandonRun');
-            }}
-          />
-        )}
+        <ContentContext value={content.value}>
+          <Suspense fallback={null}>
+            {state.screen === 'mainMenu' && (
+              <MainMenuScreen
+                isGameReady={state.isGameReady}
+                loadProgress={state.loadProgress}
+                onStartRun={() => {
+                  dispatch({ type: 'characterSelectOpened' });
+                }}
+                {...(lastClass === undefined
+                  ? {}
+                  : {
+                      quickRestartClassKey: lastClass.nameKey,
+                      onQuickRestart: () => {
+                        startRun(lastClass.id);
+                      },
+                    })}
+                onOpenSettings={() => {
+                  dispatch({ type: 'settingsOpened' });
+                }}
+              />
+            )}
+            {state.screen === 'characterSelect' && (
+              <CharacterSelectScreen
+                {...(state.lastClassId === null ? {} : { initialClassId: state.lastClassId })}
+                onStart={startRun}
+                onBack={() => {
+                  dispatch({ type: 'characterSelectClosed' });
+                }}
+              />
+            )}
+            {state.screen === 'result' && state.lastSummary !== null && (
+              <ResultScreen
+                summary={state.lastSummary}
+                onRetry={() => {
+                  if (state.lastSummary !== null) {
+                    startRun(state.lastSummary.setup.classId);
+                  }
+                }}
+                onMainMenu={() => {
+                  dispatch({ type: 'resultClosed' });
+                }}
+              />
+            )}
+            {state.screen === 'settings' && (
+              <SettingsScreen
+                settings={state.settings}
+                onChange={handleSettingsChange}
+                onBack={() => {
+                  dispatch({ type: 'settingsClosed' });
+                }}
+              />
+            )}
+            {state.screen === 'game' && (
+              <Hud showPerfStats={showPerfStats} isPaused={state.isPaused} isMuted={state.settings.audio.muted} />
+            )}
+            {state.screen === 'game' && <RunOverlays pauseReason={state.pauseReason} />}
+          </Suspense>
+        </ContentContext>
       </div>
     </div>
   );

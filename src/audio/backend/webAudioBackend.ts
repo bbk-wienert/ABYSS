@@ -1,9 +1,9 @@
 import { AUDIO_PATCH_BUS_IDS, AUDIO_USER_BUS_IDS, type AudioPatchBusId, type AudioUserBusId } from '@/shared/content';
-import { PATCH_BUS_ROUTING, STEAL_FADE, dbToGain } from '../mix';
+import { CONTROL_SMOOTHING, PATCH_BUS_ROUTING, STEAL_FADE, dbToGain } from '../mix';
 import type { CompiledPatch } from '../synth/synthTypes';
 import type { AudioBackend, BackendState, MusicGroup, VoiceHandle, VoiceStart } from './audioBackend';
 import { NOISE_SECONDS, fillImpulseResponse, fillNoise, saturationCurve } from './dsp';
-import { buildVoice, createGraphResources, type GraphResources } from './voiceGraph';
+import { buildVoice, createGraphResources, type GraphResources, type VoiceControls } from './voiceGraph';
 
 /*
  * Web Audio implementation of AudioBackend (AUDIO_DESIGN.md 8.2, 8.3, 8.8, 7.1).
@@ -157,7 +157,7 @@ class WebAudioBackend implements AudioBackend {
         }
       };
     }
-    return createHandle(voice.output, voice.sources);
+    return createHandle(voice.output, voice.sources, voice.controls);
   }
 
   createMusicGroup(bus: AudioPatchBusId): MusicGroup {
@@ -190,7 +190,7 @@ class WebAudioBackend implements AudioBackend {
       panner?.disconnect();
     };
     source.start(start.when);
-    return createHandle(output, [source]);
+    return createHandle(output, [source], null);
   }
 
   /** Renders baked patches one after another (AUDIO 8.8: small packets, never waits). */
@@ -252,23 +252,47 @@ class WebMusicGroup implements MusicGroup {
   }
 }
 
-function createHandle(output: GainNode, sources: readonly AudioScheduledSourceNode[]): VoiceHandle {
+function createHandle(
+  output: GainNode,
+  sources: readonly AudioScheduledSourceNode[],
+  controls: VoiceControls | null,
+): VoiceHandle {
   return {
     setGain(gain, when) {
       output.gain.setTargetAtTime(gain, when, 0.01);
     },
-    stop(when) {
+    stop(when, fade = STEAL_FADE) {
+      const length = Number.isFinite(fade) && fade > 0.005 ? fade : 0.005;
       // Firefox lacks cancelAndHoldAtTime (AUDIO 8.3): cancel + hold the current value.
       const param = output.gain;
       param.cancelScheduledValues(when);
       param.setValueAtTime(param.value, when);
-      param.linearRampToValueAtTime(0, when + STEAL_FADE);
+      param.linearRampToValueAtTime(0, when + length);
       for (const source of sources) {
         try {
-          source.stop(when + STEAL_FADE + 0.005);
+          source.stop(when + length + 0.005);
         } catch {
           // Already stopped.
         }
+      }
+    },
+    setPan(pan, when) {
+      controls?.panner?.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), when, CONTROL_SMOOTHING);
+    },
+    setControl(target, value, when) {
+      if (controls === null || !Number.isFinite(value)) {
+        return;
+      }
+      switch (target) {
+        case 'gain':
+          controls.gain?.gain.setTargetAtTime(Math.max(0, value), when, CONTROL_SMOOTHING);
+          break;
+        case 'pitch':
+          controls.pitch?.offset.setTargetAtTime(value, when, CONTROL_SMOOTHING);
+          break;
+        case 'filter':
+          controls.filter?.offset.setTargetAtTime(value, when, CONTROL_SMOOTHING);
+          break;
       }
     },
   };

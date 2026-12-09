@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ContentRegistry } from '@/shared/content';
 import { toErrorReport, type ErrorReport } from '@/shared/errors';
 import type { Settings } from '@/shared/state';
+import { acquireAudio, releaseAudio } from './audioHost';
 import { acquireGame, releaseGame } from './gameHost';
 
 export interface GameContainerProps {
@@ -15,6 +16,8 @@ export interface GameContainerProps {
 /**
  * Canvas host for the Phaser instance. Stays mounted for the whole app lifetime
  * (except on the error screen); unmounting destroys the game via the game host.
+ * It also holds the app-wide audio host (TA 17.3), which lives independently of the
+ * Phaser instance: separate reference count, created before the game chunk loads.
  */
 export function GameContainer({ content, settings, onError }: GameContainerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -26,6 +29,11 @@ export function GameContainer({ content, settings, onError }: GameContainerProps
     settingsRef.current = settings;
     onErrorRef.current = onError;
   });
+
+  useEffect(() => {
+    acquireAudio({ content, getSettings: () => settingsRef.current.audio });
+    return releaseAudio;
+  }, [content]);
 
   useEffect(() => {
     const parent = hostRef.current;

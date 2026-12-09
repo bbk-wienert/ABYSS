@@ -1,8 +1,9 @@
 import { DAMAGE_TYPES } from '../canon/combat';
 import { isEnemyKindTag, type Tag } from '../canon/tags';
+import { CONTENT_KINDS, definitionsOf, type ContentBundle } from './contentBundle';
 import type { DamageShare } from './effects';
 import { parseSoundRef } from './ids';
-import { checkNumber, checkOneOf, type IssueCollector } from './validation';
+import { checkNumber, checkOneOf, isOneOf, type IssueCollector } from './validation';
 
 /** Small rules shared by the effect and M2 content validation. */
 
@@ -20,6 +21,17 @@ export function findById<T extends { readonly id: string }>(
 /** Like findById, for references that only need to exist. */
 export function hasId(definitions: readonly { readonly id: string }[], id: unknown): boolean {
   return findById(definitions, id) !== undefined;
+}
+
+/** True if `ref` is a `kind:id` reference to an existing definition of the bundle. */
+export function hasDefinition(bundle: ContentBundle, ref: string): boolean {
+  const separator = ref.indexOf(':');
+  const kind = ref.slice(0, separator);
+  const id = ref.slice(separator + 1);
+  if (separator < 0 || !isOneOf(CONTENT_KINDS, kind)) {
+    return false;
+  }
+  return hasId(definitionsOf(bundle, kind), id);
 }
 
 const SHARE_SUM_TOLERANCE = 1e-6;

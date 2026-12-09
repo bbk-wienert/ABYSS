@@ -1,0 +1,736 @@
+/*
+ * ABYSS – M2-Teile: Charakterauswahl, Ergebnis, HUD-Aktionen und -Slots, Bossleiste,
+ * Untertitel, Level-up- und Spezialisierungsdialog (UI_UX 8.6, 8.11, 8.17, 9, 10).
+ * Nur Token-Variablen aus tokens.css, keine Hex-Werte. Form vor Farbe (UI_UX 5.2).
+ */
+
+/* ------------------------------------------------------------------ */
+/* Bausteine                                                           */
+/* ------------------------------------------------------------------ */
+.muted {
+  color: var(--color-ui-text-muted);
+}
+
+.title {
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  letter-spacing: var(--font-tracking-caps);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.panel {
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-panel);
+}
+
+.glyph {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2em;
+  height: 2em;
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  border: var(--border-thin) solid currentColor;
+  color: var(--color-ui-text-accent);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+}
+
+.tabs__tab:focus,
+.select__class:focus,
+.card:focus {
+  outline: var(--border-focus) solid var(--color-ui-focus);
+  outline-offset: calc(2 * var(--dp));
+}
+
+/* Reiter (UI_UX 5.3): Auswahl über Unterstrich und Gewicht, nicht nur Farbe */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-bottom: var(--border-thin) solid var(--color-ui-line-inner);
+}
+
+.tabs__list {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tabs__tab {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-focus) solid transparent;
+  color: var(--color-ui-text-secondary);
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--color-ui-ornament);
+  color: var(--color-ui-text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.tabs__badge {
+  margin-left: var(--space-2);
+  color: var(--color-ui-text-muted);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.facts__row {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) 3fr;
+  gap: var(--space-4);
+}
+
+.facts dt {
+  color: var(--color-ui-text-muted);
+}
+
+.facts__note {
+  display: block;
+  color: var(--color-ui-text-secondary);
+}
+
+.pips {
+  display: inline-flex;
+  gap: calc(2 * var(--dp));
+}
+
+.pip {
+  width: calc(7 * var(--dp));
+  height: calc(7 * var(--dp));
+  border: var(--border-thin) solid var(--color-ui-text-secondary);
+  border-radius: 50%;
+}
+
+.pip.is-on {
+  background: var(--color-ui-text-secondary);
+}
+
+/* Neue Stufe: Raute statt Kreis */
+.pip.is-new {
+  border-radius: 0;
+  rotate: 45deg;
+  background: var(--color-ui-text-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Charakterauswahl (UI_UX 8.6) und Ergebnis (8.17)                    */
+/* ------------------------------------------------------------------ */
+.select,
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.select__grid {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.select__class {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  background: var(--color-ui-surface);
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select__class[aria-checked='true'] {
+  border: var(--border-focus) double var(--color-ui-ornament);
+}
+
+.select__detail {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.select__head {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.portrait {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(160 * var(--dp));
+  aspect-ratio: 3 / 4;
+  border: var(--border-thin) solid var(--color-ui-ornament);
+  background: radial-gradient(var(--color-base-violet-800), var(--color-ui-bg));
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+}
+
+.select__head .title {
+  font-size: var(--font-size-lg);
+}
+
+.result__head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.damage {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.damage__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 3fr 4em;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar {
+  height: calc(10 * var(--dp));
+  background: var(--color-bar-track);
+  border: var(--border-thin) solid var(--color-bar-border);
+}
+
+.bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-ui-ornament);
+  transform-origin: left center;
+}
+
+/* ------------------------------------------------------------------ */
+/* HUD-Zonen unten (UI_UX 9.4 K, L, M, N) über der XP-Leiste            */
+/* ------------------------------------------------------------------ */
+.hud-zone--bottom-left,
+.hud-zone--bottom-center,
+.hud-zone--bottom-right {
+  bottom: calc(var(--hud-safe-margin) + calc(40 * var(--dp)));
+  align-items: flex-end;
+}
+
+.hud-zone--bottom-left {
+  left: var(--hud-safe-margin);
+}
+
+.hud-zone--bottom-right {
+  right: var(--hud-safe-margin);
+}
+
+.hud-zone--bottom-center {
+  left: 50%;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+}
+
+.hud-zone--top-center {
+  flex-direction: column;
+}
+
+.hud-actions,
+.hud-loadout,
+.hud-resource {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-ui-scrim);
+}
+
+.hud-loadout {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hud-skill {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  opacity: 0.75;
+}
+
+.hud-skill.is-ready,
+.hud-skill.is-active {
+  opacity: 1;
+}
+
+.hud-skill__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--dp));
+  height: calc(56 * var(--dp));
+  overflow: hidden;
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  background: var(--color-ui-surface);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.is-ready > .hud-skill__icon {
+  border-color: var(--color-ui-ornament-hover);
+}
+
+/* Zu wenig Ressource: gestrichelter Rahmen (Form statt Farbe) */
+.is-starved > .hud-skill__icon {
+  border-style: dashed;
+}
+
+.is-locked > .hud-skill__icon {
+  border-style: double;
+  border-width: var(--border-focus);
+}
+
+.hud-skill__count {
+  position: absolute;
+  color: var(--color-ui-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  text-shadow: 0 0 calc(4 * var(--dp)) var(--color-base-void);
+}
+
+.hud-skill__meta {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.lock {
+  position: absolute;
+  inset: 20%;
+  width: 60%;
+  height: 60%;
+  opacity: 0.6;
+}
+
+/* Funkenring der Ultimate: füllt sich über --fill (0–1) */
+.ring {
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--color-ui-surface) 82%, transparent 84%),
+    conic-gradient(var(--color-resource-spark) calc(var(--fill, 0) * 360deg), var(--color-bar-track) 0);
+}
+
+/* Abklingzeit-Wischer (UI_UX 9.5.4): Dauer und Startpunkt setzt TimerWipe */
+.wipe {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ui-scrim);
+  transform-origin: bottom;
+  animation: hud-wipe linear forwards;
+  pointer-events: none;
+}
+
+.is-paused .wipe {
+  animation-play-state: paused;
+}
+
+@keyframes hud-wipe {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+/* Einmaliger Lichtrand bei Bereitschaft, kein Dauerpuls */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border: var(--border-focus) solid var(--color-ui-focus);
+  border-radius: inherit;
+  opacity: 0;
+  animation: hud-flash var(--motion-flash) var(--motion-ease-out);
+}
+
+@keyframes hud-flash {
+  30% {
+    opacity: 1;
+  }
+}
+
+/* Pfadressource (UI_UX 9.5.1) */
+.hud-resource {
+  align-items: center;
+}
+
+.hud-bar--resource {
+  width: calc(280 * var(--dp));
+  height: calc(14 * var(--dp));
+}
+
+.hud-bar--resource .hud-bar__fill {
+  background: var(--color-base-blue-400);
+}
+
+.hud-resource--resolve .hud-bar__fill {
+  background: var(--color-base-rust-300);
+}
+
+.hud-resource--resonance .hud-bar__fill {
+  background: var(--color-base-violet-300);
+}
+
+.hud-bar__ticks--4 {
+  background: repeating-linear-gradient(to right, transparent 0 calc(25% - var(--border-thin)), var(--color-bar-tick) 0 25%);
+}
+
+.hud-bar__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--border-focus);
+  background: var(--color-ui-text-primary);
+}
+
+.hud-bar__mark.is-broken {
+  background: none;
+  border-left: var(--border-thin) dashed var(--color-ui-text-muted);
+}
+
+.seals {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.seal {
+  padding: 0 var(--space-1);
+  border: var(--border-thin) dashed var(--color-ui-text-muted);
+  color: var(--color-ui-text-muted);
+}
+
+.seal.is-lit {
+  border-style: solid;
+  color: var(--color-ui-text-primary);
+}
+
+.hud-decay,
+.hud-hint {
+  color: var(--color-ui-text-secondary);
+}
+
+/* Spielerzustände (UI_UX 9.5.5): Zähler rund, Modus eckig, Buff Raute-Kante, negativ gezackt */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  overflow: hidden;
+  padding: 0 var(--space-2);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  border-radius: 1em;
+  background: var(--color-ui-surface);
+}
+
+.chip--mode {
+  border-radius: 0;
+}
+
+.chip--buff {
+  border-radius: 0;
+  clip-path: polygon(0.5em 0, calc(100% - 0.5em) 0, 100% 50%, calc(100% - 0.5em) 100%, 0.5em 100%, 0 50%);
+  padding: 0 var(--space-3);
+}
+
+.chip.is-jagged,
+.card.is-jagged {
+  border-style: dashed;
+  border-color: var(--color-ui-danger-line);
+}
+
+/* Slots (UI_UX 9.4 K/N, Build-Leiste 10.3) */
+.slots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--dp));
+  height: calc(40 * var(--dp));
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  background: var(--color-ui-surface);
+  font-family: var(--font-display);
+}
+
+.slot .pips {
+  position: absolute;
+  bottom: calc(2 * var(--dp));
+}
+
+.slot .pip {
+  width: calc(4 * var(--dp));
+  height: calc(4 * var(--dp));
+}
+
+.slot.is-empty {
+  border-style: dashed;
+  background: none;
+}
+
+.slot.is-evolution {
+  border: var(--border-focus) double var(--color-ui-text-accent);
+}
+
+.slot__badge {
+  position: absolute;
+  top: calc(-8 * var(--dp));
+  right: calc(-6 * var(--dp));
+  color: var(--color-ui-text-accent);
+}
+
+.slot__badge--wait {
+  left: calc(-6 * var(--dp));
+  right: auto;
+  color: var(--color-ui-text-primary);
+}
+
+.slot.is-target {
+  outline: var(--border-focus) solid var(--color-ui-focus);
+}
+
+.slot.is-new {
+  animation: hud-pulse var(--motion-slow) 2;
+}
+
+/* Bossleiste (UI_UX 9.7) */
+.boss {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-ui-scrim);
+}
+
+.boss__name {
+  color: var(--color-ui-text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+}
+
+.hud-bar--boss {
+  width: calc(720 * var(--dp));
+  height: calc(18 * var(--dp));
+}
+
+.hud-bar--boss .hud-bar__fill {
+  background: var(--color-resource-health);
+}
+
+.boss__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hud-bar--stagger {
+  width: calc(240 * var(--dp));
+  height: calc(6 * var(--dp));
+}
+
+.hud-bar--stagger .hud-bar__fill {
+  background: var(--color-ui-text-secondary);
+}
+
+.hud-bar--stagger.is-full {
+  border-color: var(--color-ui-text-primary);
+}
+
+/* Untertitel (AUDIO 9.2): unteres Band über den Aktionen */
+.captions {
+  position: absolute;
+  bottom: calc(var(--hud-safe-margin) + calc(200 * var(--dp)));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  translate: -50% 0;
+}
+
+.captions li {
+  padding: 0 var(--space-2);
+  background: var(--color-ui-pause-scrim);
+  color: var(--color-ui-text-primary);
+  font-size: var(--font-size-sm);
+}
+
+/* ------------------------------------------------------------------ */
+/* Pflichtdialoge (UI_UX 10, 8.11)                                     */
+/* ------------------------------------------------------------------ */
+.overlay--dialog {
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: var(--color-ui-scrim);
+}
+
+.dialog {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, calc(1280 * var(--dp)));
+  padding: var(--space-6);
+  border: var(--border-thin) solid var(--color-ui-ornament);
+  background: var(--color-ui-panel);
+}
+
+.dialog__head,
+.dialog__body {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow: hidden;
+  min-height: calc(320 * var(--dp));
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-ui-line-inner);
+  background: var(--color-ui-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:focus {
+  border-color: var(--color-ui-ornament-hover);
+}
+
+/* Eingabesperre (UI_UX 6.3): sichtbar gedämpft */
+.is-locked .card,
+.card.is-locked {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.card--evolution {
+  border: var(--border-focus) double var(--color-ui-text-accent);
+}
+
+.card--fallback {
+  border-style: dashed;
+}
+
+.card__head,
+.card__title,
+.card__rarity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.card__kind {
+  color: var(--color-ui-text-muted);
+  text-transform: uppercase;
+}
+
+.card__head .badge {
+  margin-left: auto;
+}
+
+.card__title .title {
+  font-size: var(--font-size-lg);
+}
+
+.card__rarity,
+.card__slot {
+  color: var(--color-ui-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.notches {
+  color: var(--color-ui-text-accent);
+  letter-spacing: 0.2em;
+}
+
+.card__recipe {
+  color: var(--color-ui-text-accent);
+}
+
+.card__text {
+  flex: 1;
+  color: var(--color-ui-text-secondary);
+}
+
+.build {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-thin) solid var(--color-ui-line-inner);
+}
+
+/* Halten zum Bestätigen (UI_UX 6.4): Füllbalken über --hold-duration */
+.hold {
+  position: relative;
+  overflow: hidden;
+}
+
+.hold__fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--border-focus);
+  background: var(--color-ui-focus);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.is-holding .hold__fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-duration) linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .slot.is-new {
+    animation: none;
+  }
+}

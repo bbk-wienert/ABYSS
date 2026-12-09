@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from 'react';
 
 /** Marks elements that take part in arrow-key navigation inside a container. */
@@ -10,15 +10,17 @@ const FOCUSABLE_SELECTOR =
 /**
  * Vertical menu navigation (UI_UX_GUIDELINES.md 6.1): ArrowUp/ArrowDown and the
  * physical W/S keys move the focus between `[data-nav-item]` elements (wrapping),
- * Home/End jump to the ends. ArrowUp/Down are taken away from range inputs on
+ * Home/End jump to the ends; with `horizontal` also ←/→ and A/D. ArrowUp/Down are taken away from range inputs on
  * purpose: ←/→ change values, ↑/↓ move the selection.
  */
-export function useArrowNavigation(): (event: ReactKeyboardEvent<HTMLElement>) => void {
+export function useArrowNavigation(
+  horizontal = false,
+): (event: ReactKeyboardEvent<HTMLElement>) => void {
   return useCallback((event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    const step = getNavigationStep(event.code, event.key);
+    const step = getNavigationStep(event.code, event.key) ?? (horizontal ? getHorizontalStep(event.code) : null);
     if (step === null) {
       return;
     }
@@ -33,7 +35,7 @@ export function useArrowNavigation(): (event: ReactKeyboardEvent<HTMLElement>) =
     const currentIndex = items.findIndex((item) => item === active || item.contains(active));
     const nextIndex = resolveNextIndex(step, currentIndex, items.length);
     items[nextIndex]?.focus();
-  }, []);
+  }, [horizontal]);
 }
 
 type NavigationStep = 'next' | 'previous' | 'first' | 'last';
@@ -52,6 +54,14 @@ function getNavigationStep(code: string, key: string): NavigationStep | null {
     return 'last';
   }
   return null;
+}
+
+/** ←/→ and A/D for rows of actions (only where ←/→ do not change values). */
+function getHorizontalStep(code: string): NavigationStep | null {
+  if (code === 'ArrowRight' || code === 'KeyD') {
+    return 'next';
+  }
+  return code === 'ArrowLeft' || code === 'KeyA' ? 'previous' : null;
 }
 
 function resolveNextIndex(step: NavigationStep, currentIndex: number, count: number): number {
@@ -119,4 +129,30 @@ export function useFocusTrap(): (event: ReactKeyboardEvent<HTMLElement>) => void
       first.focus();
     }
   }, []);
+}
+
+/**
+ * Dialog input lock (UI_UX_GUIDELINES.md 6.3): `true` for `lockMs` after mount.
+ * Remount (React `key`) restarts it, e.g. for the next offer of a chain.
+ */
+export function useInputLock(lockMs: number): boolean {
+  const [isLocked, setIsLocked] = useState(lockMs > 0);
+  useEffect(() => {
+    if (lockMs <= 0) {
+      return undefined;
+    }
+    const handle = window.setTimeout(() => {
+      setIsLocked(false);
+    }, lockMs);
+    return () => {
+      window.clearTimeout(handle);
+    };
+  }, [lockMs]);
+  return isLocked;
+}
+
+/** Digit 1–9 of a key event (top row or numpad), else `null`. */
+export function digitOf(event: { readonly code: string }): number | null {
+  const match = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
+  return match?.[1] === undefined ? null : Number(match[1]);
 }

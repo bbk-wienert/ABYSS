@@ -515,7 +515,7 @@ Layout wie 8.6, mit „Freischalten“ statt „Weiter“.
 
 **Vorschau-Regeln:**
 - Die Figur läuft im Leerlauf und führt im Wechsel Startwaffe, Klassenfähigkeit und Ultimate vor (je 2–3 s, Schleife). Quelle (Phaser-Miniszene oder vorgerenderte Animation) ist eine technische Frage ohne Projektinhaber (DECISIONS UI O10, Abschnitt 6: software-architect, art-director, ui-ux-designer). Bis zur Klärung [M2]: statisches Porträt.
-- Startwaffen sind reguläre Waffen aus `WEAPON_SYSTEM.md` (Kanon 8.18-1, DR C01); die Vorschau zeigt Name und Familie aus den Waffendaten (MVP: `ashen_longsword`, `cinder_staff`, `tristorm_blade`).
+- Startwaffen sind reguläre Waffen aus `WEAPON_SYSTEM.md` (Kanon 8.18-1, DR C01); die Vorschau zeigt Name und Familie aus den Waffendaten (M2-Daten: `veteran_longsword`, `triad_staff`, `spellsteel_edge`).
 - Attributbalken zeigen nur Abweichungen vom Grundwert (Kanon 8.3), z. B. „Max. Leben 120 (+20)“. Werte ohne Abweichung erscheinen nicht.
 - Rollen-Kurzinfo: Komplexität 1–3 Punkte aus dem Datenfeld `complexity`, damit Einsteiger einfache Klassen erkennen (K8 angenommen, DR 3.7; Feld liegt bei `CLASS_SYSTEM.md`).
 - Pfadregel als Einzeiler unter dem Pfad-Reiter, z. B. Steel: „Rein physisch, keine aktive Magie.“
@@ -1309,7 +1309,7 @@ Alle Einstellungen werden **sofort** wirksam und **sofort** gespeichert (Skill `
 | `auto_aim` (Kanon) | Auto-Zielen für `cursor`-Waffen | an/aus (Kanon 2.3) | aus | M2 |
 | `auto_pause_on_blur` (Kanon) | Pause bei Fokusverlust | an/aus (Kanon 2.4) | an | M2 |
 | `show_lore_cards` | Lore-Tafeln zeigen | an/aus | an | M2 |
-| `damage_numbers` | Schadenszahlen | an · reduziert (nur Krit und große Treffer) · aus | **an** (entschieden – siehe DECISIONS Z4) | M2 |
+| `damage_numbers` | Schadenszahlen | an · reduziert (nur Krit und große Treffer) · aus – bleibt **dreistufig**; ein gespeicherter Wahrheitswert aus dem bisherigen Code wird migriert (an → an, aus → aus) | **an** (entschieden – siehe DECISIONS Z4) | M2 |
 | `boss_health_numbers` | Bosslebenszahl | an/aus | aus | M2 |
 | `achievement_toasts_in_run` | Achievements im Run anzeigen | an/aus | aus (DECISIONS UI O5) | nach v1 |
 | `show_fps` | FPS anzeigen | an/aus | aus | M1 (vorhanden) |
@@ -1324,7 +1324,7 @@ Eine Option **„Spieltempo“** gibt es in v1 **nicht** (entschieden – siehe 
 |---|---|---|---|---|
 | `fullscreen` | Vollbild | an/aus | aus | M2 |
 | `scale_mode` | Bildskalierung | scharf (ganzzahlig, dunkler Rand) · Bildschirm füllen (DECISIONS ART A3) | scharf | M2 |
-| `render_quality` | Darstellungsqualität | niedrig · mittel · hoch (Stufen: performance-engineer, art-director; DECISIONS PERF O7) | mittel | M2 |
+| `render_quality` | Darstellungsqualität | **Automatisch · 1× · 2× · 3× · 4×** – Obergrenze für den Bildpuffer-Faktor `k` (`TECHNICAL_ARCHITECTURE.md` 17.1, DECISIONS PERF O7). Automatisch = k ≤ 4; eine Zahl deckelt k niedriger. Der Rest wird ganzzahlig vergrößert, die Sichtfläche 1920 × 1080 u ändert sich nie. Hinweistext: „Niedriger = schneller, Licht und Effekte gröber.“ | **Automatisch** | M2 |
 | `particle_density` | Partikeldichte | niedrig · mittel · hoch | hoch | M2 |
 | `screen_shake` | Bildschirmwackeln | 0–100 % | **70 %** (DECISIONS COMBAT C7, Playtest) | M2 |
 | `hud_scale` | HUD-Skalierung | 80–150 % | 100 % | M2 |
@@ -1637,3 +1637,4 @@ Gemeldet an den Project Director zur Weitergabe an den Game Designer (Kanon 8.17
 | 2026-12-02 | Offene Fragen (19): O1–O16 als entschieden bzw. technisch markiert; Abnahmekriterien (16) ergänzt | DECISIONS Abschnitt 2, 4, 5, 6 |
 | 2026-12-03 | Madness-Alternative „Bleierne Glieder“ (−35 % Tempo und Ausweichen 4 s gesperrt) in 9.5.3, 9.5.4, 9.5.5 und 12.4 übernommen (HUD-Text, gesperrte Dash-Anzeige, `madness_episode`); Waffen- und Fähigkeitskarten ohne Seltenheitsrahmen, neutraler Typrahmen (5.2, 10.2) | `CORRUPTION_SYSTEM.md` 6.3.1; `ART_DIRECTION.md` 8.2; DECISIONS Q12, Q14 |
 | 2026-12-04 | Ausweichsperren auf höchstens 3 s angeglichen: Black Covenant 3 s (Heilsperre bleibt 4 s), „Bleierne Glieder“ 3 s innerhalb der 4-s-Wahnphase (9.5.3, 9.5.4, 12.4); K9 (`mute`, `hit_stop`, `subtitle_key`) als angenommen markiert | Abschlussrunde (project-director); COMBAT 12.4, CORRUPTION 6.3.1 |
+| 2026-12-06 | 12.2: `render_quality` mit den Werten Automatisch · 1× · 2× · 3× · 4× (Deckel für k), Standard Automatisch (k ≤ 4); 12.1: `damage_numbers` bleibt dreistufig, Migration eines alten Wahrheitswerts | Umsetzung M2 (TA 17.1, `src/shared/state/settings.ts`), MILESTONE_2_PLAN Doku-Nachträge; DECISIONS PERF O7, Z4 |

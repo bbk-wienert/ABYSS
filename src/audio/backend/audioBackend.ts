@@ -1,5 +1,5 @@
 import type { AudioPatchBusId, AudioUserBusId } from '@/shared/content';
-import type { CompiledPatch } from '../synth/synthTypes';
+import type { CompiledPatch, LiveControls, LiveTarget } from '../synth/synthTypes';
 
 /*
  * AudioBackend (TA 17.3, AUDIO 8.1): the only place that touches Web Audio.
@@ -28,13 +28,28 @@ export interface VoiceStart {
   readonly pan: number;
   /** Route into a music group (cross-fades) instead of the patch bus. */
   readonly group: MusicGroup | null;
+  /**
+   * One-shots with a duration input: factor on all envelope, glide and sweep
+   * times and on the length (requested length / patch duration). Default 1.
+   */
+  readonly timeScale?: number;
+  /**
+   * Loops: initial values of the live targets. Set → the voice gets a panner
+   * and control nodes for the targets its patch uses, so `setPan`/`setControl`
+   * work. Missing → a static voice (both calls are no-ops).
+   */
+  readonly controls?: Readonly<LiveControls> | null;
 }
 
 export interface VoiceHandle {
   /** Smoothly changes the output gain (aggregation). */
   setGain(gain: number, when: number): void;
-  /** Fades out in ~15 ms from `when` and frees the nodes. */
-  stop(when: number): void;
+  /** Fades out from `when` over `fade` s (default ~15 ms, AUDIO 8.3) and frees the nodes. */
+  stop(when: number, fade?: number): void;
+  /** Smoothly moves the panner (controlled voices only). */
+  setPan(pan: number, when: number): void;
+  /** Smoothly sets a live target (controlled voices only; AUDIO 8.10 `setTargetAtTime`). */
+  setControl(target: LiveTarget, value: number, when: number): void;
 }
 
 /** Gain stage for one music piece (fade-in/out on start/stop, AUDIO 3.6). */

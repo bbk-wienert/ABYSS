@@ -1,4 +1,10 @@
-import type { GameSideBus, PauseReason, Unsubscribe } from '@/shared/events';
+import type {
+  GameSideBus,
+  LevelUpChosenPayload,
+  PauseReason,
+  SpecializationChosenPayload,
+  Unsubscribe,
+} from '@/shared/events';
 import type { RunSetup, Settings } from '@/shared/state';
 import type { RunPhase } from './gameContext';
 
@@ -15,6 +21,18 @@ export interface RunController {
   resumeRun(): void;
   abandonRun(): void;
   applySettings(settings: Settings): void;
+  /**
+   * False while the pause belongs to the game itself: an open level-up,
+   * chest or specialization dialog (the game resumes after the answer) or a
+   * lost WebGL context (TA 11.2).
+   */
+  canResume(): boolean;
+  /** A level-up or chest dialog is waiting for `levelUpChosen`. */
+  hasOpenOffer(): boolean;
+  /** A specialization dialog is waiting for `specializationChosen`. */
+  hasOpenSpecialization(): boolean;
+  chooseLevelUp(answer: LevelUpChosenPayload): void;
+  chooseSpecialization(answer: SpecializationChosenPayload): void;
 }
 
 export type WarnFn = (message: string) => void;
@@ -50,11 +68,25 @@ export function startCommandRouter(
       controller.pauseRun(reason);
     }),
     bus.on('resumeGame', () => {
-      if (controller.getPhase() !== 'paused') {
+      if (controller.getPhase() !== 'paused' || !controller.canResume()) {
         ignore('resumeGame');
         return;
       }
       controller.resumeRun();
+    }),
+    bus.on('levelUpChosen', (answer) => {
+      if (controller.getPhase() !== 'paused' || !controller.hasOpenOffer()) {
+        ignore('levelUpChosen');
+        return;
+      }
+      controller.chooseLevelUp(answer);
+    }),
+    bus.on('specializationChosen', (answer) => {
+      if (controller.getPhase() !== 'paused' || !controller.hasOpenSpecialization()) {
+        ignore('specializationChosen');
+        return;
+      }
+      controller.chooseSpecialization(answer);
     }),
     bus.on('abandonRun', () => {
       if (controller.getPhase() === 'idle') {

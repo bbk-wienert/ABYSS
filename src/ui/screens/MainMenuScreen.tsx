@@ -2,14 +2,18 @@ import { useId, useRef } from 'react';
 import { Button } from '../components/Button';
 import { useArrowNavigation, useInitialFocus } from '../components/keyboard';
 import { toPercent } from '../text/format';
-import { formatText, uiText } from '../text/uiText';
+import { formatText, lookupText, uiText } from '../text/uiText';
 
 export interface MainMenuScreenProps {
   readonly isGameReady: boolean;
   /** 0–1 */
   readonly loadProgress: number;
+  /** "Aufbrechen": opens the character selection. */
   onStartRun(): void;
   onOpenSettings(): void;
+  /** Name key of the last played class; with `onQuickRestart` shows "Erneut aufbrechen" (UI 7.3, 1 click). */
+  readonly quickRestartClassKey?: string;
+  onQuickRestart?(): void;
 }
 
 const text = uiText.mainMenu;
@@ -26,7 +30,8 @@ const ignorePress = (): void => {
 };
 
 /**
- * Main menu (`screen.main_menu`, UI_UX_GUIDELINES.md 8.2), reduced for M1.
+ * Main menu (`screen.main_menu`, UI_UX_GUIDELINES.md 8.2): "Aufbrechen" opens the
+ * character selection, "Erneut aufbrechen" (after a run) starts the last class directly.
  * Main action "Aufbrechen" is focused on open and stays disabled until the game
  * has finished loading (TECHNICAL_ARCHITECTURE.md 8.1).
  */
@@ -35,6 +40,8 @@ export function MainMenuScreen({
   loadProgress,
   onStartRun,
   onOpenSettings,
+  quickRestartClassKey,
+  onQuickRestart,
 }: MainMenuScreenProps) {
   const startRef = useRef<HTMLButtonElement>(null);
   const statusId = useId();
@@ -71,6 +78,23 @@ export function MainMenuScreen({
                 {text.embark}
               </Button>
             </li>
+            {quickRestartClassKey === undefined || onQuickRestart === undefined ? null : (
+              <li>
+                <Button
+                  data-nav-item=""
+                  variant="menu"
+                  isDisabled={!isGameReady}
+                  trailing={
+                    <span className="menu-list__locked">
+                      {formatText(text.quickRestartHint, { className: lookupText(quickRestartClassKey) ?? quickRestartClassKey })}
+                    </span>
+                  }
+                  onPress={onQuickRestart}
+                >
+                  {text.quickRestart}
+                </Button>
+              </li>
+            )}
             {LOCKED_ENTRIES.map((entry) => (
               <li key={entry.id}>
                 <Button

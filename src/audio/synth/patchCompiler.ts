@@ -4,9 +4,12 @@ import { POOL_OF_BUS, dbToGain, priorityRank } from '../mix';
 import {
   FILTER_TYPES,
   LFO_TARGETS,
+  LIVE_TARGETS,
   NOISE_COLORS,
   OSC_WAVES,
   type CompiledPatch,
+  type DurationInput,
+  type LiveInput,
   type PitchLadder,
   type SynthEnvelope,
   type SynthFilter,
@@ -31,6 +34,7 @@ export interface CompileResult {
 }
 
 const MAX_VARIANTS = 8;
+const KNOWN_PARAMS = new Set(['ladder', 'keyTracked', 'duration', 'inputs']);
 
 export function compilePatch(def: SoundPatchDef): CompileResult {
   const issues: string[] = [];
@@ -46,6 +50,8 @@ export function compilePatch(def: SoundPatchDef): CompileResult {
   const params = def.params ?? {};
   const release = Math.max(0, ...(variants[0] ?? []).map((layer) => layer.amp.r));
   const loop = def.loop === true;
+  const durationInput = reader.durationInput(params['duration']);
+  const inputs = reader.inputs(params['inputs']);
   const patch: CompiledPatch = {
     id: def.id,
     ref: `sound:${def.id}`,
@@ -53,7 +59,7 @@ export function compilePatch(def: SoundPatchDef): CompileResult {
     bus: def.bus,
     pool: POOL_OF_BUS[def.bus],
     rank: priorityRank(def.priority),
-    live: def.render === 'live' || loop,
+    live: def.render === 'live' || loop || durationInput !== null,
     loop,
     duration: loop ? release : (def.duration ?? release),
     release,
@@ -71,12 +77,23 @@ export function compilePatch(def: SoundPatchDef): CompileResult {
     ladder: reader.ladder(params['ladder']),
     keyTracked: params['keyTracked'] === true,
     instrument,
+    inputs: loop ? inputs : [],
+    durationInput: loop ? null : durationInput,
   };
   if (instrument && !loop) {
     issues.push(`sound[${def.id}]: instruments must be loops (sustain until note-off)`);
   }
+  if (loop && durationInput !== null) {
+    issues.push(`sound[${def.id}].params.duration: loops have no duration input (stopLoop ends them)`);
+  }
+  if (!loop && inputs.length > 0) {
+    issues.push(`sound[${def.id}].params.inputs: live inputs are for loops only`);
+  }
+  if (durationInput !== null && def.render !== 'live') {
+    issues.push(`sound[${def.id}].params.duration: needs render 'live' (a baked buffer cannot stretch)`);
+  }
   for (const key of Object.keys(params)) {
-    if (key !== 'ladder' && key !== 'keyTracked') {
+    if (!KNOWN_PARAMS.has(key)) {
       issues.push(`sound[${def.id}].params.${key}: unknown parameter`);
     }
   }
@@ -348,6 +365,67 @@ function createReader(issues: string[], base: string) {
         case 'reverbSend':
           return { kind, amount: num(raw, 'amount', path, 0.2, { min: 0, max: 1 }) };
       }
+    },
+    /** `params.duration: { min, max }` (s, real time). */
+    durationInput(value: RecipeValue | undefined): DurationInput | null {
+      const raw = obj(value, 'params.duration');
+      if (raw === null) {
+        return null;
+      }
+      const min = num(raw, 'min', 'params.duration', 0.1, { min: 0.01, max: 60 });
+      const max = num(raw, 'max', 'params.duration', 10, { min: 0.01, max: 60 });
+      if (max < min) {
+        issue('params.duration', 'max must be ≥ min');
+      }
+      return { min, max: Math.max(min, max) };
+    },
+    /** `params.inputs: { <name>: { target, in: [min, max], out: [min, max], initial? } }`. */
+    inputs(value: RecipeValue | undefined): LiveInput[] {
+      const raw = obj(value, 'params.inputs');
+      if (raw === null) {
+        return [];
+      }
+      const result: LiveInput[] = [];
+      for (const [name, entry] of Object.entries(raw)) {
+        const path = `params.inputs.${name}`;
+        const input = obj(entry, path) ?? {};
+        const range = (key: 'in' | 'out', fallback: readonly [number, number]): readonly [number, number] => {
+          const list = input[key];
+          if (
+            Array.isArray(list) &&
+            list.length === 2 &&
+            list.every((item): item is number => typeof item === 'number' && Number.isFinite(item))
+          ) {
+            return [list[0] as number, list[1] as number];
+          }
+          if (list !== undefined) {
+            issue(`${path}.${key}`, 'expected [min, max]');
+          }
+          return fallback;
+        };
+        const target = oneOf(input, 'target', path, LIVE_TARGETS, 'gain');
+        const [inMin, inMax] = range('in', [0, 1]);
+        const [outMin, outMax] = range('out', target === 'gain' ? [1, 1] : [0, 0]);
+        if (inMax <= inMin) {
+          issue(`${path}.in`, 'max must be > min');
+        }
+        if (target === 'gain' && (outMin < 0 || outMax < 0 || outMin > 4 || outMax > 4)) {
+          issue(`${path}.out`, 'gain factors must be within 0…4');
+        }
+        if (target !== 'gain' && (Math.abs(outMin) > 4800 || Math.abs(outMax) > 4800)) {
+          issue(`${path}.out`, 'cent offsets must be within ±4800');
+        }
+        result.push({
+          name,
+          target,
+          inMin,
+          inMax: inMax > inMin ? inMax : inMin + 1,
+          outMin,
+          outMax,
+          initial: num(input, 'initial', path, inMin),
+        });
+      }
+      return result;
     },
     ladder(value: RecipeValue | undefined): PitchLadder | null {
       const raw = obj(value, 'params.ladder');

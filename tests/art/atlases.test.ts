@@ -107,8 +107,10 @@ describe('art atlases', { timeout: 30_000 }, () => {
           if (alpha === 255 && hex === signal) uses++;
         });
         const reserved = name.startsWith('proj_enemy') || name.startsWith('fx_telegraph');
+        // Glowing eyes during the wind-up (ART 6.4), checked in enemies.test.ts.
+        const attackEyes = /^enemy_[a-z0-9_]+_attack_\d{2}$/.test(name);
         if (reserved) enemyUses += uses;
-        else if (uses > 0) offenders.push(name);
+        else if (uses > 0 && !attackEyes) offenders.push(name);
       }
     }
     expect(offenders).toEqual([]);
@@ -144,7 +146,7 @@ describe('art atlases', { timeout: 30_000 }, () => {
     for (const [group, { atlas, frames }] of Object.entries(ART_FRAMES)) {
       const generated = atlases.find((a) => a.key === atlas);
       for (const frame of frames) {
-        expect(frame).toMatch(/^(char|proj|fx|pickup|tile|prop|decal)_[a-z0-9_]+_\d{2}$/);
+        expect(frame).toMatch(/^(char|enemy|elite|proj|fx|pickup|tile|prop|decal)_[a-z0-9_]+_\d{2}$/);
         expect(frame.startsWith(group)).toBe(true);
         expect(generated?.json.frames[frame], frame).toBeDefined();
       }

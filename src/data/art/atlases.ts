@@ -19,6 +19,7 @@ export const ATLAS_MANIFEST: readonly AtlasManifestEntry[] = [
   { key: 'atlas_class_elementalist', png: 'assets/atlases/atlas_class_elementalist.png', json: 'assets/atlases/atlas_class_elementalist.json' },
   { key: 'atlas_class_magic_swordsman', png: 'assets/atlases/atlas_class_magic_swordsman.png', json: 'assets/atlases/atlas_class_magic_swordsman.json' },
   { key: 'atlas_region_lost_forest', png: 'assets/atlases/atlas_region_lost_forest.png', json: 'assets/atlases/atlas_region_lost_forest.json' },
+  { key: 'atlas_enemies_lost_forest', png: 'assets/atlases/atlas_enemies_lost_forest.png', json: 'assets/atlases/atlas_enemies_lost_forest.json' },
 ];
 
 /** Atlas keys (= Phaser texture keys). */
@@ -29,6 +30,7 @@ export const ATLAS_KEYS = {
   class_elementalist: 'atlas_class_elementalist',
   class_magic_swordsman: 'atlas_class_magic_swordsman',
   region_lost_forest: 'atlas_region_lost_forest',
+  enemies_lost_forest: 'atlas_enemies_lost_forest',
 } as const;
 
 /**
@@ -124,6 +126,332 @@ export const ART_FRAMES = {
     atlas: 'atlas_region_lost_forest',
     frames: ['decal_lost_forest_roots_00', 'decal_lost_forest_roots_01'],
   },
+  elite_crown_rune: {
+    atlas: 'atlas_core',
+    frames: ['elite_crown_rune_00'],
+  },
+  enemy_lost_forest_antler_hound_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_antler_hound_attack_00',
+      'enemy_lost_forest_antler_hound_attack_01',
+      'enemy_lost_forest_antler_hound_attack_02',
+      'enemy_lost_forest_antler_hound_attack_03',
+    ],
+  },
+  enemy_lost_forest_antler_hound_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_antler_hound_death_00',
+      'enemy_lost_forest_antler_hound_death_01',
+      'enemy_lost_forest_antler_hound_death_02',
+      'enemy_lost_forest_antler_hound_death_03',
+    ],
+  },
+  enemy_lost_forest_antler_hound_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_antler_hound_idle_00',
+      'enemy_lost_forest_antler_hound_idle_01',
+      'enemy_lost_forest_antler_hound_idle_02',
+      'enemy_lost_forest_antler_hound_idle_03',
+    ],
+  },
+  enemy_lost_forest_antler_hound_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_antler_hound_run_00',
+      'enemy_lost_forest_antler_hound_run_01',
+      'enemy_lost_forest_antler_hound_run_02',
+      'enemy_lost_forest_antler_hound_run_03',
+      'enemy_lost_forest_antler_hound_run_04',
+      'enemy_lost_forest_antler_hound_run_05',
+    ],
+  },
+  enemy_lost_forest_barrow_skeleton_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_barrow_skeleton_attack_00',
+      'enemy_lost_forest_barrow_skeleton_attack_01',
+      'enemy_lost_forest_barrow_skeleton_attack_02',
+      'enemy_lost_forest_barrow_skeleton_attack_03',
+    ],
+  },
+  enemy_lost_forest_barrow_skeleton_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_barrow_skeleton_idle_00',
+      'enemy_lost_forest_barrow_skeleton_idle_01',
+      'enemy_lost_forest_barrow_skeleton_idle_02',
+      'enemy_lost_forest_barrow_skeleton_idle_03',
+    ],
+  },
+  enemy_lost_forest_barrow_skeleton_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_barrow_skeleton_run_00',
+      'enemy_lost_forest_barrow_skeleton_run_01',
+      'enemy_lost_forest_barrow_skeleton_run_02',
+      'enemy_lost_forest_barrow_skeleton_run_03',
+    ],
+  },
+  enemy_lost_forest_bog_wisp_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_bog_wisp_attack_00',
+      'enemy_lost_forest_bog_wisp_attack_01',
+      'enemy_lost_forest_bog_wisp_attack_02',
+      'enemy_lost_forest_bog_wisp_attack_03',
+    ],
+  },
+  enemy_lost_forest_bog_wisp_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_bog_wisp_idle_00',
+      'enemy_lost_forest_bog_wisp_idle_01',
+      'enemy_lost_forest_bog_wisp_idle_02',
+      'enemy_lost_forest_bog_wisp_idle_03',
+    ],
+  },
+  enemy_lost_forest_bog_wisp_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_bog_wisp_run_00',
+      'enemy_lost_forest_bog_wisp_run_01',
+      'enemy_lost_forest_bog_wisp_run_02',
+      'enemy_lost_forest_bog_wisp_run_03',
+    ],
+  },
+  enemy_lost_forest_fog_weaver_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_fog_weaver_attack_00',
+      'enemy_lost_forest_fog_weaver_attack_01',
+      'enemy_lost_forest_fog_weaver_attack_02',
+      'enemy_lost_forest_fog_weaver_attack_03',
+    ],
+  },
+  enemy_lost_forest_fog_weaver_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_fog_weaver_death_00',
+      'enemy_lost_forest_fog_weaver_death_01',
+      'enemy_lost_forest_fog_weaver_death_02',
+      'enemy_lost_forest_fog_weaver_death_03',
+    ],
+  },
+  enemy_lost_forest_fog_weaver_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_fog_weaver_idle_00',
+      'enemy_lost_forest_fog_weaver_idle_01',
+      'enemy_lost_forest_fog_weaver_idle_02',
+      'enemy_lost_forest_fog_weaver_idle_03',
+    ],
+  },
+  enemy_lost_forest_fog_weaver_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_fog_weaver_run_00',
+      'enemy_lost_forest_fog_weaver_run_01',
+      'enemy_lost_forest_fog_weaver_run_02',
+      'enemy_lost_forest_fog_weaver_run_03',
+      'enemy_lost_forest_fog_weaver_run_04',
+      'enemy_lost_forest_fog_weaver_run_05',
+    ],
+  },
+  enemy_lost_forest_hollow_woodsman_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_hollow_woodsman_attack_00',
+      'enemy_lost_forest_hollow_woodsman_attack_01',
+      'enemy_lost_forest_hollow_woodsman_attack_02',
+      'enemy_lost_forest_hollow_woodsman_attack_03',
+    ],
+  },
+  enemy_lost_forest_hollow_woodsman_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_hollow_woodsman_death_00',
+      'enemy_lost_forest_hollow_woodsman_death_01',
+      'enemy_lost_forest_hollow_woodsman_death_02',
+      'enemy_lost_forest_hollow_woodsman_death_03',
+    ],
+  },
+  enemy_lost_forest_hollow_woodsman_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_hollow_woodsman_idle_00',
+      'enemy_lost_forest_hollow_woodsman_idle_01',
+      'enemy_lost_forest_hollow_woodsman_idle_02',
+      'enemy_lost_forest_hollow_woodsman_idle_03',
+    ],
+  },
+  enemy_lost_forest_hollow_woodsman_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_hollow_woodsman_run_00',
+      'enemy_lost_forest_hollow_woodsman_run_01',
+      'enemy_lost_forest_hollow_woodsman_run_02',
+      'enemy_lost_forest_hollow_woodsman_run_03',
+      'enemy_lost_forest_hollow_woodsman_run_04',
+      'enemy_lost_forest_hollow_woodsman_run_05',
+    ],
+  },
+  enemy_lost_forest_rootling_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rootling_attack_00',
+      'enemy_lost_forest_rootling_attack_01',
+      'enemy_lost_forest_rootling_attack_02',
+      'enemy_lost_forest_rootling_attack_03',
+    ],
+  },
+  enemy_lost_forest_rootling_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rootling_idle_00',
+      'enemy_lost_forest_rootling_idle_01',
+      'enemy_lost_forest_rootling_idle_02',
+      'enemy_lost_forest_rootling_idle_03',
+    ],
+  },
+  enemy_lost_forest_rootling_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rootling_run_00',
+      'enemy_lost_forest_rootling_run_01',
+      'enemy_lost_forest_rootling_run_02',
+      'enemy_lost_forest_rootling_run_03',
+    ],
+  },
+  enemy_lost_forest_rotbark_colossus_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rotbark_colossus_attack_00',
+      'enemy_lost_forest_rotbark_colossus_attack_01',
+      'enemy_lost_forest_rotbark_colossus_attack_02',
+      'enemy_lost_forest_rotbark_colossus_attack_03',
+    ],
+  },
+  enemy_lost_forest_rotbark_colossus_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rotbark_colossus_death_00',
+      'enemy_lost_forest_rotbark_colossus_death_01',
+      'enemy_lost_forest_rotbark_colossus_death_02',
+      'enemy_lost_forest_rotbark_colossus_death_03',
+    ],
+  },
+  enemy_lost_forest_rotbark_colossus_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rotbark_colossus_idle_00',
+      'enemy_lost_forest_rotbark_colossus_idle_01',
+      'enemy_lost_forest_rotbark_colossus_idle_02',
+      'enemy_lost_forest_rotbark_colossus_idle_03',
+    ],
+  },
+  enemy_lost_forest_rotbark_colossus_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_rotbark_colossus_run_00',
+      'enemy_lost_forest_rotbark_colossus_run_01',
+      'enemy_lost_forest_rotbark_colossus_run_02',
+      'enemy_lost_forest_rotbark_colossus_run_03',
+      'enemy_lost_forest_rotbark_colossus_run_04',
+      'enemy_lost_forest_rotbark_colossus_run_05',
+    ],
+  },
+  enemy_lost_forest_thorn_spitter_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_thorn_spitter_attack_00',
+      'enemy_lost_forest_thorn_spitter_attack_01',
+      'enemy_lost_forest_thorn_spitter_attack_02',
+      'enemy_lost_forest_thorn_spitter_attack_03',
+    ],
+  },
+  enemy_lost_forest_thorn_spitter_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_thorn_spitter_death_00',
+      'enemy_lost_forest_thorn_spitter_death_01',
+      'enemy_lost_forest_thorn_spitter_death_02',
+      'enemy_lost_forest_thorn_spitter_death_03',
+    ],
+  },
+  enemy_lost_forest_thorn_spitter_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_thorn_spitter_idle_00',
+      'enemy_lost_forest_thorn_spitter_idle_01',
+      'enemy_lost_forest_thorn_spitter_idle_02',
+      'enemy_lost_forest_thorn_spitter_idle_03',
+    ],
+  },
+  enemy_lost_forest_thorn_spitter_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_thorn_spitter_run_00',
+      'enemy_lost_forest_thorn_spitter_run_01',
+      'enemy_lost_forest_thorn_spitter_run_02',
+      'enemy_lost_forest_thorn_spitter_run_03',
+      'enemy_lost_forest_thorn_spitter_run_04',
+      'enemy_lost_forest_thorn_spitter_run_05',
+    ],
+  },
+  enemy_lost_forest_wisp_matron_attack: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_wisp_matron_attack_00',
+      'enemy_lost_forest_wisp_matron_attack_01',
+      'enemy_lost_forest_wisp_matron_attack_02',
+      'enemy_lost_forest_wisp_matron_attack_03',
+    ],
+  },
+  enemy_lost_forest_wisp_matron_death: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_wisp_matron_death_00',
+      'enemy_lost_forest_wisp_matron_death_01',
+      'enemy_lost_forest_wisp_matron_death_02',
+      'enemy_lost_forest_wisp_matron_death_03',
+    ],
+  },
+  enemy_lost_forest_wisp_matron_idle: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_wisp_matron_idle_00',
+      'enemy_lost_forest_wisp_matron_idle_01',
+      'enemy_lost_forest_wisp_matron_idle_02',
+      'enemy_lost_forest_wisp_matron_idle_03',
+    ],
+  },
+  enemy_lost_forest_wisp_matron_run: {
+    atlas: 'atlas_enemies_lost_forest',
+    frames: [
+      'enemy_lost_forest_wisp_matron_run_00',
+      'enemy_lost_forest_wisp_matron_run_01',
+      'enemy_lost_forest_wisp_matron_run_02',
+      'enemy_lost_forest_wisp_matron_run_03',
+      'enemy_lost_forest_wisp_matron_run_04',
+      'enemy_lost_forest_wisp_matron_run_05',
+    ],
+  },
+  fx_enemy_ash_death: {
+    atlas: 'atlas_core',
+    frames: [
+      'fx_enemy_ash_death_00',
+      'fx_enemy_ash_death_01',
+      'fx_enemy_ash_death_02',
+      'fx_enemy_ash_death_03',
+    ],
+  },
+  fx_fog_wall_edge: {
+    atlas: 'atlas_region_lost_forest',
+    frames: ['fx_fog_wall_edge_00'],
+  },
   fx_hit_fire: {
     atlas: 'atlas_core',
     frames: ['fx_hit_fire_00', 'fx_hit_fire_01', 'fx_hit_fire_02'],
@@ -140,6 +468,18 @@ export const ART_FRAMES = {
     atlas: 'atlas_core',
     frames: ['fx_hit_physical_00', 'fx_hit_physical_01', 'fx_hit_physical_02'],
   },
+  fx_player_lightning_arc: {
+    atlas: 'atlas_weapons',
+    frames: ['fx_player_lightning_arc_00', 'fx_player_lightning_arc_01'],
+  },
+  fx_reaction_overload: {
+    atlas: 'atlas_weapons',
+    frames: ['fx_reaction_overload_00', 'fx_reaction_overload_01', 'fx_reaction_overload_02'],
+  },
+  fx_reaction_shatter: {
+    atlas: 'atlas_weapons',
+    frames: ['fx_reaction_shatter_00', 'fx_reaction_shatter_01', 'fx_reaction_shatter_02'],
+  },
   fx_shadow_large: {
     atlas: 'atlas_core',
     frames: ['fx_shadow_large_00'],
@@ -155,6 +495,14 @@ export const ART_FRAMES = {
   fx_slash_physical: {
     atlas: 'atlas_weapons',
     frames: ['fx_slash_physical_00', 'fx_slash_physical_01', 'fx_slash_physical_02'],
+  },
+  fx_spawn_marker: {
+    atlas: 'atlas_core',
+    frames: ['fx_spawn_marker_00', 'fx_spawn_marker_01', 'fx_spawn_marker_02'],
+  },
+  fx_telegraph_hatch: {
+    atlas: 'atlas_core',
+    frames: ['fx_telegraph_hatch_00'],
   },
   pickup_essence_orb_large: {
     atlas: 'atlas_core',
@@ -187,6 +535,18 @@ export const ART_FRAMES = {
     atlas: 'atlas_core',
     frames: ['proj_enemy_orb_00', 'proj_enemy_orb_01'],
   },
+  proj_enemy_thorn: {
+    atlas: 'atlas_core',
+    frames: ['proj_enemy_thorn_00', 'proj_enemy_thorn_01'],
+  },
+  proj_enemy_wisp_orb: {
+    atlas: 'atlas_core',
+    frames: ['proj_enemy_wisp_orb_00', 'proj_enemy_wisp_orb_01'],
+  },
+  proj_player_bolt_chaos: {
+    atlas: 'atlas_weapons',
+    frames: ['proj_player_bolt_chaos_00', 'proj_player_bolt_chaos_01'],
+  },
   proj_player_bolt_fire: {
     atlas: 'atlas_weapons',
     frames: ['proj_player_bolt_fire_00', 'proj_player_bolt_fire_01'],
@@ -203,6 +563,10 @@ export const ART_FRAMES = {
     atlas: 'atlas_weapons',
     frames: ['proj_player_bolt_physical_00', 'proj_player_bolt_physical_01'],
   },
+  proj_player_bolt_shadow: {
+    atlas: 'atlas_weapons',
+    frames: ['proj_player_bolt_shadow_00', 'proj_player_bolt_shadow_01'],
+  },
   proj_player_orb_fire: {
     atlas: 'atlas_weapons',
     frames: ['proj_player_orb_fire_00', 'proj_player_orb_fire_01'],
@@ -218,6 +582,14 @@ export const ART_FRAMES = {
   proj_player_orb_physical: {
     atlas: 'atlas_weapons',
     frames: ['proj_player_orb_physical_00', 'proj_player_orb_physical_01'],
+  },
+  proj_player_orb_soul: {
+    atlas: 'atlas_weapons',
+    frames: ['proj_player_orb_soul_00', 'proj_player_orb_soul_01'],
+  },
+  proj_player_sickle_fire: {
+    atlas: 'atlas_weapons',
+    frames: ['proj_player_sickle_fire_00', 'proj_player_sickle_fire_01'],
   },
   prop_lost_forest_dead_trunk: {
     atlas: 'atlas_region_lost_forest',
@@ -289,6 +661,26 @@ export const CHARACTER_ANIMATIONS = {
   elementalist: { idle: 'char_elementalist_idle', run: 'char_elementalist_run', dodge: 'char_elementalist_dodge' },
   magic_swordsman: { idle: 'char_magic_swordsman_idle', run: 'char_magic_swordsman_run', dodge: 'char_magic_swordsman_dodge' },
 } as const satisfies Record<string, Record<string, ArtFrameGroup>>;
+
+/**
+ * Animation groups of the Region 1 enemies (`artKey` = `enemy_lost_forest_<id>`). Attack:
+ * frames 00–02 are the wind-up pose (eyes in the danger colour), 03 is the strike. Swarm
+ * enemies use the shared ash decay as their death (ART 2.5, 7.4).
+ */
+export const ENEMY_ANIMATIONS = {
+  rootling: { idle: 'enemy_lost_forest_rootling_idle', run: 'enemy_lost_forest_rootling_run', attack: 'enemy_lost_forest_rootling_attack', death: 'fx_enemy_ash_death' },
+  bog_wisp: { idle: 'enemy_lost_forest_bog_wisp_idle', run: 'enemy_lost_forest_bog_wisp_run', attack: 'enemy_lost_forest_bog_wisp_attack', death: 'fx_enemy_ash_death' },
+  barrow_skeleton: { idle: 'enemy_lost_forest_barrow_skeleton_idle', run: 'enemy_lost_forest_barrow_skeleton_run', attack: 'enemy_lost_forest_barrow_skeleton_attack', death: 'fx_enemy_ash_death' },
+  hollow_woodsman: { idle: 'enemy_lost_forest_hollow_woodsman_idle', run: 'enemy_lost_forest_hollow_woodsman_run', attack: 'enemy_lost_forest_hollow_woodsman_attack', death: 'enemy_lost_forest_hollow_woodsman_death' },
+  thorn_spitter: { idle: 'enemy_lost_forest_thorn_spitter_idle', run: 'enemy_lost_forest_thorn_spitter_run', attack: 'enemy_lost_forest_thorn_spitter_attack', death: 'enemy_lost_forest_thorn_spitter_death' },
+  antler_hound: { idle: 'enemy_lost_forest_antler_hound_idle', run: 'enemy_lost_forest_antler_hound_run', attack: 'enemy_lost_forest_antler_hound_attack', death: 'enemy_lost_forest_antler_hound_death' },
+  fog_weaver: { idle: 'enemy_lost_forest_fog_weaver_idle', run: 'enemy_lost_forest_fog_weaver_run', attack: 'enemy_lost_forest_fog_weaver_attack', death: 'enemy_lost_forest_fog_weaver_death' },
+  rotbark_colossus: { idle: 'enemy_lost_forest_rotbark_colossus_idle', run: 'enemy_lost_forest_rotbark_colossus_run', attack: 'enemy_lost_forest_rotbark_colossus_attack', death: 'enemy_lost_forest_rotbark_colossus_death' },
+  wisp_matron: { idle: 'enemy_lost_forest_wisp_matron_idle', run: 'enemy_lost_forest_wisp_matron_run', attack: 'enemy_lost_forest_wisp_matron_attack', death: 'enemy_lost_forest_wisp_matron_death' },
+} as const satisfies Record<string, Record<string, ArtFrameGroup>>;
+
+/** Attack frames before the strike frame (wind-up pose, shown while the telegraph runs). */
+export const ENEMY_ATTACK_WINDUP_FRAMES = 3;
 
 /** Recommended playback rates in frames per second (ART 2.5: figures 8–12, effects 12–20). */
 export const ART_ANIMATION_FPS = { idle: 8, run: 12, dodge: 15, pickup: 8, effect: 15 } as const;

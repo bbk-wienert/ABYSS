@@ -1,0 +1,3483 @@
+{
+  "frames": {
+    "enemy_lost_forest_antler_hound_attack_00": {
+      "frame": {
+        "x": 254,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_attack_01": {
+      "frame": {
+        "x": 282,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_attack_02": {
+      "frame": {
+        "x": 310,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_attack_03": {
+      "frame": {
+        "x": 338,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_death_00": {
+      "frame": {
+        "x": 366,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_death_01": {
+      "frame": {
+        "x": 394,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_death_02": {
+      "frame": {
+        "x": 422,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_death_03": {
+      "frame": {
+        "x": 450,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_idle_00": {
+      "frame": {
+        "x": 478,
+        "y": 178,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_idle_01": {
+      "frame": {
+        "x": 2,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_idle_02": {
+      "frame": {
+        "x": 30,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_idle_03": {
+      "frame": {
+        "x": 58,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_00": {
+      "frame": {
+        "x": 86,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_01": {
+      "frame": {
+        "x": 114,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_02": {
+      "frame": {
+        "x": 142,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_03": {
+      "frame": {
+        "x": 170,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_04": {
+      "frame": {
+        "x": 198,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_antler_hound_run_05": {
+      "frame": {
+        "x": 226,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_attack_00": {
+      "frame": {
+        "x": 254,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_attack_01": {
+      "frame": {
+        "x": 274,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_attack_02": {
+      "frame": {
+        "x": 294,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_attack_03": {
+      "frame": {
+        "x": 314,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_idle_00": {
+      "frame": {
+        "x": 334,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_idle_01": {
+      "frame": {
+        "x": 354,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_idle_02": {
+      "frame": {
+        "x": 374,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_idle_03": {
+      "frame": {
+        "x": 394,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_run_00": {
+      "frame": {
+        "x": 414,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_run_01": {
+      "frame": {
+        "x": 434,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_run_02": {
+      "frame": {
+        "x": 454,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_barrow_skeleton_run_03": {
+      "frame": {
+        "x": 474,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_attack_00": {
+      "frame": {
+        "x": 494,
+        "y": 270,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_attack_01": {
+      "frame": {
+        "x": 2,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_attack_02": {
+      "frame": {
+        "x": 22,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_attack_03": {
+      "frame": {
+        "x": 42,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_idle_00": {
+      "frame": {
+        "x": 62,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_idle_01": {
+      "frame": {
+        "x": 82,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_idle_02": {
+      "frame": {
+        "x": 102,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_idle_03": {
+      "frame": {
+        "x": 122,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_run_00": {
+      "frame": {
+        "x": 142,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_run_01": {
+      "frame": {
+        "x": 162,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_run_02": {
+      "frame": {
+        "x": 182,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_bog_wisp_run_03": {
+      "frame": {
+        "x": 202,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.4375,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_fog_weaver_attack_00": {
+      "frame": {
+        "x": 254,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_attack_01": {
+      "frame": {
+        "x": 282,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_attack_02": {
+      "frame": {
+        "x": 310,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_attack_03": {
+      "frame": {
+        "x": 338,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_death_00": {
+      "frame": {
+        "x": 366,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_death_01": {
+      "frame": {
+        "x": 394,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_death_02": {
+      "frame": {
+        "x": 422,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_death_03": {
+      "frame": {
+        "x": 450,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_idle_00": {
+      "frame": {
+        "x": 478,
+        "y": 214,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_idle_01": {
+      "frame": {
+        "x": 2,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_idle_02": {
+      "frame": {
+        "x": 30,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_idle_03": {
+      "frame": {
+        "x": 58,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_00": {
+      "frame": {
+        "x": 86,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_01": {
+      "frame": {
+        "x": 114,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_02": {
+      "frame": {
+        "x": 142,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_03": {
+      "frame": {
+        "x": 170,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_04": {
+      "frame": {
+        "x": 198,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_fog_weaver_run_05": {
+      "frame": {
+        "x": 226,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_attack_00": {
+      "frame": {
+        "x": 470,
+        "y": 54,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_attack_01": {
+      "frame": {
+        "x": 2,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_attack_02": {
+      "frame": {
+        "x": 38,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_attack_03": {
+      "frame": {
+        "x": 74,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_death_00": {
+      "frame": {
+        "x": 110,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_death_01": {
+      "frame": {
+        "x": 146,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_death_02": {
+      "frame": {
+        "x": 182,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_death_03": {
+      "frame": {
+        "x": 218,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_idle_00": {
+      "frame": {
+        "x": 254,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_idle_01": {
+      "frame": {
+        "x": 290,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_idle_02": {
+      "frame": {
+        "x": 326,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_idle_03": {
+      "frame": {
+        "x": 362,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_00": {
+      "frame": {
+        "x": 398,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_01": {
+      "frame": {
+        "x": 434,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_02": {
+      "frame": {
+        "x": 470,
+        "y": 106,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_03": {
+      "frame": {
+        "x": 2,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_04": {
+      "frame": {
+        "x": 38,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_hollow_woodsman_run_05": {
+      "frame": {
+        "x": 74,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.578125,
+        "y": 0.53125
+      }
+    },
+    "enemy_lost_forest_rootling_attack_00": {
+      "frame": {
+        "x": 222,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_attack_01": {
+      "frame": {
+        "x": 242,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_attack_02": {
+      "frame": {
+        "x": 262,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_attack_03": {
+      "frame": {
+        "x": 282,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_idle_00": {
+      "frame": {
+        "x": 302,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_idle_01": {
+      "frame": {
+        "x": 322,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_idle_02": {
+      "frame": {
+        "x": 342,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_idle_03": {
+      "frame": {
+        "x": 362,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_run_00": {
+      "frame": {
+        "x": 382,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_run_01": {
+      "frame": {
+        "x": 402,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_run_02": {
+      "frame": {
+        "x": 422,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rootling_run_03": {
+      "frame": {
+        "x": 442,
+        "y": 298,
+        "w": 16,
+        "h": 16
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 16
+      },
+      "pivot": {
+        "x": 0.53125,
+        "y": 0.59375
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_attack_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_attack_01": {
+      "frame": {
+        "x": 54,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_attack_02": {
+      "frame": {
+        "x": 106,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_attack_03": {
+      "frame": {
+        "x": 158,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_death_00": {
+      "frame": {
+        "x": 210,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_death_01": {
+      "frame": {
+        "x": 262,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_death_02": {
+      "frame": {
+        "x": 314,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_death_03": {
+      "frame": {
+        "x": 366,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_idle_00": {
+      "frame": {
+        "x": 418,
+        "y": 2,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_idle_01": {
+      "frame": {
+        "x": 2,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_idle_02": {
+      "frame": {
+        "x": 54,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_idle_03": {
+      "frame": {
+        "x": 106,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_00": {
+      "frame": {
+        "x": 158,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_01": {
+      "frame": {
+        "x": 210,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_02": {
+      "frame": {
+        "x": 262,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_03": {
+      "frame": {
+        "x": 314,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_04": {
+      "frame": {
+        "x": 366,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_rotbark_colossus_run_05": {
+      "frame": {
+        "x": 418,
+        "y": 54,
+        "w": 48,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5104166666666666,
+        "y": 0.5416666666666666
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_attack_00": {
+      "frame": {
+        "x": 254,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_attack_01": {
+      "frame": {
+        "x": 282,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_attack_02": {
+      "frame": {
+        "x": 310,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_attack_03": {
+      "frame": {
+        "x": 338,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_death_00": {
+      "frame": {
+        "x": 366,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_death_01": {
+      "frame": {
+        "x": 394,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_death_02": {
+      "frame": {
+        "x": 422,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_death_03": {
+      "frame": {
+        "x": 450,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_idle_00": {
+      "frame": {
+        "x": 478,
+        "y": 242,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_idle_01": {
+      "frame": {
+        "x": 2,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_idle_02": {
+      "frame": {
+        "x": 30,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_idle_03": {
+      "frame": {
+        "x": 58,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_00": {
+      "frame": {
+        "x": 86,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_01": {
+      "frame": {
+        "x": 114,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_02": {
+      "frame": {
+        "x": 142,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_03": {
+      "frame": {
+        "x": 170,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_04": {
+      "frame": {
+        "x": 198,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_thorn_spitter_run_05": {
+      "frame": {
+        "x": 226,
+        "y": 270,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      },
+      "pivot": {
+        "x": 0.4791666666666667,
+        "y": 0.5208333333333334
+      }
+    },
+    "enemy_lost_forest_wisp_matron_attack_00": {
+      "frame": {
+        "x": 110,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_attack_01": {
+      "frame": {
+        "x": 146,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_attack_02": {
+      "frame": {
+        "x": 182,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_attack_03": {
+      "frame": {
+        "x": 218,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_death_00": {
+      "frame": {
+        "x": 254,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_death_01": {
+      "frame": {
+        "x": 290,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_death_02": {
+      "frame": {
+        "x": 326,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_death_03": {
+      "frame": {
+        "x": 362,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_idle_00": {
+      "frame": {
+        "x": 398,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_idle_01": {
+      "frame": {
+        "x": 434,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_idle_02": {
+      "frame": {
+        "x": 470,
+        "y": 142,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_idle_03": {
+      "frame": {
+        "x": 2,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_00": {
+      "frame": {
+        "x": 38,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_01": {
+      "frame": {
+        "x": 74,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_02": {
+      "frame": {
+        "x": 110,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_03": {
+      "frame": {
+        "x": 146,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_04": {
+      "frame": {
+        "x": 182,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    },
+    "enemy_lost_forest_wisp_matron_run_05": {
+      "frame": {
+        "x": 218,
+        "y": 178,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.46875,
+        "y": 0.515625
+      }
+    }
+  },
+  "meta": {
+    "app": "ABYSS tools/art",
+    "version": "1.0.0",
+    "image": "atlas_enemies_lost_forest.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 512,
+      "h": 512
+    },
+    "scale": "1",
+    "rgbaSha256": "86365d52c62ef1554f0bf14ce262f587b58b9bf4b4fe1d6207fdfe755bb928f8",
+    "paletteSha256": "98dd48e0268fe654cbefb00ac801f15910ee04a6987104bf717d89adf6a6f629",
+    "provenance": {
+      "origin": "procedural",
+      "generator": "tools/art/build.ts@1.0.0",
+      "recipes": [
+        "tools/art/recipes/enemiesLostForest.ts",
+        "tools/art/recipes/enemyKit.ts"
+      ],
+      "author": "Claude Code (art-director)",
+      "license": "proprietary-own"
+    }
+  }
+}

@@ -177,3 +177,42 @@ describe('mix helpers (AUDIO 7.1, 7.3)', () => {
     expect(aggregateGain(64)).toBe(1);
   });
 });
+
+describe('VoiceAllocator – dropped counter (AudioVoiceStats.dropped, TA 13.2)', () => {
+  it('counts budget refusals and stolen voices, not minInterval', () => {
+    const { allocator, start } = setup(VOICE_POOL_BUDGETS.sfx, 2);
+    start({ key: 'a', minInterval: 1 });
+    expect(start({ key: 'a', minInterval: 1 })).toBeNull();
+    expect(allocator.lastReject).toBe('min_interval');
+    expect(allocator.dropped).toBe(0);
+    start({ key: 'b' });
+    expect(start({ key: 'c' })).toBeNull();
+    expect(allocator.lastReject).toBe('frame_budget');
+    expect(allocator.dropped).toBe(1);
+    allocator.beginFrame();
+    start({ key: 'd', voiceLimit: 1, steal: 'none' });
+    expect(start({ key: 'd', voiceLimit: 1, steal: 'none' })).toBeNull();
+    expect(allocator.lastReject).toBe('voice_limit');
+    expect(allocator.dropped).toBe(2);
+    allocator.beginFrame();
+    // Same-sound steal: the stolen voice counts.
+    start({ key: 'b', voiceLimit: 1 });
+    expect(allocator.dropped).toBe(3);
+  });
+
+  it('counts a full pool and skips counting for retries', () => {
+    const { allocator, start } = setup(VOICE_POOL_BUDGETS.ui);
+    for (let index = 0; index < 4; index += 1) {
+      start({ key: `ui${String(index)}`, rank: 4 });
+    }
+    expect(start({ key: 'late', rank: 4 })).toBeNull();
+    expect(allocator.lastReject).toBe('pool_full');
+    expect(allocator.dropped).toBe(1);
+    const retry = allocator.allocate(
+      { key: 'late', rank: 4, live: false, now: 0, endTime: 1, gain: 1, voiceLimit: 1, steal: 'oldest', minInterval: 0 },
+      false,
+    );
+    expect(retry).toBeNull();
+    expect(allocator.dropped).toBe(1);
+  });
+});

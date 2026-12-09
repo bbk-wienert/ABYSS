@@ -98,6 +98,19 @@ export function checkClass(issues: IssueCollector, bundle: ContentBundle, classD
     }
   }
 
+  classDef.leadWeaponFamilies.forEach((family, index) => {
+    const familyPath = `${classPath}.leadWeaponFamilies[${String(index)}]`;
+    const rule = lookupCanon(WEAPON_FAMILIES, family);
+    if (rule === undefined) {
+      issues.error('invalid_value', familyPath, `unknown weapon family "${String(family)}"`);
+    } else if (!rule.paths.includes(path)) {
+      issues.error('path_rule', familyPath, `family ${family} is not allowed for ${path}`);
+    }
+    if (classDef.leadWeaponFamilies.indexOf(family) !== index) {
+      issues.error('invalid_value', familyPath, `family "${family}" listed twice`);
+    }
+  });
+
   checkClassAbility(issues, bundle, classDef, path, 'classAbilityId', 'active');
   checkClassAbility(issues, bundle, classDef, path, 'ultimateId', 'ultimate');
 

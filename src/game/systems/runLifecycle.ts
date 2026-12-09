@@ -14,13 +14,20 @@ export function createRunState(setup: RunSetup, maxHealth: number): RunState {
   };
 }
 
-/** Immutable result for the `runEnded` event. Seconds are rounded down. */
-export function createRunSummary(state: RunState, outcome: RunOutcome): RunSummary {
+/** M2 result fields gathered by the run systems (TA 17.8). */
+export type RunSummaryExtras = Partial<Omit<RunSummary, 'setup' | 'outcome' | 'elapsedSeconds' | 'kills'>>;
+
+/**
+ * Immutable result for the `runEnded` event. Seconds are rounded down.
+ * `extras` (progression result, combat statistics) override `levelReached`.
+ */
+export function createRunSummary(state: RunState, outcome: RunOutcome, extras?: RunSummaryExtras): RunSummary {
   return {
     setup: state.setup,
     outcome,
     elapsedSeconds: Math.floor(state.elapsedSeconds),
     levelReached: state.level,
     kills: state.kills,
+    ...extras,
   };
 }

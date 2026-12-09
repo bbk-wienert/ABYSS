@@ -1,14 +1,15 @@
 import { ATTRIBUTE_IDS } from '../canon/attributes';
 import { PLAYER_STATE_IDS } from '../canon/combat';
 import { MANA_COST_RULE } from '../canon/resources';
-import { ABILITY_TARGETING_MODES } from '../canon/weapons';
+import { ABILITY_TARGETING_MODES, WEAPON_BASE_WEIGHTS } from '../canon/weapons';
 import { ENEMY_ROLE_IDS, REGION_EVENT, REGION_MECHANIC } from '../canon/world';
-import { CONTENT_KINDS, definitionsOf, type ContentBundle } from './contentBundle';
+import type { ContentBundle } from './contentBundle';
 import type { AbilityDef, ClassDef, EnemyDef, RegionDef, WeaponDef } from './definitions';
 import { checkEffect, type EffectContext } from './validateEffects';
 import { checkTags } from './validateDefinitions';
-import { checkPlayerTags, findById, hasId } from './validationRules';
+import { checkPlayerTags, findById, hasDefinition, hasId } from './validationRules';
 import { checkBeat, checkKindTags, checkSfxKeys } from './validateWorldAudio';
+import { checkRegionMap } from './validateRegionMap';
 import { checkNumber, checkOneOf, isOneOf, lookupCanon, type IssueCollector } from './validation';
 import type { RegionSpawnProfileDef } from './worldDefinitions';
 
@@ -17,21 +18,29 @@ import type { RegionSpawnProfileDef } from './worldDefinitions';
  * null-safely (findById/hasId), so a malformed entry is reported only once.
  */
 
-function hasDefinition(bundle: ContentBundle, ref: string): boolean {
-  const separator = ref.indexOf(':');
-  const kind = ref.slice(0, separator);
-  const id = ref.slice(separator + 1);
-  if (separator < 0 || !isOneOf(CONTENT_KINDS, kind)) {
-    return false;
+/**
+ * Since A4 (weapon data E1 uses only 100 / 70 / 45) validateContent checks
+ * `baseWeight` against `WEAPON_BASE_WEIGHTS`. `false` would fall back to the
+ * A3 transition rule `baseWeight > 0`.
+ */
+export const ENFORCE_WEAPON_BASE_WEIGHTS: boolean = true;
+
+/** Q14, DR C15: a weapon's offer weight is one of `WEAPON_BASE_WEIGHTS`. */
+export function checkWeaponBaseWeight(issues: IssueCollector, path: string, baseWeight: number): void {
+  if (!(WEAPON_BASE_WEIGHTS as readonly number[]).includes(baseWeight)) {
+    issues.error('canon_mismatch', path, `must be one of ${WEAPON_BASE_WEIGHTS.join(' / ')} (Q14), got ${String(baseWeight)}`);
   }
-  return hasId(definitionsOf(bundle, kind), id);
 }
 
 export function checkWeaponFields(issues: IssueCollector, bundle: ContentBundle, weapon: WeaponDef, ctx: EffectContext): void {
   const path = `weapon[${weapon.id}]`;
   checkPlayerTags(issues, path, weapon.tags);
   checkTags(issues, path, weapon.synergyTags, 'synergyTags');
-  checkNumber(issues, `${path}.baseWeight`, weapon.baseWeight, { greaterThan: 0 });
+  if (ENFORCE_WEAPON_BASE_WEIGHTS) {
+    checkWeaponBaseWeight(issues, `${path}.baseWeight`, weapon.baseWeight);
+  } else {
+    checkNumber(issues, `${path}.baseWeight`, weapon.baseWeight, { greaterThan: 0 });
+  }
   const weaponCtx: EffectContext = { ...ctx, isWeapon: true };
   weapon.levels.forEach((level, levelIndex) => {
     level.effects.forEach((effect, index) => {
@@ -108,6 +117,10 @@ export function checkRegionFields(issues: IssueCollector, bundle: ContentBundle,
   }
   if (region.beat !== undefined) {
     checkBeat(issues, `${path}.beat`, region.beat);
+  }
+  checkRegionMap(issues, `${path}.map`, region.map);
+  if (region.musicId !== undefined && !hasId(bundle.music, region.musicId)) {
+    issues.error('unknown_reference', `${path}.musicId`, `unknown music piece "${region.musicId}"`);
   }
   if (region.spawnProfile !== undefined) {
     checkSpawnProfile(issues, bundle, `${path}.spawnProfile`, region.spawnProfile);

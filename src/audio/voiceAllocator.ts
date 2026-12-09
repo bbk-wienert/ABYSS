@@ -54,6 +54,12 @@ export class VoiceAllocator<H> {
   private serial = 0;
   /** Reason of the last rejected request (for tests and the perf panel). */
   lastReject: RejectReason | null = null;
+  /**
+   * Since creation: starts refused for budget reasons (`frame_budget`,
+   * `voice_limit`, `pool_full`) plus stolen voices. `min_interval` is intended
+   * and not counted (AudioVoiceStats.dropped, TA 13.2).
+   */
+  dropped = 0;
 
   private readonly budget: VoicePoolBudget;
   private readonly stopVoice: (handle: H, now: number) => void;
@@ -94,29 +100,34 @@ export class VoiceAllocator<H> {
   /**
    * Reserves a slot for a new voice, stopping a stolen voice if needed.
    * Returns null if the voice must not start. The caller sets `slot.handle`.
+   * `countDrop = false` for retries of the same start (loops), so one refused
+   * start is counted once.
    */
-  allocate(request: VoiceRequest): VoiceSlot<H> | null {
+  allocate(request: VoiceRequest, countDrop = true): VoiceSlot<H> | null {
     const { key, rank, live, now } = request;
     this.reap(now);
     if (rank >= 2 && this.startsThisFrame >= this.maxStartsPerFrame) {
-      return this.reject('frame_budget');
+      return this.reject('frame_budget', countDrop);
     }
     const last = this.lastStart.get(key);
     if (last !== undefined && now - last < request.minInterval) {
-      return this.reject('min_interval');
+      return this.reject('min_interval', false);
     }
     let slot = this.slotForVoiceLimit(request);
     if (slot === undefined) {
-      return this.reject('voice_limit');
+      return this.reject('voice_limit', countDrop);
     }
     if (slot === null) {
       slot = this.slotForPool(rank, live);
       if (slot === null) {
-        return this.reject('pool_full');
+        return this.reject('pool_full', countDrop);
       }
     }
-    if (slot.active && slot.handle !== null) {
-      this.stopVoice(slot.handle, now);
+    if (slot.active) {
+      this.dropped += 1;
+      if (slot.handle !== null) {
+        this.stopVoice(slot.handle, now);
+      }
     }
     this.serial += 1;
     slot.active = true;
@@ -189,8 +200,11 @@ export class VoiceAllocator<H> {
     return this.slots.filter((slot) => slot.active);
   }
 
-  private reject(reason: RejectReason): null {
+  private reject(reason: RejectReason, count: boolean): null {
     this.lastReject = reason;
+    if (count) {
+      this.dropped += 1;
+    }
     return null;
   }
 

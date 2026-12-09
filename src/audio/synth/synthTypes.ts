@@ -97,6 +97,47 @@ export interface PitchLadder {
   readonly semitones: readonly number[];
 }
 
+/**
+ * Runtime targets of named live inputs (AUDIO 8.4 `params`, 8.10): `gain` is a
+ * linear factor on the voice, `pitch` and `filter` are offsets in cents on all
+ * sources and all layer filters of the voice.
+ */
+export const LIVE_TARGETS = ['gain', 'pitch', 'filter'] as const;
+export type LiveTarget = (typeof LIVE_TARGETS)[number];
+
+/** Current values of the live targets of one voice. */
+export interface LiveControls {
+  /** Linear factor. */
+  gain: number;
+  /** Cents. */
+  pitch: number;
+  /** Cents. */
+  filter: number;
+}
+
+/**
+ * Named input of a loop patch (`params.inputs.<name>`). The game sends values
+ * in its own unit; they are clamped to `inMin…inMax` and mapped linearly onto
+ * `outMin…outMax` of the target. Several inputs on one target multiply
+ * (`gain`) or add up (`pitch`, `filter`).
+ */
+export interface LiveInput {
+  readonly name: string;
+  readonly target: LiveTarget;
+  readonly inMin: number;
+  readonly inMax: number;
+  readonly outMin: number;
+  readonly outMax: number;
+  /** Value (game unit) until the first update. */
+  readonly initial: number;
+}
+
+/** `params.duration`: one-shot stretched to the requested real-time length (telegraphs). */
+export interface DurationInput {
+  readonly min: number;
+  readonly max: number;
+}
+
 export interface CompiledPatch {
   readonly id: string;
   readonly ref: SoundRef;
@@ -130,4 +171,8 @@ export interface CompiledPatch {
   readonly keyTracked: boolean;
   /** Instrument patch (`inst_*`): pitch comes from the note. */
   readonly instrument: boolean;
+  /** Live inputs of loops (`params.inputs`); empty for one-shots. */
+  readonly inputs: readonly LiveInput[];
+  /** `params.duration` of one-shots, else null. */
+  readonly durationInput: DurationInput | null;
 }

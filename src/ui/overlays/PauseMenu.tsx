@@ -5,6 +5,8 @@ import { useArrowNavigation, useFocusTrap, useWindowKeyDown } from '../component
 import { uiText } from '../text/uiText';
 
 export interface PauseMenuProps {
+  /** Opened over a mandatory dialog (level-up, specialization): hint "Eine Auswahl wartet" (8.14). */
+  readonly isOverDialog?: boolean;
   onResume(): void;
   onAbandonRun(): void;
 }
@@ -21,7 +23,7 @@ const text = uiText.pause;
  *   option "Abbrechen" has the initial focus, Esc cancels the confirmation.
  * - Modal dialog with a focus trap. The game stays visible behind a scrim.
  */
-export function PauseMenu({ onResume, onAbandonRun }: PauseMenuProps) {
+export function PauseMenu({ isOverDialog = false, onResume, onAbandonRun }: PauseMenuProps) {
   const [view, setView] = useState<PauseView>('menu');
   const resumeRef = useRef<HTMLButtonElement>(null);
   const abandonRef = useRef<HTMLButtonElement>(null);
@@ -98,6 +100,7 @@ export function PauseMenu({ onResume, onAbandonRun }: PauseMenuProps) {
             <h2 id={titleId} className="pause-panel__title">
               {text.title}
             </h2>
+            {isOverDialog ? <p className="pause-panel__body">{text.choiceWaiting}</p> : null}
             <div className="pause-panel__actions">
               <Button
                 ref={resumeRef}

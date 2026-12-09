@@ -32,20 +32,27 @@ function applyCanvasStyle(canvas: HTMLCanvasElement, layout: RenderLayout): void
 export interface RenderScalerOptions {
   readonly game: Phaser.Game;
   readonly parent: HTMLElement;
-  /** Cap for k (render_quality, TA 17.1 proposal 4). */
-  readonly maxK: number;
+  /** Current cap for k (`renderScaleCap(settings.graphics.renderQuality)`, TA 17.1); read on every measure. */
+  readonly maxK: () => number;
   /** Receives every new layout (after the canvas was resized). */
   readonly onLayout: (layout: RenderLayout) => void;
   /** Called after a resize while the loop sleeps (the resized canvas is blank). */
   readonly onRedrawNeeded: () => void;
 }
 
+export interface RenderScalerHandle {
+  /** Measures again, e.g. after the k cap changed (`settingsChanged`). No-op when nothing changed. */
+  refresh(): void;
+  /** Removes the resize listeners. */
+  detach(): void;
+}
+
 /**
  * Resize handler of TA 17.1 (Phaser `scale.mode: NONE`): keeps the backbuffer
  * at 640·k × 360·k and scales the canvas by an integer CSS factor, centred in
- * the parent (the rest stays the dark stage background). Returns a detach function.
+ * the parent (the rest stays the dark stage background).
  */
-export function attachRenderScaler(options: RenderScalerOptions, initial: RenderLayout): () => void {
+export function attachRenderScaler(options: RenderScalerOptions, initial: RenderLayout): RenderScalerHandle {
   const { game, parent, maxK, onLayout, onRedrawNeeded } = options;
   let current = initial;
 
@@ -67,7 +74,7 @@ export function attachRenderScaler(options: RenderScalerOptions, initial: Render
   };
 
   const handleResize = (): void => {
-    apply(measureRenderLayout(parent, maxK), false);
+    apply(measureRenderLayout(parent, maxK()), false);
   };
 
   // The canvas exists once Phaser booted (its constructor creates it synchronously).
@@ -75,8 +82,11 @@ export function attachRenderScaler(options: RenderScalerOptions, initial: Render
   window.addEventListener('resize', handleResize);
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(handleResize);
   observer?.observe(parent);
-  return () => {
-    window.removeEventListener('resize', handleResize);
-    observer?.disconnect();
+  return {
+    refresh: handleResize,
+    detach() {
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    },
   };
 }

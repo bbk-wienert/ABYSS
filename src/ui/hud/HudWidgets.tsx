@@ -50,15 +50,17 @@ export const TimerWidget = memo(function TimerWidget({ seconds }: TimerWidgetPro
   );
 });
 
-export interface KillsWidgetProps {
-  readonly kills: number;
+export interface CounterWidgetProps {
+  readonly label: string;
+  readonly value: number;
 }
 
-export const KillsWidget = memo(function KillsWidget({ kills }: KillsWidgetProps) {
+/** Kills, lightshards (UI 9.4 F). */
+export const CounterWidget = memo(function CounterWidget({ label, value }: CounterWidgetProps) {
   return (
     <div className="hud-counter">
-      <span className="hud-label">{text.kills}</span>
-      <span className="hud-value">{formatInteger(kills)}</span>
+      <span className="hud-label">{label}</span>
+      <span className="hud-value">{formatInteger(value)}</span>
     </div>
   );
 });

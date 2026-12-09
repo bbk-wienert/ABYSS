@@ -29,22 +29,51 @@ export interface RunState {
   isPaused: boolean;
 }
 
-/** Immutable result of a run, sent with `runEnded`. */
+/**
+ * Immutable result of a run, sent with `runEnded` (UI 8.17 result screen,
+ * PROGRESSION 2.9). M2 fields are optional until the run systems fill them
+ * (C3: `createRunSummary` merges the combat stats and `toRunSummaryFields`).
+ */
 export interface RunSummary {
   readonly setup: RunSetup;
   readonly outcome: RunOutcome;
   readonly elapsedSeconds: number;
   readonly levelReached: number;
+  /** All kills incl. elites and bosses. */
   readonly kills: number;
   // M2 (optional until the run systems fill them)
+  /** Share of `kills` that were elites (result „Kills 1.482 (Elites 2)“). */
+  readonly eliteKills?: number;
   readonly bossesDefeated?: readonly BossId[];
   readonly specializationId?: SpecializationId;
   /** Final build: weapons, abilities, passives, relics with their level. */
   readonly build?: readonly RunBuildEntry[];
+  /** Items gained by evolution in this run (progression `evolutions`). */
+  readonly evolutions?: readonly ContentRef[];
+  /** All lightshards gained in the run (pickups and fallback/skip/overflow); paid out from M3 on. */
   readonly lightshardsEarned?: number;
+  /** Essence picked up (progression `essenceCollected`). */
+  readonly essenceCollected?: number;
+  readonly totalXp?: number;
+  readonly chestsOpened?: number;
+  /** Damage the player took after armour and barriers (result „erlittener Schaden“). */
+  readonly damageTaken?: number;
+  /** `defeat` only: what dealt the killing blow (`enemy:<id>` or `boss:<id>`). */
+  readonly killedBy?: ContentRef;
+  /**
+   * Damage dealt per source (weapon, ability, evolution, relic effect), sorted
+   * descending; the UI shows the top 6 with their share of the sum.
+   */
+  readonly damageBySource?: readonly RunDamageSource[];
 }
 
 export interface RunBuildEntry {
   readonly ref: ContentRef;
   readonly level: number;
+}
+
+export interface RunDamageSource {
+  readonly ref: ContentRef;
+  /** Rounded down. */
+  readonly damage: number;
 }

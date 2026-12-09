@@ -4,6 +4,7 @@ export * from './combat';
 export * from './corruption';
 export * from './input';
 export * from './magic';
+export * from './pathOfferRules';
 export * from './paths';
 export * from './progression';
 export * from './resources';

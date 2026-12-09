@@ -20,6 +20,10 @@ export interface MovementKeys {
   readonly pause: Phaser.Input.Keyboard.Key;
   /** `dash` (GAME_DESIGN: default Space). */
   readonly dash: Phaser.Input.Keyboard.Key;
+  /** Ultimate (default Q); the class ability is the right mouse button. */
+  readonly ultimate: Phaser.Input.Keyboard.Key;
+  /** Mute toggle (default M, AUDIO 9.1) – handled by the app. */
+  readonly mute: Phaser.Input.Keyboard.Key;
 }
 
 /** Copies the pressed state of WASD and arrow keys into `out` (no allocation). */

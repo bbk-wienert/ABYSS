@@ -72,6 +72,30 @@
         "y": 0.5
       }
     },
+    "fx_fog_wall_edge_00": {
+      "frame": {
+        "x": 122,
+        "y": 102,
+        "w": 16,
+        "h": 12
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 12
+      },
+      "sourceSize": {
+        "w": 16,
+        "h": 12
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9583333333333334
+      }
+    },
     "prop_lost_forest_dead_trunk_00": {
       "frame": {
         "x": 54,
@@ -611,13 +635,14 @@
       "h": 128
     },
     "scale": "1",
-    "rgbaSha256": "28acddc5b6c1c1d7a6b232ddb4eb763c90347af2f4ccf9a938a2832ad5924de3",
+    "rgbaSha256": "7074ff03ae12e20ca298843dd08a63b2058434c37aecad246d548c9aa36af4a8",
     "paletteSha256": "98dd48e0268fe654cbefb00ac801f15910ee04a6987104bf717d89adf6a6f629",
     "provenance": {
       "origin": "procedural",
       "generator": "tools/art/build.ts@1.0.0",
       "recipes": [
-        "tools/art/recipes/lostForest.ts"
+        "tools/art/recipes/lostForest.ts",
+        "tools/art/recipes/enemyFx.ts"
       ],
       "author": "Claude Code (art-director)",
       "license": "proprietary-own"

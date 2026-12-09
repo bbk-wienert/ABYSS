@@ -1,11 +1,19 @@
+import type { ClassId } from '@/shared/canon';
 import type { ErrorReport } from '@/shared/errors';
-import { createInitialMetaState, DEFAULT_SETTINGS, type MetaState, type Settings } from '@/shared/state';
+import type { PauseReason } from '@/shared/events';
+import {
+  createInitialMetaState,
+  DEFAULT_SETTINGS,
+  type MetaState,
+  type RunSummary,
+  type Settings,
+} from '@/shared/state';
 
 /**
  * Screen state of the React app (docs/TECHNICAL_ARCHITECTURE.md, 5.2 and 8).
  * React-internal; Phaser owns the scene state and confirms transitions via events.
  */
-export type AppScreen = 'mainMenu' | 'settings' | 'game' | 'error';
+export type AppScreen = 'mainMenu' | 'settings' | 'characterSelect' | 'game' | 'result' | 'error';
 
 export interface AppState {
   readonly screen: AppScreen;
@@ -15,6 +23,12 @@ export interface AppState {
   readonly loadProgress: number;
   /** Set only from `gamePaused` / `gameResumed` (Phaser is the source of truth). */
   readonly isPaused: boolean;
+  /** Reason of the current pause (dialogs replace the pause menu, UI 6.5); `null` while running. */
+  readonly pauseReason: PauseReason | null;
+  /** Class of the last started run (pre-selection and "Erneut aufbrechen", UI 7.3). */
+  readonly lastClassId: ClassId | null;
+  /** Result of the last run for the result screen (UI 8.17). */
+  readonly lastSummary: RunSummary | null;
   readonly settings: Settings;
   /** M1: in memory only. */
   readonly meta: MetaState;
@@ -24,10 +38,13 @@ export interface AppState {
 export type AppAction =
   | { readonly type: 'loadProgressed'; readonly progress: number }
   | { readonly type: 'gameReady' }
-  | { readonly type: 'runStartRequested' }
-  | { readonly type: 'gamePaused' }
+  | { readonly type: 'characterSelectOpened' }
+  | { readonly type: 'characterSelectClosed' }
+  | { readonly type: 'runStartRequested'; readonly classId: ClassId }
+  | { readonly type: 'gamePaused'; readonly reason: PauseReason }
   | { readonly type: 'gameResumed' }
-  | { readonly type: 'runEnded' }
+  | { readonly type: 'runEnded'; readonly summary: RunSummary }
+  | { readonly type: 'resultClosed' }
   | { readonly type: 'settingsOpened' }
   | { readonly type: 'settingsClosed' }
   | { readonly type: 'settingsChanged'; readonly settings: Settings }
@@ -47,11 +64,16 @@ export function createInitialAppState(options: InitialAppStateOptions = {}): App
     isGameReady: false,
     loadProgress: 0,
     isPaused: false,
+    pauseReason: null,
+    lastClassId: null,
+    lastSummary: null,
     settings: options.settings ?? DEFAULT_SETTINGS,
     meta: options.meta ?? createInitialMetaState(),
     error,
   };
 }
+
+const RUN_START_SCREENS: ReadonlySet<AppScreen> = new Set<AppScreen>(['mainMenu', 'characterSelect', 'result']);
 
 /** Pure reducer. Actions that do not fit the current screen leave the state unchanged. */
 export function appReducer(state: AppState, action: AppAction): AppState {
@@ -64,17 +86,25 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, loadProgress: clampProgress(action.progress) };
     case 'gameReady':
       return { ...state, isGameReady: true, loadProgress: 1 };
+    case 'characterSelectOpened':
+      return state.screen === 'mainMenu' && state.isGameReady ? { ...state, screen: 'characterSelect' } : state;
+    case 'characterSelectClosed':
+      return state.screen === 'characterSelect' ? { ...state, screen: 'mainMenu' } : state;
     case 'runStartRequested':
-      return state.screen === 'mainMenu' && state.isGameReady
-        ? { ...state, screen: 'game', isPaused: false }
+      // From the character selection, or one click from the main menu / result ("Erneut aufbrechen").
+      return state.isGameReady && RUN_START_SCREENS.has(state.screen)
+        ? { ...state, screen: 'game', isPaused: false, pauseReason: null, lastClassId: action.classId }
         : state;
     case 'gamePaused':
-      return state.screen === 'game' ? { ...state, isPaused: true } : state;
+      return state.screen === 'game' ? { ...state, isPaused: true, pauseReason: action.reason } : state;
     case 'gameResumed':
-      return state.isPaused ? { ...state, isPaused: false } : state;
+      return state.isPaused ? { ...state, isPaused: false, pauseReason: null } : state;
     case 'runEnded':
-      // M1: always back to the main menu (run summary follows in a later milestone).
-      return state.screen === 'game' ? { ...state, screen: 'mainMenu', isPaused: false } : state;
+      return state.screen === 'game'
+        ? { ...state, screen: 'result', isPaused: false, pauseReason: null, lastSummary: action.summary }
+        : state;
+    case 'resultClosed':
+      return state.screen === 'result' ? { ...state, screen: 'mainMenu' } : state;
     case 'settingsOpened':
       return state.screen === 'mainMenu' ? { ...state, screen: 'settings' } : state;
     case 'settingsClosed':
@@ -82,7 +112,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'settingsChanged':
       return { ...state, settings: action.settings };
     case 'fatalError':
-      return { ...state, screen: 'error', isPaused: false, error: action.report };
+      return { ...state, screen: 'error', isPaused: false, pauseReason: null, error: action.report };
   }
 }
 

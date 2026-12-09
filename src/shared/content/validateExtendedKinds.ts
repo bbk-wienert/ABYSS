@@ -9,6 +9,7 @@ import type { ContentBundle } from './contentBundle';
 import type { PassiveDef, RelicDef, SpecializationDef } from './progressionDefinitions';
 import { STATUS_CONTROL_MODES, type PlayerStateDef, type StatusEffectDef } from './statusDefinitions';
 import { checkEffect, type EffectContext } from './validateEffects';
+import { checkPassiveOfferFields, checkRelicOfferFields } from './validateProgression';
 import { checkModifiers, checkTags } from './validateDefinitions';
 import { checkPlayerTags, hasId } from './validationRules';
 import { checkNumber, checkOneOf, lookupCanon, type IssueCollector } from './validation';
@@ -103,6 +104,7 @@ export function checkPassive(issues: IssueCollector, bundle: ContentBundle, pass
     checkModifiers(issues, `${path}.levels[${String(index)}].modifiers`, level.modifiers);
   });
   checkPlayerContentTags(issues, path, passive.tags, passive.synergyTags);
+  checkPassiveOfferFields(issues, bundle, passive);
   (passive.evolutionPartnerFor ?? []).forEach((ref, index) => {
     const weaponId = ref.startsWith('weapon:') ? ref.slice('weapon:'.length) : undefined;
     if (weaponId === undefined || !hasId(bundle.weapon, weaponId)) {
@@ -129,6 +131,7 @@ export function checkRelic(issues: IssueCollector, relic: RelicDef, ctx: EffectC
   if (typeof relic.unique !== 'boolean') {
     issues.error('invalid_value', `${path}.unique`, 'must be a boolean');
   }
+  checkRelicOfferFields(issues, relic);
 }
 
 export function checkSpecialization(issues: IssueCollector, spec: SpecializationDef, ctx: EffectContext): void {

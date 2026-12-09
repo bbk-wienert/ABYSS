@@ -6,8 +6,11 @@ import { buildAtlas, type AtlasSpec, type GeneratedAtlas } from './core/atlas.ts
 import { Palette, type PaletteSource } from './core/palette.ts';
 import { CLASS_IDS, characterFrames } from './recipes/characters.ts';
 import { coreEffectFrames, weaponFrames } from './recipes/effects.ts';
+import { lostForestEnemyFrames } from './recipes/enemiesLostForest.ts';
+import { enemyCoreFrames, lostForestEnemyFxFrames } from './recipes/enemyFx.ts';
 import { lostForestFrames } from './recipes/lostForest.ts';
 import { pickupFrames } from './recipes/pickups.ts';
+import { spellFrames } from './recipes/spellFx.ts';
 
 export { sha256Hex } from './core/sha256.ts';
 export { GENERATOR_VERSION } from './core/atlas.ts';
@@ -22,16 +25,29 @@ export function atlasSpecs(palette: Palette): AtlasSpec[] {
   return [
     {
       key: 'atlas_core',
-      recipes: [`${RECIPES}/pickups.ts`, `${RECIPES}/effects.ts`],
-      frames: [...pickupFrames(palette), ...coreEffectFrames(palette)],
+      recipes: [`${RECIPES}/pickups.ts`, `${RECIPES}/effects.ts`, `${RECIPES}/enemyFx.ts`],
+      frames: [...pickupFrames(palette), ...coreEffectFrames(palette), ...enemyCoreFrames(palette)],
     },
-    { key: 'atlas_weapons', recipes: [`${RECIPES}/effects.ts`], frames: weaponFrames(palette) },
+    {
+      key: 'atlas_weapons',
+      recipes: [`${RECIPES}/effects.ts`, `${RECIPES}/spellFx.ts`],
+      frames: [...weaponFrames(palette), ...spellFrames(palette)],
+    },
     ...CLASS_IDS.map((classId) => ({
       key: `atlas_class_${classId}`,
       recipes: [`${RECIPES}/characters.ts`],
       frames: characterFrames(palette, classId),
     })),
-    { key: 'atlas_region_lost_forest', recipes: [`${RECIPES}/lostForest.ts`], frames: lostForestFrames(palette) },
+    {
+      key: 'atlas_region_lost_forest',
+      recipes: [`${RECIPES}/lostForest.ts`, `${RECIPES}/enemyFx.ts`],
+      frames: [...lostForestFrames(palette), ...lostForestEnemyFxFrames(palette)],
+    },
+    {
+      key: 'atlas_enemies_lost_forest',
+      recipes: [`${RECIPES}/enemiesLostForest.ts`, `${RECIPES}/enemyKit.ts`],
+      frames: lostForestEnemyFrames(palette),
+    },
   ];
 }
 

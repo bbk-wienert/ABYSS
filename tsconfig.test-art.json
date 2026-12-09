@@ -1,0 +1,36 @@
+{
+  // tests/art (owner: art-director) imports the Node art build in tools/art, whose relative
+  // imports carry the `.ts` extension (TA 17.2). tsconfig.app.json does not allow that, so the
+  // art tests get their own project: app options plus `allowImportingTsExtensions`.
+  // tools/art files reached through these imports are checked here with DOM + ES2023 libs; the
+  // generator path (generate.ts, core/, recipes/, manifest.ts) uses no Node globals. Node-only
+  // modules (`node:fs`) have no types here (no @types/node); declare them locally if needed.
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test-art.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "types": ["vite/client"],
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["tests/art"]
+}

@@ -10,10 +10,58 @@ import type { EnemyId, SoundRef, TextKey } from './ids';
 /** TA 17.5 – beat events run at ≤ 2 Hz. */
 export const MAX_BEAT_BPM = 120;
 
-/** `RegionDef.beat`: the game logic owns the beat; music follows. */
+/**
+ * `RegionDef.beat`: the game logic owns the beat; music follows. The game's
+ * BeatClock sends `regionBeat` with this tempo (`bpm × timeScale`), a music
+ * piece with `tempo: { source: 'region_beat' }` follows it (TA 17.5).
+ */
 export interface BeatDef {
   readonly bpm: number;
   readonly beatsPerBar: number;
+}
+
+/**
+ * One obstacle type of a region map. The art frame group
+ * `prop_<regionId>_<prop>` supplies sprite and collision footprint (art data);
+ * the map only decides which props appear and how often.
+ */
+export interface RegionObstacleKindDef {
+  /** snake_case prop name, unique per map. */
+  readonly prop: string;
+  /** Relative frequency (> 0). */
+  readonly weight: number;
+}
+
+/**
+ * Obstacle layout of a region (data for `generateObstacleLayout`). Sizes in u.
+ * Field names match the layout parameters of the game system.
+ */
+export interface RegionObstacleLayoutDef {
+  /**
+   * Fixed layout seed (same map every run, e.g. hand-tuned or test maps).
+   * Missing = the layout comes from the run seed (new map per run).
+   */
+  readonly seed?: number;
+  /** Obstacles per 1000 × 1000 u of world area. */
+  readonly densityPerMillionU2: number;
+  /** Placeholder block size range when no region atlas is loaded. */
+  readonly minSize: number;
+  readonly maxSize: number;
+  /** No obstacle within this distance of the player start. */
+  readonly startClearRadius: number;
+  /** Minimum gap between obstacles and to the world border (keeps paths walkable). */
+  readonly minGap: number;
+  /** Placement attempts per obstacle before it is skipped. */
+  readonly maxAttempts: number;
+  /** Rounding step of positions and placeholder sizes (whole art pixels: multiple of 3 u). */
+  readonly positionStep: number;
+  /** Empty = placeholder blocks only. Atlas props not listed here are not placed. */
+  readonly kinds: readonly RegionObstacleKindDef[];
+}
+
+/** Data-driven map description of a region (TA 17.6). Ground and decals may follow. */
+export interface RegionMapDef {
+  readonly obstacles: RegionObstacleLayoutDef;
 }
 
 export interface StaggerDef {

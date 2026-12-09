@@ -69,6 +69,18 @@ Abgrenzung: Welche Waffen, Zauber, Techniken, Klassenfähigkeiten und Spezialisi
 - **Regionsfaktor für LS-Pickups:** R1 1,0 · R2 1,2 · R3 1,4 · R4 1,6 · R5 1,8 · R6 2,0.
 - **Zusammenführung (Performance):** Liegen mehr als 150 Essenzkugeln in der Welt, verschmilzt jede neue Kugel mit der nächstgelegenen Kugel im Umkreis von 200 u. Die Kugel trägt die Summe. Die Größe ist nur Darstellung: Summe < 2 klein, 2 bis < 10 mittel, ab 10 groß. Essenz geht nie verloren.
 - **Ernte bei Sieg:** 10 s lang werden alle Pickups automatisch eingesammelt (Kanon 7.2).
+- **Magnet (Sammelradius und Flug; entschieden 2026-12-06, game-designer):** Startwerte als Daten (`magnet`):
+
+| Wert | Startwert | Begründung |
+|---|---|---|
+| Sammelradius | 60 u je 1,00 `pickup_radius` (Kanon 8.3; Obergrenze 4,00 = 240 u) | Kanon |
+| Starttempo | 250 u/s | über dem Grundtempo des Spielers (200 u/s): Die Kugel springt sichtbar auf den Spieler zu, auch wenn er wegläuft |
+| Beschleunigung | 1 500 u/s² | Höchsttempo nach ≈ 0,43 s. Grundradius: ≈ 0,13 s im Stand, ≈ 0,21 s bei Flucht mit 200 u/s, ≈ 0,29 s mit 320 u/s. Radius 240 u: ≈ 0,41 s |
+| Höchsttempo | 900 u/s | über dem höchsten Lauftempo (200 × 1,6 = 320 u/s) und über dem Dash (800 u/s): Keine angezogene Kugel lässt sich abhängen. Funkensog vom Bildrand: ≈ 1,2 s (seitlich, 960 u) bis ≈ 1,4 s (Ecke, ≈ 1 100 u) – sichtbarer Sog ohne Wartezeit |
+| Einsammeldistanz | 16 u (Mitte zu Mitte) | knapp unter dem Kollisionsradius des Spielers (18 u): Die Kugel verschwindet in der Figur, nicht davor |
+
+**Magnet-Regeln:** Eine angezogene Kugel bleibt angezogen, bis sie eingesammelt ist, auch wenn der Spieler den Radius verlässt. Sie fliegt in jedem Bild direkt auf die aktuelle Spielerposition (kein Kreisen). Sie gilt als eingesammelt, sobald der Abstand ≤ 16 u ist **oder** der Schritt dieses Bildes die Einsammeldistanz erreicht (kein Überschießen bei großem `dt`, `maxStep` 0,1 s laut `TECHNICAL_ARCHITECTURE.md`). Der Flug läuft in Spielzeit (steht bei Pause und Hit-Stop). Funkensog und Ernte bei Sieg ziehen mit denselben Flugwerten an.
+
 - **Zuständigkeit (entschieden – DR C11):** Die Essenzmengen je Kugelgröße und je Rolle sowie das Essenz-Budget legt **dieses Dokument** fest (2.3). `ENEMY_BOSS_DESIGN.md` weist jedem Gegner nur eine Größenklasse oder eine Liste von Größen zu (`essence_drop`) und stimmt die Spawnraten so ab, dass das Budget ±15 % trifft.
 - Längenangaben in diesem Dokument sind Welteinheiten (px = u, Kanon 8.1).
 
@@ -280,7 +292,7 @@ Ein Kandidat wird entfernt, wenn eine dieser Regeln zutrifft:
 
 Die Ziehung erfolgt **ohne Zurücklegen** nach Gewicht. Dabei gelten diese Regeln, in dieser Reihenfolge:
 
-1. **Evolution zuerst:** Ist eine Evolution bereit, belegt sie einen Platz (höchstens 2 Evolutionen pro Angebot; weitere folgen im nächsten Angebot).
+1. **Evolution zuerst:** Ist eine Evolution bereit, belegt sie einen Platz. **Höchstens 1 Evolution pro Angebot** (Datenwert `max_evolutions_per_offer` = 1; entschieden 2026-12-06, game-designer, gleichlautend mit `WEAPON_SYSTEM.md` 4.2). Sind mehrere bereit, kommt die Evolution des **zuerst erworbenen** Gegenstands (Waffe oder Fähigkeit, Erwerbsreihenfolge) zuerst. Die übrigen bleiben garantiert und folgen in den nächsten Angeboten (Level-up oder Elite-Truhe). Begründung: Pro Angebot wird nur eine Option gewählt, eine zweite Evolution beschleunigt also nichts. Bei 3 Optionen verdrängt sie aber die einzige freie Wahl neben G2, und bei 2 Optionen (Abgrundkompass) füllte sie das ganze Angebot.
 2. **Aufbaugarantie (G1):** Bis einschließlich Level 5 ist mindestens eine Option eine **neue Waffe oder Fähigkeit**, sofern ein solcher Kandidat existiert.
 3. **Upgrade-Garantie (G2):** Besitzt der Spieler mindestens einen stufbaren Gegenstand, ist mindestens eine Option eine **Stufe eines eigenen Gegenstands** (inkl. Klassenfähigkeit und Ultimate).
 4. **Waffen-Mitleidsregel (G3):** Wurde in den letzten 6 Angeboten keine neue Waffe gezeigt, obwohl ein Waffen-Slot frei war und Level < 15 ist, enthält das nächste Angebot eine neue Waffe.
@@ -293,6 +305,7 @@ Die Ziehung erfolgt **ohne Zurücklegen** nach Gewicht. Dabei gelten diese Regel
 - Bedingung (Kanon 8.7): Waffe oder Fähigkeit auf Stufe 5 **und** ihr Partner im Besitz. Partner ist eine bestimmte Passiv-ID **oder** ein Attribut (jedes Passiv aus 3.3, das dieses Attribut verändert; Stufe egal – DECISIONS Abschnitt 4, WEAPON WQ6). Relikte nur über den reservierten Thema-Tag `evolution_catalyst` (DR C17; Abschnitt 4 W5). Ausnahme: Relikt Funkenamboss (Stufe 4 genügt).
 - Die Evolution erscheint als **garantierte Option** im nächsten Level-up-Angebot **oder** in der nächsten Elite-Truhe, je nachdem, was zuerst kommt.
 - Wählt der Spieler sie nicht, bleibt sie garantiert, bis sie gewählt wird.
+- Pro Angebot höchstens **eine** Evolution; mehrere bereite Evolutionen folgen nacheinander in Erwerbsreihenfolge (2.5.5 Regel 1).
 - Evolutionen können nicht verbannt werden.
 - Die erste Entdeckung einer Evolution wird im Codex gespeichert. Danach zeigt der Codex das Rezept (10.2).
 
@@ -1076,7 +1089,7 @@ Datenschema und Typen legt `TECHNICAL_ARCHITECTURE.md` fest. Fachlich nötig sin
 
 **Klassen-Gewichtsregel** (an der Klasse bzw. Spezialisierung): `class_weight_rule[]` mit `replaces?` (z. B. `lead_weapon`), `condition` (z. B. `weapon_family_not_equipped`), `factor`.
 
-**Essenz:** `essence_orb_values` (`small`, `medium`, `large`), `essence_by_role`, `essence_time_mult[]` (ab Sekunde, Faktor), `essence_region_mult` je Region, Budget-Tabellen für Simulationen (2.3).
+**Essenz:** `essence_orb_values` (`small`, `medium`, `large`), `essence_by_role`, `essence_time_mult[]` (ab Sekunde, Faktor), `essence_region_mult` je Region, Budget-Tabellen für Simulationen (2.3); Magnet `magnet` (`radius_per_pickup_radius`, `start_speed`, `acceleration`, `max_speed`, `collect_distance`; 2.1).
 
 **Relikt:** `id`, `name_key`, `description_key`, `flavor_key`, `rarity`, `paths`, `tags`, `synergy_tags`, `effects` (Effekt-Bausteine), `drawback_effects?` (nur verderbt), `sources` (`relic_chest`, `chest_corrupted`, `start`), `startable`, `unlock`, `hud_elements?`.
 
@@ -1088,7 +1101,7 @@ Datenschema und Typen legt `TECHNICAL_ARCHITECTURE.md` fest. Fachlich nötig sin
 
 **Nachtgrad, Herausforderung, Tagesmodifikator:** `id`, `modifiers[]` (gemeinsame Effekt-Bausteine), `rewards`.
 
-**Progressionsparameter:** XP-Formel (`a`, `b`, `c`), Optionenzahl, Gewichtsfaktoren aus 2.5.4, Garantie-Schwellen, Seltenheitsgewichte und Glücksformel, Truhenregeln, Drop-Chancen, Auszahlungsformel, Meisterschaftspunkte und Ränge.
+**Progressionsparameter:** XP-Formel (`a`, `b`, `c`), Optionenzahl, `max_evolutions_per_offer` (2.5.5), Gewichtsfaktoren aus 2.5.4, Garantie-Schwellen, Seltenheitsgewichte und Glücksformel, Truhenregeln, Drop-Chancen, Auszahlungsformel, Meisterschaftspunkte und Ränge.
 
 ---
 
@@ -1136,6 +1149,8 @@ Für den QA & Test Engineer und für die eigenen Unit-Tests. Alle Zufallstests m
 - Nie eine neue Waffe, Fähigkeit oder ein neues Passiv bei vollem Slot; nie eine Stufe über dem Maximum.
 - Garantien G1–G4 werden eingehalten, wenn passende Kandidaten existieren.
 - Bereite Evolution erscheint garantiert und bleibt garantiert, bis sie gewählt wird.
+- Mehrere bereite Evolutionen: Jedes Angebot (Level-up, Elite-Truhe) enthält genau eine, die des zuerst erworbenen Gegenstands.
+- Magnet (2.1): Eine Kugel am Rand des Grund-Sammelradius erreicht einen Spieler, der mit 320 u/s oder per Dash flieht; nach einem Bild mit `dt` = 0,1 s liegt keine Kugel hinter dem Spieler (kein Überschießen).
 - Leerer Pool: Ersatzbelohnungen, kein Absturz, keine leeren Plätze.
 - Seltenheitsverteilung über 100 000 Würfe weicht bei Glück 0, 50, 100 um höchstens 0,5 Prozentpunkte von Tabelle 2.5.8 ab.
 - Ganzzahl-Akkumulation von `amount`: 1,6 + 1,0 → wirksam 2.
@@ -1251,3 +1266,4 @@ Keine neuen Kanon-Änderungsvorschläge in dieser Fassung.
 | 2026-12-02 | 12: MVP nach Milestone 2 / 3 aufgeteilt; 10 allgemeine + bis zu 4 magische Passive; verderbte Truhe im MVP | DECISIONS Q21a–c; Kanon 11 |
 | 2026-12-02 | 13–16: neue Testkriterien; Annahmen mit Status (A12 neu); K1–K7 angenommen; P1–P10 entschieden | DR 3.6, 5; DECISIONS |
 | 2026-12-03 | Nachzug aus anderen Korrekturen: Passiv `soul_beacon` (Seelenfanal) statt `soul_lantern`; `restless_dead` als erste Meta-Freischaltung der Verderbnis im MVP; Hunter als erste freischaltbare Klasse in Milestone 3; Speicherstand mit gekaufter **und** aktiver Stufe je Funkenbaum-Knoten; MVP-Passiv `lingering` (`duration`) statt `insight`, damit `winter_crown` und die Axt-Evolution im MVP erreichbar sind | MAGIC 13, CORRUPTION, CLASS, UI 8.4, MAGIC 15.1, WEAPON 4.2 |
+| 2026-12-06 | 2.5.5/2.5.6: höchstens **1** Evolution pro Angebot (vorher 2), Datenwert `max_evolutions_per_offer`; bei mehreren bereiten Evolutionen zuerst die des zuerst erworbenen Gegenstands; 2.1: Magnetwerte festgelegt (Start 250 u/s, 1 500 u/s², max. 900 u/s, Einsammeldistanz 16 u) mit Regeln zu Dauerhaftigkeit, Überschießen und Spielzeit; 11 und 13 ergänzt | Widerspruch zu WEAPON 4.2, Vorschlag J1 (MILESTONE_2_PLAN); Entscheidung game-designer, DESIGN_REVIEW Änderungsprotokoll |

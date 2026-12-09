@@ -26,7 +26,7 @@ Dieses Dokument ist für den Code verbindlich. Änderungen an Ordnerstruktur, Sc
 14. Build, Skripte, Konfiguration, Browserziele
 15. Milestone-1-Dateizuständigkeiten
 16. Änderungsprozess und offene Punkte
-17. Milestone-2-Architektur: Rendering, Grafik, Audio, Spielzeit, Schemas
+17. Milestone-2-Architektur: Rendering, Grafik, Audio, Spielzeit, Schemas, Verträge A4, A5a
 
 Änderungsprotokoll
 
@@ -558,7 +558,7 @@ Datei: `src/shared/state/saveGame.ts`.
 | Phaser-Startfehler (`import('@/game')`, `createGame`) | `gameHost` → `onError` | ja | `ErrorScreen` |
 | Asset-Ladefehler | `PreloadScene` (`loaderror`) → `gameError { kind: 'asset_load', assetKey, isFatal }` | Pflicht-Asset: ja, optionales Asset (z. B. Audio): nein | fatal → `ErrorScreen`, sonst `console.warn` und Platzhalter |
 | Fehler in Szenen-`create` | Szene fängt ihn → `gameError { kind: 'scene', sceneKey, isFatal: true }` | ja | `ErrorScreen` |
-| WebGL-Kontextverlust | `BootScene` registriert `contextlost` → `gameError { kind: 'webgl_context_lost', isFatal: true }` | ja | `ErrorScreen` (Neu laden) |
+| WebGL-Kontextverlust (Entscheidung A4) | `BootScene` registriert `contextlost`: Run pausieren (`focus_lost`, `resumeGame` wird bis zur Wiederherstellung ignoriert), `gameError { kind: 'webgl_context_lost', isFatal: false }`, Zeitgeber `WEBGL_CONTEXT_RESTORE_TIMEOUT_MS` (5 s Echtzeit). Bei `contextrestored`: Laufzeit-Texturen und Boden-RenderTexture neu erzeugen (17.2 Punkt 6), Run bleibt pausiert. Ohne Wiederherstellung: gleicher Fehler mit `isFatal: true` | erst nach 5 s ohne Wiederherstellung | bis dahin Pausenmenü; danach `ErrorScreen` (Neu laden) |
 | Fehler im Game Loop (`update`) | nicht abgefangen (kein try/catch im Hot Path) → `window` `error` | ja | `ErrorScreen` |
 | Fehler in Bus-Handlern | Bus fängt ihn, ruft die übrigen Handler auf und wirft asynchron weiter → `window` `error` | ja | `ErrorScreen` |
 | Unbehandelte Promises | `window` `unhandledrejection` | ja | `ErrorScreen` |
@@ -567,6 +567,7 @@ Datei: `src/shared/state/saveGame.ts`.
 - **Globale Handler** (`app/globalErrorHandlers.ts`): `window.addEventListener('error' | 'unhandledrejection')`, installiert in `main.tsx` vor dem ersten Render. Sie leiten an den App-Zustand weiter (Aktion „fatalError“) und protokollieren mit `console.error`. Sie geben eine Abmeldefunktion zurück (für Tests).
 - **Fehlerbildschirm:** Er zeigt eine verständliche Meldung (Deutsch, aus `uiText`), einen Knopf „Neu laden“ (`window.location.reload()`) und in der Entwicklung die Details (Stack, Validierungsliste). Der `GameContainer` ist dann ausgehängt, die Phaser-Instanz ist zerstört.
 - Mehrere Fehler nacheinander: Der erste fatale Fehler bleibt angezeigt, weitere werden nur protokolliert.
+- **WebGL-Kontextverlust (A4):** Browser verwerfen den Kontext bei GPU-Reset, Treiberwechsel oder Speicherdruck und geben ihn meist nach kurzer Zeit zurück. Phaser lädt Atlas-Texturen danach selbst neu; nur Laufzeit-Texturen und RenderTextures sind leer. Ein sofortiger Fehlerbildschirm würde den Run grundlos beenden. Darum ist der Verlust erst nach 5 s ohne `contextrestored` fatal. Umsetzung in `BootScene`/`GameScene` (gameplay-developer).
 
 ---
 
@@ -816,7 +817,7 @@ Umsetzung der Entscheidungen aus `DECISIONS.md` (Q1, Q4, Q16, Q20–Q22, Z5, Abs
 | Zeichenfläche (Backbuffer) | **640·k × 360·k** Bildschirmpixel; Phaser `scale.mode: NONE`, Größe setzt ein kleiner Resize-Handler in `game/` (`scale.resize`). Rest des Fensters: dunkler Rand (ART 2.3). |
 | Kamera | `zoom = k / 3`, damit immer genau 1920 × 1080 u sichtbar sind. Ein Art-Pixel ist damit **k Bildschirmpixel** (ganzzahlig). |
 | Filter und Rundung | `pixelArt: true` (Nearest-Neighbor), `roundPixels: true` → Positionen werden auf **Bildschirmpixel** gerundet, nicht auf Art-Pixel (ART 2.3, flüssige Bewegung). Masken und Licht-Sprites erhalten pro Textur `FilterMode.LINEAR` (weiche additive Lichtebene, ART 2.1). |
-| Leistungsgrenze | `render_quality` (PERF O7) darf `k` deckeln (Vorschlag: höchstens 4). Der Rest wird per CSS ganzzahlig vergrößert (`image-rendering: pixelated`), die Gesamtvergrößerung bleibt ganzzahlig. |
+| Leistungsgrenze | `render_quality` (PERF O7) deckelt `k`: `Settings.graphics.renderQuality` ∈ `'auto' \| 1 \| 2 \| 3 \| 4` (Standard `'auto'` = k ≤ `AUTO_RENDER_SCALE_CAP` 4; Deckel über `renderScaleCap()`, A3). Der Rest wird per CSS ganzzahlig vergrößert (`image-rendering: pixelated`), die Gesamtvergrößerung bleibt ganzzahlig. |
 | „Bildschirm füllen“ (ART A3) | Canvas per CSS nicht ganzzahlig auf die Stage skaliert (leicht weicher). Sichtfläche bleibt 1920 × 1080 u. |
 
 **Begründung:** Eine interne 640 × 360-Fläche rundet jede Position auf 3 u. Bei 200 u/s und 60 FPS (3,3 u pro Frame) entsteht sichtbares Zittern von Spieler und Kamera, langsame Gegner und Zugeffekte (≤ 120 u/s) springen. Das widerspricht ART 2.3. Lichtebene, gedrehte Effekte und Bitmap-Schrift würden zusätzlich grob. Die große Zeichenfläche hält Art-Pixel ganzzahlig und erlaubt trotzdem bildschirmpixelgenaue Bewegung. Die Füllrate wächst mit `k`. Bis k = 3 ist das nach M1-Messung unkritisch, darüber deckelt `render_quality`. Abnahme in M2: Stresstest bei 1080p und 1440p (performance-engineer).
@@ -833,6 +834,7 @@ Besitz: `game/config.ts` und Resize-Handler gameplay-developer, Messung performa
    - relative Importe **mit** `.ts`-Endung, nur innerhalb von `tools/art/` sowie JSON-Daten (per `node:fs` gelesen); keine Importe aus `src/` mit endungslosen Pfaden;
    - Node-APIs (`node:fs/promises`, `node:zlib`, `node:path`) über eine kleine eigene Deklarationsdatei `tools/art/node.d.ts` (kein `@types/node`).
    - eigene `tools/art/tsconfig.json` (`noEmit`, `allowImportingTsExtensions`, `erasableSyntaxOnly`), als Referenz in `tsconfig.json`, damit `npm run typecheck` sie prüft (web-platform-engineer).
+   - `tests/art` importiert den Generator mit `.ts`-Endungen und hat deshalb ein eigenes Projekt `tsconfig.test-art.json` (App-Optionen plus `allowImportingTsExtensions`, ohne `@types/node`), ebenfalls als Referenz in `tsconfig.json` (B2).
 3. **Ausgabe:** PNG-32 (eigener Encoder über `node:zlib`), Phaser-JSON-Hash-Atlas (eigener Regal-Packer, max. 2048², ART 9.2), Herkunftsdatei, `ASSET_REGISTER.json`, Kontaktbögen (nicht eingecheckt). Ziel `public/assets/atlases/`.
 4. **Erzeugte Atlanten werden eingecheckt.** Dev-Server und Build brauchen keine Vorstufe. Ein Test (`tests/art/`, QA) erzeugt die RGBA-Puffer im Speicher neu und vergleicht sie mit dem im Atlas-JSON gespeicherten Hash („Ausgaben aktuell“).
 5. **Palette:** eine Quelle `src/data/art/palette.json` (art-director). Generator, Spiel (Tönung von Masken, Hintergrundfarbe) und die Farb-Tokens in `tokens.css` leiten sich davon ab. Ein Test prüft, dass `tokens.css` dazu passt.
@@ -856,7 +858,7 @@ Besitz: `tools/art/**` art-director (Rezepte, Generatoren), Kern-Schnittstellen 
 
 Regeln:
 - **Phaser ohne Ton:** `audio: { noAudio: true }` in `game/config.ts`. Phaser-Sound wird nicht benutzt (AF7: eigene Schicht).
-- **Lebenszyklus:** Die Bridge erzeugt den AudioDirector einmal beim App-Start (`bridge/audioHost.ts`, besitzt die Bus-Instanz) unabhängig von der Phaser-Instanz. Menümusik läuft ohne Spielszene.
+- **Lebenszyklus:** Die Bridge erzeugt den AudioDirector einmal beim App-Start (`bridge/audioHost.ts`, besitzt die Bus-Instanz) unabhängig von der Phaser-Instanz. Menümusik läuft ohne Spielszene. Angebunden ist der Host am `GameContainer` (B2): `acquireAudio` beim Einhängen, `releaseAudio` beim Aushängen, mit Referenzzählung und verzögertem Abbau wie `gameHost` (StrictMode erzeugt genau einen Host). Die Phaser-Instanz kann zerstört und neu erzeugt werden, ohne dass der Ton neu startet. Run-Start → `music_<regionId>` (A4: künftig `RegionDef.musicId`, falls gesetzt), Run-Ende/Aufgeben → alle Schleifen stoppen, Menümusik.
 - **Entsperrung (PERF P-I6, AUDIO 8.7):** Der `AudioContext` entsteht erst in der **ersten echten Geste** (`pointerdown` oder `keydown` an `window`, einmalig), danach `resume()`. Vorher keine Klänge und keine Fehler. SFX-Ereignisse werden verworfen, Musik wird nachgeholt. Vorrendern darf schon vorher laufen.
 - **Stumm (`mute`, Z5, Standard M):** `Settings.audio.muted` (gehört der App, 10.6). Im Run erkennt Phaser die Taste und sendet `muteToggleRequested`, im Menü behandelt React sie selbst. Die App schaltet die Einstellung um und sendet `settingsChanged`. Der AudioDirector liest den Wert beim Start und bei jedem `settingsChanged`, auch vor der Entsperrung (beim Erzeugen des Kontexts angewendet). Bleibt der Ton > 2 s stumm, gehen Sequencer und Kontext in `suspend()`.
 - **Zufall:** eigener Seed-Zufall der Audio-Schicht, getrennt vom Spielzufall (Seed-Runs bleiben gleich).
@@ -864,6 +866,9 @@ Regeln:
 - **Referenzen:** Fremde Daten tragen nur `SoundRef` (`sound:<id>`, Kanon 8.1). Lautstärken und Syntheseparameter stehen nur in `src/data/audio`. Die Validierung prüft, dass jede `SoundRef` existiert.
 - **Importregeln:** `audio` importiert nur `shared` und `data` (kein React, kein Phaser). Nur `bridge` importiert `@/audio` (4.1).
 - **Budgets:** 13.2 (Audio).
+- **Cues und Schleifen (A3, A4):** `SoundCue.duration?` (Echtzeit-Sekunden für Patches mit `params.duration { min, max }`, z. B. Telegraphs). Schleifen laufen über `SoundCueBatch.loops` (`start`/`update`/`stop` mit `SoundLoopId`, einer vom Spiel vergebenen, eindeutigen Zahl; keine Rückantwort nötig). Schleifen-`params` speisen `params.inputs.<name>` des Patches (`in`-Bereich linear auf `out`); das Format steht im Kopf von `src/data/audio/soundPatches.ts` (AUDIO 8.4). Seit A4 sind `startLoop`, `updateLoop`, `stopLoop`, `stopAllLoops`, `setLoopsPaused` und `voiceStats().dropped` **Pflicht**; die Bridge ruft sie ohne `?.` auf.
+- **Pausen-Mix (A4, AUDIO 3.6/3.7):** `AudioPort.setPauseMix?(reason: PauseReason | null)`. Die Audio-Schicht wählt Tiefpass, Pegel und Ambiente je Grund aus ihren Daten (`menu`/`focus_lost` 800 Hz −6 dB, `level_up`/`chest` 1,2 kHz −4 dB, `specialization` zusätzlich `amb_specialization_choice`), `null` = normaler Mix, Rampe ~0,3 s. Optional, bis der audio-designer ihn umsetzt; dann ruft die Bridge ihn bei `gamePaused` mit dem Grund und bei `gameResumed`/`runEnded`/`abandonRun`/`runStarted` mit `null` auf (web-platform-engineer).
+- **`audio_dash_ready_cue`:** `Settings.audio.dashReadyCue` (Standard aus). Das Spiel sendet `sfx_player_dash_ready` nur, wenn die Option an ist; der Lichtrand im HUD erscheint immer.
 
 Besitz: `src/audio/**` und `src/data/audio/**` audio-designer, Schnittstellen und Event-Payloads software-architect, Entsperrung und Safari-Prüfung web-platform-engineer.
 
@@ -871,7 +876,8 @@ Besitz: `src/audio/**` und `src/data/audio/**` audio-designer, Schnittstellen un
 
 - **Eine Uhr:** `GameClock` (`game/systems/gameClock.ts`, ohne Phaser) ist die **einzige** Zeitquelle für Spiellogik: Run-Timer, Wellen, Abklingzeiten, Statusdauern, Zonen, Takt (17.5), Ausweichen. Pro Frame: `clock.advance(rawDeltaMs)` → liefert `dt` in Sekunden Spielzeit und `now`.
 - **Rechnung:** `dt = 0` bei Pause oder aktivem Hit-Stop, sonst `min(rawDelta, maxStep) × timeScale`. `maxStep` (Vorschlag 0,1 s) verhindert Sprünge nach Rucklern.
-- **Zeitfaktor:** `timeScale` mit Standard `DEFAULT_TIME_SCALE` (1,0, Kanon 2.4). In der ersten spielbaren Version gibt es keine Spieleroption, nur einen Debug-Parameter im Entwicklungsmodus. Balancing gilt für 1,0.
+- **Zeitfaktor:** `timeScale` mit Standard `DEFAULT_TIME_SCALE` (1,0, Kanon 2.4). In der ersten spielbaren Version gibt es keine Spieleroption, nur einen Debug-Parameter im Entwicklungsmodus: `DebugOptions.timeScale` (gelesen über `debugTimeScale()`, Bereich `DEBUG_TIME_SCALE_RANGE` 0,1–4), daneben `DebugOptions.physicsDebug` (A3). Balancing gilt für 1,0.
+- **URL-Parameter (nur Entwicklung, `bridge/debugOptions.ts`, B2):** `?debug=1` (Overlay, Perf-Panel), `?stress=N` (Stressmodus), `?timescale=X` (über `normalizeDebugTimeScale`; ungültig → 1,0, sonst auf 0,1–4 begrenzt), `?physics=1`/`?physics=0` (Arcade-Debug-Zeichnung; ohne Parameter an bei `debug=1` ohne Stresstest). Production erhält immer `DEBUG_OPTIONS_DISABLED`.
 - **Hit-Stop:** `clock.hitStop(durationSeconds)` friert die Spielzeit für die Dauer in **Echtzeit** ein (nicht skaliert). Kein Stapeln, es gilt das Maximum der Restzeit. Dauer aus Daten (Startwert 0,04 s bei Elite- und Bosstod). Ist die Einstellung `hit_stop` aus, wird nicht angehalten.
 - **Pause:** `clock.pause()`/`resume()` über die bestehenden Pausepfade (6.5). Der Loop darf in der Pause schlafen (PERF O5).
 - **Darstellung:** Rein visuelle Tweens und Partikel dürfen in Echtzeit laufen. Alles mit Spielwirkung liest `GameClock`. Phaser-`this.time`-Timer werden für Spiellogik **nicht** mehr verwendet (ersetzt 13.1 Regel 4).
@@ -879,7 +885,7 @@ Besitz: `src/audio/**` und `src/data/audio/**` audio-designer, Schnittstellen un
 
 ### 17.5 Takt: `region_beat` und `boss_beat` (entschieden: DR C12, DECISIONS 4 AF11)
 
-- **Die Spiellogik besitzt den Takt.** Ein `BeatClock` (`game/systems/beatClock.ts`) zählt Schläge auf der `GameClock`. Tempo aus Daten: Region Verdammnis 72 BPM 4/4 (`RegionDef.beat`), Silent Choir je Phase 72 / 84 / 96 BPM (`BossDef.phases[].bpm`). Tempo-Modifikatoren (Mitternacht, Totenglocke, Verderbnis) ändern den Takt nie. Gegner mit `beatSync` handeln auf Schläge. Ankündigungen dauern ganze Schläge.
+- **Die Spiellogik besitzt den Takt.** Ein `BeatClock` (`game/systems/beatClock.ts`) zählt Schläge auf der `GameClock`. Tempo aus Daten: Region Verdammnis 72 BPM 4/4 (`RegionDef.beat`; `lost_forest` 70 BPM 4/4 nur für die Musik, A3), Silent Choir je Phase 72 / 84 / 96 BPM (`BossDef.phases[].bpm`). Tempo-Modifikatoren (Mitternacht, Totenglocke, Verderbnis) ändern den Takt nie. Gegner mit `beatSync` handeln auf Schläge. Ankündigungen dauern ganze Schläge.
 - **Events** (Phaser → Audio, React; Name im Code camelCase, in Designdokumenten `region_beat`/`boss_beat`):
 
 | Event | Payload | Rate |
@@ -906,14 +912,15 @@ Ort: `src/shared/content/` (Typen und Validierung, software-architect), Inhalte 
 | `EffectDef` | Discriminated Union über `kind: EffectKind` (`EFFECT_KINDS`, COMBAT 12.2). Gemeinsam: `effectId`, `tags`, `synergyTags`, `school?`, `hitClass`, `damage?`, `instanceFactor`, `statuses`, `knockback?`, `pull? { strength, to, duration }`, `staggerPower`, `targeting: AbilityTargetingMode`, `targetPriority?`, `scaling`, `children` (max. Tiefe 3), `telegraph?` (nur Gegner), `hitsEnemies` (nur Gegner-Effekte, Standard `false`), `vfxKey`, `sfxKey`, `shakeClass`. Je Art: `projectile.blockedByObstacles` (Standard Spieler `false`, Gegner `true`, `CANON_FLAG_DEFAULTS`), `buff.modifiers` inkl. `BuffModifierId` (`dashLock.duration` ≤ 3 s, Ankündigung ≥ 0,5 s, Abstand ≥ 6 s), `buff.playerState`, `imbue { affects, charges, duration, addComponent, statuses, replace }`, `barrier`, `zone.blocksEnemies` | M2 |
 | `StatusEffectDef` | `id: StatusEffectId`, `stackRule`, `maxStacks`, `duration`, `tickInterval?`, `damageType?`, Kontrollregeln je Gegnerrang, `affectedByDuration` (nie bei `stun`/`freeze`/`fear`, Deckel +0,50) | M2 |
 | `PlayerStateDef` | `id: PlayerStateId`, `kind: 'buff' \| 'counter' \| 'mode'`, `nameKey`, `iconKey`; `counter`: `maxStacks`; `mode`: `values` (feste Liste, genau ein Wert aktiv, ohne Dauer und Stapel); `madness_episode`: `variant: 'mirror' \| 'leaden'` | M2 (`mode`, `buff`, `counter`), M3 (`madness_episode`) |
-| `WeaponDef` (erweitert) | `baseWeight`, `effects: EffectDef[]` je Stufe, `evolution? { partner: ContentRef \| AttributeId, resultId }` (ohne Partner im Pool wird nicht angeboten) | M2 |
+| `WeaponDef` (erweitert) | `baseWeight` ∈ `WEAPON_BASE_WEIGHTS` (100 / 70 / 45; seit A4 scharf geprüft, `ENFORCE_WEAPON_BASE_WEIGHTS = true`), `effects: EffectDef[]` je Stufe, `evolution? { partner: ContentRef \| AttributeId, resultId }` (ohne Partner im Pool wird nicht angeboten) | M2 |
 | `AbilityDef` (erweitert) | `targeting: AbilityTargetingMode`, `effects`, `cost?` nach Manaregel (`MANA_COST_RULE`), Blutschwelle als Datenwert (Start 0,35) | M2 |
-| `PassiveDef` | `id: PassiveId`, `rarity`, `levels[]` mit `modifiers`, `tags`, `synergyTags`, `evolutionPartnerFor?` | M2 |
-| `RelicDef` | `id: RelicId`, `rarity`, `effects`, `tags`, `synergyTags`, `unique` | M2 |
+| `PassiveDef` | `id: PassiveId`, `rarity`, `levels[]` mit `modifiers`, `tags`, `synergyTags`, `evolutionPartnerFor?`, `classOnly?`, `specializationOnly?`; Angebot (A4): `baseWeight` (> 0, frei), `minLevel` (ganzzahlig ≥ 1), `paths` (nicht leer), `source` (`general`/`magic`/`class`), `requires?`/`excludes?` (`kind:id`, existierend, nicht sich selbst, nicht beides) | M2 |
+| `RelicDef` | `id: RelicId`, `rarity`, `effects`, `modifiers?`, `tags`, `synergyTags`, `unique`; Angebot (A4): `paths` (nicht leer), `startable`, `sources` (`RELIC_SOURCE_IDS`: `chest_relic`, `chest_corrupted`; leer nur bei `startable`), `inStartPool` (M3: Freischaltung), `triggers?: RelicTriggerDef[]` (`heal_vial_bonus`, `damage_type_bonus`, `periodic_pickup`, `start_resource`, `kill_milestone_damage`, `regen_without_hit`, `periodic_hit_discharge` mit `effectId` aus den eigenen `effects`) | M2 |
+| `ProgressionRulesDef` (kein Kind, ein Wert in `src/data/progression.ts`, Export `progressionRules`) | PROGRESSION 2: `xpCurve`, `essence`, `magnet`, `bonusDrops`, `offer` (`maxEvolutionsPerOffer` 1), `weights`, `guarantees`, `rarity`, `specialization`, `classStages`, `chests`, `fallbacks` (A4, `src/shared/content/progressionRules.ts`). Kanon statt Daten: `SLOT_COUNTS`, `FALLBACK_REWARD_IDS`, `ROLLED_RARITY_IDS`, `PATH_OFFER_RULES` | M2 |
 | `EnemyDef` (erweitert) | `kindTags: EnemyKindTag[]`, `staggerable` (Standard `true`), `staggerEscalation`, `staggerThreshold?`, `attacks: EffectDef[]` mit `telegraph`, `beatSync?`, `sfxKeys` | M2 |
 | `BossDef` | `id: BossId`, `phases[] { healthThreshold, bpm?, attacks }`, `stagger { threshold, escalation }` | M2 (`bone_king`) |
-| `RegionDef` (erweitert) | `mechanicId: RegionMechanicId`, `eventId: RegionEventId`, `beat? { bpm, beatsPerBar }`, Wellenplan | M2 (Region 1) |
-| `ClassDef` (erweitert) | `playerStates: PlayerStateId[]`, `specializations`, Klassenmerkmale als `EffectDef` | M2 |
+| `RegionDef` (erweitert) | `mechanicId: RegionMechanicId`, `eventId: RegionEventId`, `beat? { bpm, beatsPerBar }`, `musicId?: MusicPieceId` (A4; muss existieren, sonst gilt `music_<regionId>`), `map: RegionMapDef` (Pflicht; `obstacles`: `seed?`, Dichte, Platzhaltergrößen, Abstände, `positionStep` in ganzen Art-Pixeln, `kinds[] { prop, weight }` → Frame-Gruppe `prop_<regionId>_<prop>`), Wellenplan | M2 (Region 1) |
+| `ClassDef` (erweitert) | `playerStates: PlayerStateId[]`, `specializations`, Klassenmerkmale als `EffectDef`, `leadWeaponFamilies: WeaponFamilyId[]` (A4; Angebotsgewicht ×`weights.leadWeapon`, jede Familie für den Pfad erlaubt, keine doppelt) | M2 |
 | `SoundPatchDef`, `MusicPieceDef` | AUDIO 8.4/8.5: `bus`, `priority`, `variation`, `limits`, `render: 'live' \| 'baked'`, `captionKey`, `visualCue`; Stücke mit `tempo: { bpm } \| { source: 'region_beat' \| 'boss_beat' }` | M2 |
 | `CorruptionBoonDef` | CORRUPTION 13: `corruptionValue`, `rarity: 'corrupted'`, `advantageEffects`, `drawbackEffects`, `antiSynergyTags`, `offerConditions`, `hudElements`, `accessibilityVariant? { settingId: GameplaySettingId, replaceEffects: EffectDef[] }`, `sfxKeys`, `subtitleKey`, `unlockCondition` | M3 |
 | `CorruptionRulesDef` | Stufen (`threshold`, `hysteresis`), Abklingmodell der temporären Verderbnis als Daten (5 %/s, mind. 0,5/s, nach 3 s ohne Zuwachs +2/s), Altäre, Boss-Modifikator `abyss_echo` | M3 |
@@ -924,12 +931,57 @@ Ort: `src/shared/content/` (Typen und Validierung, software-architect), Inhalte 
 
 **Rohdaten (T9):** Solange alle Inhalte TypeScript-Module sind, reicht `validateContent`. Speicherstand und künftige JSON-Daten bekommen einen eigenen Parse-Schritt (`parseSaveGame`, unbekannte Felder verwerfen, Version prüfen) vor der Validierung, spätestens mit dem Speichern in M3.
 
+### 17.7 Vertragsrunde A4: Einstellungen, Level-up-Events, Bildschirmwackeln
+
+**Einstellungen** (`src/shared/state/settings.ts`, Migration in `normalizeSettings`):
+- `audio.soundCaptions` (`sound_captions`, Standard aus). Die Anzeige folgt mit K1.
+- `gameplay.damageNumbers: DamageNumbersMode` = `'on' | 'reduced' | 'off'` (`DAMAGE_NUMBER_MODES`, Standard `'on'`; `reduced` = nur Krits und große Treffer, Spielerschaden immer). Ein gespeicherter Bool wird migriert: `true` → `'on'`, `false` → `'off'`.
+- `accessibility.reduceScreenShake` und damit die Gruppe `accessibility` sind entfernt. Gespeichertes `true` ergibt `gameplay.screenShake` 0,5 (`REDUCED_SCREEN_SHAKE_MIGRATION`), sofern keine Stärke gespeichert ist.
+
+**Level-up- und Truhen-Events** (`runEvents.ts`):
+- `LevelUpOption` = `LevelUpContentOption { ref, kind: 'new' | 'upgrade' | 'evolution', level, rarity? }` | `LevelUpFallbackOption { kind: 'fallback', fallbackId }`. Ersatzbelohnungen stehen immer am Ende. `optionIndex` zählt im Payload und intern gleich.
+- `LevelUpOffer.source: 'level_up' | 'chest_elite' | 'chest_relic'` (Pflicht) und `relics?` (nur `chest_relic`: eigene Relikte in Slot-Reihenfolge).
+- `LevelUpChoice` `pick` hat `replaceRelicIndex?`: Bei vollen Relikt-Slots (`SLOT_COUNTS.relic` = 6) ersetzt das Relikt den Eintrag an diesem Index. `skip` lehnt ab (+25 LS).
+- `PauseReason` hat zusätzlich `'chest'` (Elite- und Relikt-Truhe).
+
+**Bildschirmwackeln** (`src/shared/contracts/feedbackContract.ts`, COMBAT 11.3): Kampf-, Gegner- und Bosssysteme rufen `GameContext.feedback.screenShake(request)` auf und lesen keine Einstellungen.
+- `ScreenShakeRequest`: entweder `{ source: 'player_weapon' | 'enemy_attack', shakeClass, key? }` oder `{ source: 'player_hit', lostHealthShare }`.
+- Der Kern (gameplay-developer) setzt das Trauma-Modell aus `ScreenShakeRules` um. Die Werte stehen in den Daten: Trauma je Quelle und Klasse, Spielertreffer `min(0,5; 0,25 × Anteil ÷ 0,1)` (Bezugsanteil 0,1 ist ein Vorschlag), Abklingen 1,5/s, Ausschlag 8 u × `Settings.gameplay.screenShake`, Sperre je `key` 0,3 s.
+- Bildschirmwackeln läuft in Spielzeit: Pause und Hit-Stop halten es an. Bei 0 % wackelt nichts.
+
+**WebGL-Kontextverlust:** 11.2 (nicht sofort fatal, `WEBGL_CONTEXT_RESTORE_TIMEOUT_MS`).
+
+### 17.8 Vertragsrunde A5a: Run-HUD, Untertitel, Ergebnis, Klassen
+
+Typen in `src/shared/events/hudEvents.ts`, Event-Map `gameEvents.ts`. Neue Felder sind optional, bis C3 sie sendet; ab C3 sind sie im Run immer gesetzt.
+
+**Drei HUD-Kanäle** (UI 9.8: jedes Element abonniert nur seine Daten):
+
+| Event | Payload | Rate | Inhalt |
+|---|---|---|---|
+| `hudUpdated` | `HudSnapshot` | ≤ 10 Hz, nur bei Änderung gerundeter Werte | Bisherige Felder; neu: `pathResourceId` (`PATH_RESOURCE[path]`, Mana also nur bei Arcane), `pathResource`/`pathResourceMax`, `pathResourceDecaying`, `resonanceLastHit`, `spark`/`sparkMax`, `manaWaitingMask` (Bit i = `loadout.abilities[i]` wartet auf Mana), `lightshards`. Nur flache Zahlen, keine Arrays: Die Spielseite allokiert nur das Snapshot-Objekt. |
+| `actionsUpdated` | `ActionBarSnapshot { dash, classAbility?, ultimate? }` | bei Run-Start und jeder Änderung | Dash: `charges`/`maxCharges`, `recharge?`, `lock?` (`dash_lock`). Klassenfähigkeit/Ultimate: `abilityId` (wechselt mit der Spezialisierung), `level`/`maxLevel`, `cost?` (Pfadressource bzw. Funke), `cooldown?`, `active?` |
+| `loadoutUpdated` | `LoadoutSnapshot { weapons, abilities, passives, relics, specializationId? }` | bei Run-Start und jeder Änderung | Slots in Reihenfolge, je `LoadoutSlot { ref, level, maxLevel, evolutionReady?, rarity? }`; Slotzahlen aus `SLOT_COUNTS` |
+
+**Timer** (`TimerSnapshot { remaining, duration }`): **reale Sekunden zum Zeitpunkt des Sendens** (Spielzeit ÷ Zeitfaktor), kein Endzeitpunkt. Grund: Die UI hat keine Spieluhr; ein Endzeitpunkt in Spielzeit bräuchte einen laufenden Zeitabgleich, und Pause und Hit-Stop verschieben ihn ohnehin. Die UI startet die CSS-Animation beim Empfang und hält sie zwischen `gamePaused` und `gameResumed` an. Das Spiel sendet neu, wenn sich eine Dauer ändert (Abklingzeitreduktion, Zeitfaktor) und immer beim Ende; Drift durch Hit-Stop überlebt also keinen Zustandswechsel. Fehlt `cooldown`, ist die Fähigkeit bereit.
+
+**Spielerzustände:** Leitelement (`lead_element`, `mode`) und Schattenzustand (`concealed`/`exposed`, `buff`) laufen über das bestehende `playerStatesUpdated`. `PlayerStateEntry.duration?` ist neu (Gesamtdauer für den Zeitring).
+
+**Untertitel** (AUDIO 9.2): eigenes Event `soundCaptioned: SoundCaption { captionKey, sound, pan? }`, nicht über `soundCuesEmitted`. Grund: Der Ton-Batch kommt bis zu einmal pro Frame und gehört der Audio-Schicht; die UI soll nicht pro Frame aufwachen. (Die Importregeln würden `ui → data/audio` erlauben; die Daten liegen ohnehin im Einstiegs-Chunk, aber die Zuordnung gehört zum Sender.) Das Spiel sendet nur bei `settings.audio.soundCaptions`, je `captionKey` höchstens einmal pro `SOUND_CAPTION_MIN_INTERVAL` (1 s), insgesamt höchstens `SOUND_CAPTION_MAX_PER_SECOND` (10). Die Zuordnung liefert `createSoundCaptionIndex(contentBundle.sound)`, einmal pro Spielinstanz gebaut. `pan` ist derselbe Wert wie im Ton-Cue (−1 links … 1 rechts, fehlt = mittig).
+
+**Run-Ergebnis** (`RunSummary`, optional bis C3): `eliteKills`, `evolutions`, `essenceCollected`, `totalXp`, `chestsOpened`, `damageTaken`, `killedBy` (`enemy:<id>`/`boss:<id>`, nur bei `defeat`), `damageBySource: RunDamageSource[]` (absteigend). `lightshardsEarned` = alle im Run erhaltenen Lichtscherben (Pickups + Fallback/Skip/Überlauf).
+
+**Klassen und Inhalte:** `RunSetup.classId` reicht für die Charakterauswahl. Die UI liest Klassen-, Waffen- und Fähigkeitsdaten aus der validierten `ContentRegistry`, die die App bereits hält (`bootstrapContent`). Alternativ ist `import { contentBundle } from '@/data'` erlaubt und kostet nichts, weil `main.tsx` die Daten schon in den Einstiegs-Chunk lädt. Texte nur als Schlüssel (`nameKey`, `descriptionKey`). `ClassDef.classAbilityId`/`ultimateId` sind gesetzt (aus `STARTER_CLASS_ABILITIES`), die 4 magischen Passive stehen im Bundle (`passive: [...passives, ...magicPassives]`).
+
 ---
 
 ## Änderungsprotokoll
 
 | Datum | Abschnitt | Änderung | Anlass |
 |---|---|---|---|
+| 2026-12-08 | 17.8 (neu) (Umsetzung A5a) | `HudSnapshot` um Pfadressource, Funke, Mana-Wartemaske und Lichtscherben erweitert; neue Events `actionsUpdated` (Dash mit Sperre, Klassenfähigkeit, Ultimate; Timer als Restzeit + Dauer in realen Sekunden), `loadoutUpdated`, `soundCaptioned` mit `createSoundCaptionIndex` und Ratengrenzen; `PlayerStateEntry.duration?`; `RunSummary` um Ergebnisfelder erweitert; `ClassDef.classAbilityId`/`ultimateId` gesetzt, magische Passive im Bundle | MILESTONE_2_PLAN A5a, Wünsche H1 |
+| 2026-12-07 | 11.2, 17.2, 17.3, 17.4, 17.6, 17.7 (neu) (Umsetzung A4) | AudioPort: Schleifenmethoden und `voiceStats().dropped` Pflicht, `setPauseMix?` (Pausen-Mix AUDIO 3.6/3.7), Verweis auf das `params`-Format; `RegionDef.musicId?`; Settings `audio.soundCaptions`, `gameplay.damageNumbers` dreistufig (Bool-Migration), `reduceScreenShake` entfernt (Migration 0,5); Vertrag Bildschirmwackeln (`ScreenShakeRequest`, `ScreenShakeRules`); WebGL-Kontextverlust erst nach 5 s fatal; `PassiveDef`/`RelicDef` mit Angebotsfeldern und `triggers`, `ClassDef.leadWeaponFamilies`, `ProgressionRulesDef` vollständig (`progressionRules.ts`), Kanon `SLOT_COUNTS`, `PATH_OFFER_RULES`, `FALLBACK_REWARD_IDS`, `ROLLED_RARITY_IDS`, `RELIC_SOURCE_IDS`; Events: Fallback-Option, `LevelUpOffer.source`/`relics`, `replaceRelicIndex`, `PauseReason 'chest'`; `ENFORCE_WEAPON_BASE_WEIGHTS` an (Waffendaten E1 nur 100/70/45); Nachträge: Audio-Host am `GameContainer`, `?timescale`/`?physics`, `tsconfig.test-art.json` | MILESTONE_2_PLAN A4 (Sammelliste 2b), game-designer: 1 Evolution pro Angebot |
+| 2026-12-04 | 17.1, 17.3, 17.4, 17.5, 17.6 (Umsetzung A3) | Settings `audio.dashReadyCue` (Standard aus) und neue Gruppe `graphics.renderQuality` (`'auto'`/1–4) mit Migration; Audio-Vertrag: `SoundCue.duration`, Schleifen über `SoundCueBatch.loops` und `SoundLoopId`, `AudioPort.voiceStats()` und Schleifenmethoden (optional); `DebugOptions.timeScale`/`physicsDebug` (optional) mit `normalizeDebugTimeScale`, `debugTimeScale`, `DEBUG_OPTIONS_DISABLED`; `RegionDef.map` (Pflicht) mit Validierung, `lost_forest` mit Takt 70/4 und Karte; Kanon `WEAPON_BASE_WEIGHTS` mit Prüfung `checkWeaponBaseWeight` (in `validateContent` noch hinter `ENFORCE_WEAPON_BASE_WEIGHTS`, bis `src/data/weapons.ts` umgestellt ist) | MILESTONE_2_PLAN A3 |
 | 2026-12-04 | 10.4, 10.5, 17.6 (Umsetzung A2) | `EXTENDED_CONTENT_KINDS` in `CONTENT_KINDS` aufgegangen (14 Inhaltsarten, alle Pflicht im `ContentBundle`, leere Liste erlaubt); `src/data/playerStates.ts` registriert; M2-Kernfelder Pflicht: Waffe `baseWeight`/`synergyTags`/`levels[].effects`, Fähigkeit `targeting`/`synergyTags`/`levels[].effects`, Klasse `playerStates`/`specializations`/`traitEffects`, Gegner `kindTags`/`attacks`, Region `mechanicId`/`eventId`; optional bleiben `evolution`, `bloodThreshold`, Stagger-Felder, `beatSync`, `maxAlive`, `sfxKeys` (bis Audio-Daten), `beat`, `spawnProfile` (bis Wellenplan); M2-Querverweise null-sicher (`findById`/`hasId`); `validateDefinitions.ts` geteilt (`validateAbility.ts`) | MILESTONE_2_PLAN A2, Q1-Befund |
 | 2026-12-04 | 17.6 (Umsetzung A1) | Schemas Stufe 1–4 in `src/shared/content` (`effects.ts`, `effectKinds.ts`, `statusDefinitions.ts`, `progressionDefinitions.ts`, `worldDefinitions.ts`, `audioDefinitions.ts`) mit Validierung; M2-Kinds (`status_effect`, `player_state`, `passive`, `relic`, `specialization`, `boss`, `sound`, `music`) als `EXTENDED_CONTENT_KINDS`, im Bundle optional bis Daten und Fixtures nachgezogen sind; M2-Felder bestehender Schemas optional; gemeinsamer ID-Raum (Waffe, Fähigkeit, Passiv, Relikt, Spezialisierung); Kanon-Deckel `effectChildMaxDepth`, `untargetableMaxDuration`, `TELEGRAPH_MIN_DURATION`; Settings `gameplay` + `audio.muted`/`ambienceVolume`/`uiVolume` mit `normalizeSettings`; M2-Events (`runEvents.ts`); Vertrag `AudioPort` (`contracts/audioContract.ts`) | MILESTONE_2_PLAN A1 |
 | 2026-12-04 | Kopf, 3, 4.1, 6.2, 9.4, 10.2, 10.3, 13.1, 13.2, 14.4, 16.2, 17 (neu) | Vorgaben für M2: Rendering (große Zeichenfläche 640·k × 360·k, Kamera-Zoom k/3), Build-Zeit-Grafik-Pipeline ohne neue Abhängigkeit, Audio-Schicht `src/audio` mit `noAudio: true`, `GameClock` mit Zeitfaktor, Hit-Stop und Pause, `regionBeat`/`bossBeat`, Schemas und Reihenfolge (M2/M3), Budgets aus PERF bereinigt, offene Punkte T1–T9 aktualisiert; Kanon-Nachzug in `src/shared/canon` | DECISIONS Q1, Q4, Q16, Q20–Q22, Z5, Abschnitt 4 und 6; DR 6; Kanon 8.18-27 bis 8.18-29; PERF O1, O2 |

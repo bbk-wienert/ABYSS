@@ -6,8 +6,11 @@ import { soundId, type RecipeObject, type SoundPatchDef } from '@/shared/content
  * layers[].source { kind: osc|noise|fm|periodic, freq (Hz) | ratio (× note),
  * glide { to, time }, detune }, filter { type, freq, q, sweep, keyTrack },
  * amp { a, d, s, r, peak }, lfo[] { target: pitch|filter|gain, rate, depth },
- * gainDb, delay; fx[] saturate|echo|reverbSend; params { ladder, keyTracked }.
- * Values are start values for the mix pass (AUDIO 7.4).
+ * gainDb, delay; fx[] saturate|echo|reverbSend; params { ladder, keyTracked,
+ * duration { min, max } (live one-shots stretched to `PlaySfxOptions.duration`),
+ * inputs { <name>: { target: gain|pitch|filter, in: [min, max], out: [min, max],
+ * initial } } (loops; game values in `in` map linearly onto `out`: gain factor
+ * or cents) }. Values are start values for the mix pass (AUDIO 7.4).
  *
  * M2 F1 scope: core actions (hits, dash, level-up, essence, UI, warnings) and
  * the instruments of `music_lost_forest`.
@@ -465,8 +468,9 @@ const ui: readonly SoundPatchDef[] = [
 
 /**
  * Danger warnings (AUDIO 6.12.1): rising pitch and filter over the whole
- * telegraph. `duration` is the canon minimum (0.6 s minor, 1.0 s major) until
- * the cue contract carries the real telegraph duration; then they stay live.
+ * telegraph. `duration` is the canon minimum (0.6 s minor, 1.0 s major); the
+ * cue's real telegraph length (`SoundCue.duration`, real time) stretches all
+ * envelope, glide and sweep times within `params.duration`.
  */
 const warnings: readonly SoundPatchDef[] = [
   {
@@ -480,6 +484,7 @@ const warnings: readonly SoundPatchDef[] = [
     voiceLimit: 4,
     steal: 'oldest',
     duration: 0.6,
+    params: { duration: { min: 0.3, max: 6 } },
     layers: [
       {
         source: { kind: 'osc', wave: 'sawtooth', freq: 220, glide: { to: 440, time: 0.55 } },
@@ -507,6 +512,7 @@ const warnings: readonly SoundPatchDef[] = [
     voiceLimit: 2,
     steal: 'oldest',
     duration: 1,
+    params: { duration: { min: 0.5, max: 8 } },
     layers: [
       {
         source: { kind: 'osc', wave: 'sawtooth', freq: 110, glide: { to: 330, time: 0.95 } },
@@ -546,6 +552,49 @@ const warnings: readonly SoundPatchDef[] = [
     ],
     captionKey: null,
     visualCue: 'telegraph_marker',
+  },
+];
+
+/**
+ * World loops (AUDIO 6.9, 3.7): started and stopped with `startLoop`/`stopLoop`
+ * (`SoundCueBatch.loops`), paused with the game, live inputs ≤ 10 Hz.
+ */
+const loops: readonly SoundPatchDef[] = [
+  {
+    // Aura form: quiet hum in D with a drifting shimmer; louder with more auras (input `count`).
+    id: soundId('amb_form_aura_loop'),
+    bus: 'world',
+    priority: 'ambient',
+    render: 'live',
+    volumeDb: -22,
+    voiceLimit: 2,
+    steal: 'oldest',
+    loop: true,
+    layers: [
+      {
+        source: { kind: 'osc', wave: 'triangle', freq: 146.83, detune: -5 },
+        filter: { type: 'lowpass', freq: 700, q: 0.7 },
+        amp: { a: 0.6, d: 0.4, s: 0.8, r: 0.6 },
+        lfo: [{ target: 'gain', rate: 0.7, depth: 0.3 }],
+      },
+      { source: { kind: 'osc', wave: 'sine', freq: 220, detune: 6 }, amp: { a: 0.8, d: 0.4, s: 0.7, r: 0.6 }, gainDb: -6 },
+      {
+        source: { kind: 'noise', color: 'pink' },
+        filter: { type: 'bandpass', freq: 1800, q: 4 },
+        amp: { a: 1, d: 0.5, s: 0.6, r: 0.6 },
+        lfo: [{ target: 'filter', rate: 0.23, depth: 400 }],
+        gainDb: -18,
+      },
+    ],
+    params: {
+      keyTracked: true,
+      inputs: {
+        count: { target: 'gain', in: [1, 4], out: [0.6, 1], initial: 1 },
+        level: { target: 'filter', in: [0, 1], out: [0, 700], initial: 0 },
+      },
+    },
+    captionKey: null,
+    visualCue: null,
   },
 ];
 
@@ -688,4 +737,12 @@ const instruments: readonly SoundPatchDef[] = [
   },
 ];
 
-export const soundPatches: readonly SoundPatchDef[] = [...hits, ...movement, ...progression, ...ui, ...warnings, ...instruments];
+export const soundPatches: readonly SoundPatchDef[] = [
+  ...hits,
+  ...movement,
+  ...progression,
+  ...ui,
+  ...warnings,
+  ...loops,
+  ...instruments,
+];

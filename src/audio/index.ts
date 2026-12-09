@@ -29,7 +29,7 @@ export function createAudioModule(): AudioModule {
   return { createAudio: (options) => createAudio(options) };
 }
 
-export { AudioDirector, LOOKAHEAD, PLANNING_INTERVAL_MS, type AudioDirectorDeps, type AudioVoiceStats } from './AudioDirector';
+export { AudioDirector, LOOKAHEAD, PLANNING_INTERVAL_MS, type AudioDirectorDeps } from './AudioDirector';
 export type {
   AudioBackend,
   AudioBackendFactory,

@@ -4,7 +4,12 @@
 
 import type { GeneratedAtlas } from './core/atlas.ts';
 import { CHARACTER_ACTIONS, CLASS_IDS } from './recipes/characters.ts';
+import { ENEMY_REGION, LOST_FOREST_ENEMIES } from './recipes/enemiesLostForest.ts';
+import { ATTACK_WINDUP_FRAMES } from './recipes/enemyKit.ts';
 import { PROP_FOOTPRINTS } from './recipes/lostForest.ts';
+
+/** Shared death animation of swarm enemies (ART 2.5). */
+const SWARM_DEATH_GROUP = 'fx_enemy_ash_death';
 
 export interface FrameGroup {
   readonly key: string;
@@ -85,6 +90,22 @@ export function renderManifestModule(atlases: readonly GeneratedAtlas[]): string
           .join(', ')} },`,
     ),
     '} as const satisfies Record<string, Record<string, ArtFrameGroup>>;',
+    '',
+    '/**',
+    ' * Animation groups of the Region 1 enemies (`artKey` = `enemy_lost_forest_<id>`). Attack:',
+    ' * frames 00–02 are the wind-up pose (eyes in the danger colour), 03 is the strike. Swarm',
+    ' * enemies use the shared ash decay as their death (ART 2.5, 7.4).',
+    ' */',
+    'export const ENEMY_ANIMATIONS = {',
+    ...LOST_FOREST_ENEMIES.map((enemy) => {
+      const key = `enemy_${ENEMY_REGION}_${enemy.id}`;
+      const death = enemy.role === 'swarm' ? SWARM_DEATH_GROUP : `${key}_death`;
+      return `  ${enemy.id}: { idle: ${q(`${key}_idle`)}, run: ${q(`${key}_run`)}, attack: ${q(`${key}_attack`)}, death: ${q(death)} },`;
+    }),
+    '} as const satisfies Record<string, Record<string, ArtFrameGroup>>;',
+    '',
+    '/** Attack frames before the strike frame (wind-up pose, shown while the telegraph runs). */',
+    `export const ENEMY_ATTACK_WINDUP_FRAMES = ${ATTACK_WINDUP_FRAMES};`,
     '',
     '/** Recommended playback rates in frames per second (ART 2.5: figures 8–12, effects 12–20). */',
     'export const ART_ANIMATION_FPS = { idle: 8, run: 12, dodge: 15, pickup: 8, effect: 15 } as const;',

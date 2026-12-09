@@ -132,3 +132,19 @@ describe('dash rules (COMBAT 8.3)', () => {
     expect(out).toEqual({ x: 0, y: 0 });
   });
 });
+
+describe('dash event counters', () => {
+  it('counts immediate and buffered starts and every returned charge', () => {
+    const state = createDashState(config);
+    expect([state.startCount, state.rechargeCount]).toEqual([0, 0]);
+    expect(pressDash(state, config, 1, 0, 1, 0)).toBe('started');
+    expect(state.startCount).toBe(1);
+    run(state, config.cooldownSeconds - 0.1);
+    expect(state.rechargeCount).toBe(0);
+    // Pressed within the input buffer: starts when the charge returns.
+    expect(pressDash(state, config, 1, 0, 1, 0)).toBe('buffered');
+    run(state, 0.2);
+    expect(state.rechargeCount).toBe(1);
+    expect(state.startCount).toBe(2);
+  });
+});

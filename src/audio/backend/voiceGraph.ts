@@ -1,5 +1,5 @@
 import type { VoiceStart } from './audioBackend';
-import type { NoiseColor, SynthEnvelope, SynthFilter, SynthLayer, SynthPitch } from '../synth/synthTypes';
+import type { LiveTarget, NoiseColor, SynthEnvelope, SynthFilter, SynthLayer, SynthPitch } from '../synth/synthTypes';
 
 /*
  * SynthEngine core (AUDIO_DESIGN.md 8.3): builds the node graph of one voice
@@ -15,12 +15,38 @@ export interface GraphResources {
   periodicWave(harmonics: readonly number[]): PeriodicWave;
 }
 
+/** Runtime handles of a controlled voice (loops); null where the patch has no such target. */
+export interface VoiceControls {
+  readonly panner: StereoPannerNode | null;
+  /** Linear factor after the output gain. */
+  readonly gain: GainNode | null;
+  /** Cents, summed into the `detune` of every source. */
+  readonly pitch: ConstantSourceNode | null;
+  /** Cents, summed into the `detune` of every layer filter. */
+  readonly filter: ConstantSourceNode | null;
+}
+
 export interface BuiltVoice {
   readonly output: GainNode;
   readonly sources: readonly AudioScheduledSourceNode[];
   readonly nodes: readonly AudioNode[];
   /** Audio time when the voice is silent (Infinity for running loops). */
   readonly endTime: number;
+  /** Null for static voices (`VoiceStart.controls` missing). */
+  readonly controls: VoiceControls | null;
+}
+
+/** Per-voice values shared by all layers. */
+interface LayerContext {
+  readonly start: VoiceStart;
+  readonly noteOff: number;
+  readonly end: number;
+  readonly scale: number;
+  readonly destination: AudioNode;
+  readonly nodes: AudioNode[];
+  readonly sources: AudioScheduledSourceNode[];
+  readonly pitchControl: ConstantSourceNode | null;
+  readonly filterControl: ConstantSourceNode | null;
 }
 
 /** Floor for exponential ramps (must be > 0). */
@@ -61,7 +87,16 @@ export function voiceTiming(start: VoiceStart): { readonly noteOff: number; read
     const noteOff = when + start.noteLength;
     return { noteOff, end: noteOff + patch.release + MARGIN };
   }
-  return { noteOff: Number.NaN, end: when + patch.duration + MARGIN };
+  return { noteOff: Number.NaN, end: when + patch.duration * timeScaleOf(start) + MARGIN };
+}
+
+function timeScaleOf(start: VoiceStart): number {
+  const scale = start.timeScale ?? 1;
+  return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
+function usesTarget(start: VoiceStart, target: LiveTarget): boolean {
+  return start.patch.inputs.some((input) => input.target === target);
 }
 
 export function buildVoice(
@@ -76,18 +111,39 @@ export function buildVoice(
   const sources: AudioScheduledSourceNode[] = [];
   const { noteOff, end } = voiceTiming(start);
 
+  const controls = start.controls ?? null;
   const output = ctx.createGain();
   output.gain.value = start.gain;
   nodes.push(output);
-  let tail: AudioNode = output;
-  if (start.pan !== 0) {
-    const panner = ctx.createStereoPanner();
+  // Chain after the output gain: [gain control] → [panner] → destination.
+  let post: AudioNode = destination;
+  let panner: StereoPannerNode | null = null;
+  if (start.pan !== 0 || controls !== null) {
+    panner = ctx.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, start.pan));
-    output.connect(panner);
+    panner.connect(post);
     nodes.push(panner);
-    tail = panner;
+    post = panner;
   }
-  tail.connect(destination);
+  let gainControl: GainNode | null = null;
+  let pitchControl: ConstantSourceNode | null = null;
+  let filterControl: ConstantSourceNode | null = null;
+  if (controls !== null) {
+    if (usesTarget(start, 'gain')) {
+      gainControl = ctx.createGain();
+      gainControl.gain.value = controls.gain;
+      gainControl.connect(post);
+      nodes.push(gainControl);
+      post = gainControl;
+    }
+    if (usesTarget(start, 'pitch')) {
+      pitchControl = constantSource(ctx, controls.pitch);
+    }
+    if (usesTarget(start, 'filter')) {
+      filterControl = constantSource(ctx, controls.filter);
+    }
+  }
+  output.connect(post);
 
   // Insert effects between the layer sum and the output.
   let sum: AudioNode = output;
@@ -115,7 +171,7 @@ export function buildVoice(
       delay.connect(feedback);
       feedback.connect(delay);
       delay.connect(wet);
-      wet.connect(tail === output ? destination : tail);
+      wet.connect(post);
       nodes.push(delay, feedback, wet);
     } else if (reverbInput !== null && fx.amount > 0) {
       const send = ctx.createGain();
@@ -126,30 +182,59 @@ export function buildVoice(
     }
   }
 
+  const layerContext: LayerContext = {
+    start,
+    noteOff,
+    end,
+    scale: timeScaleOf(start),
+    destination: sum,
+    nodes,
+    sources,
+    pitchControl,
+    filterControl,
+  };
   const layers = patch.variants[Math.min(start.variant, patch.variants.length - 1)] ?? [];
   for (const layer of layers) {
-    buildLayer(resources, layer, start, noteOff, end, sum, nodes, sources);
+    buildLayer(resources, layer, layerContext);
+  }
+  // Control sources run as long as the voice (after the layers: sources[0] ends the voice).
+  for (const control of [pitchControl, filterControl]) {
+    if (control !== null) {
+      control.start(start.when);
+      stopAt(control, end);
+      nodes.push(control);
+      sources.push(control);
+    }
   }
 
-  return { output, sources, nodes, endTime: patch.loop && !Number.isFinite(start.noteLength) ? Infinity : end };
+  return {
+    output,
+    sources,
+    nodes,
+    endTime: patch.loop && !Number.isFinite(start.noteLength) ? Infinity : end,
+    controls: controls === null ? null : { panner, gain: gainControl, pitch: pitchControl, filter: filterControl },
+  };
 }
 
-function buildLayer(
-  resources: GraphResources,
-  layer: SynthLayer,
-  start: VoiceStart,
-  noteOff: number,
-  end: number,
-  destination: AudioNode,
-  nodes: AudioNode[],
-  sources: AudioScheduledSourceNode[],
-): void {
+function constantSource(ctx: BaseAudioContext, value: number): ConstantSourceNode {
+  const node = ctx.createConstantSource();
+  node.offset.value = value;
+  return node;
+}
+
+function scaledEnvelope(amp: SynthEnvelope, scale: number): SynthEnvelope {
+  return scale === 1 ? amp : { a: amp.a * scale, d: amp.d * scale, s: amp.s, r: amp.r * scale, peak: amp.peak };
+}
+
+function buildLayer(resources: GraphResources, layer: SynthLayer, context: LayerContext): void {
+  const { start, noteOff, end, scale, destination, nodes, sources } = context;
   const ctx = resources.context;
-  const t0 = start.when + layer.delay;
+  const t0 = start.when + layer.delay * scale;
   const env = ctx.createGain();
   nodes.push(env);
-  const layerOff = Number.isNaN(noteOff) ? start.when + start.patch.duration - layer.amp.r : noteOff;
-  scheduleEnvelope(env.gain, layer.amp, layer.gain, t0, layerOff);
+  const amp = scaledEnvelope(layer.amp, scale);
+  const layerOff = Number.isNaN(noteOff) ? start.when + start.patch.duration * scale - amp.r : noteOff;
+  scheduleEnvelope(env.gain, amp, layer.gain, t0, layerOff);
 
   let chainEnd: AudioNode = env;
   const tremolo = layer.lfos.find((lfo) => lfo.target === 'gain');
@@ -168,7 +253,8 @@ function buildLayer(
   if (layer.filter !== null) {
     // Key tracking follows the note (or 440 Hz for one-shots), also for noise layers.
     const keyHz = (start.frequency > 0 ? start.frequency : 440) * start.pitch;
-    const filter = buildFilter(ctx, layer.filter, keyHz, t0);
+    const filter = buildFilter(ctx, layer.filter, keyHz, t0, scale);
+    context.filterControl?.connect(filter.detune);
     filter.connect(env);
     nodes.push(filter);
     input = filter;
@@ -200,7 +286,7 @@ function buildLayer(
     } else if (source.kind === 'periodic') {
       osc.setPeriodicWave(resources.periodicWave(source.harmonics));
     }
-    schedulePitch(osc.frequency, source.pitch, baseHz, t0);
+    schedulePitch(osc.frequency, source.pitch, baseHz, t0, scale);
     osc.detune.value = source.pitch.detune;
     osc.connect(input);
     osc.start(t0);
@@ -211,12 +297,12 @@ function buildLayer(
     if (source.kind === 'fm') {
       const modulator = ctx.createOscillator();
       const modHz = baseHz * source.modRatio;
-      schedulePitch(modulator.frequency, source.pitch, modHz, t0);
+      schedulePitch(modulator.frequency, source.pitch, modHz, t0, scale);
       const depth = ctx.createGain();
       const peakDepth = source.index * modHz;
       depth.gain.setValueAtTime(peakDepth, t0);
       if (source.indexDecay > 0) {
-        depth.gain.exponentialRampToValueAtTime(Math.max(EPSILON, peakDepth * source.indexEnd), t0 + source.indexDecay);
+        depth.gain.exponentialRampToValueAtTime(Math.max(EPSILON, peakDepth * source.indexEnd), t0 + source.indexDecay * scale);
       }
       modulator.connect(depth);
       depth.connect(osc.frequency);
@@ -224,6 +310,12 @@ function buildLayer(
       stopAt(modulator, end);
       nodes.push(modulator, depth);
       sources.push(modulator);
+      pitchTargets.push(modulator.detune);
+    }
+  }
+  if (context.pitchControl !== null) {
+    for (const target of pitchTargets) {
+      context.pitchControl.connect(target);
     }
   }
   for (const lfo of layer.lfos) {
@@ -240,22 +332,22 @@ function pitchHz(pitch: SynthPitch, start: VoiceStart): number {
   return base * start.pitch;
 }
 
-function schedulePitch(param: AudioParam, pitch: SynthPitch, hz: number, t0: number): void {
+function schedulePitch(param: AudioParam, pitch: SynthPitch, hz: number, t0: number, scale: number): void {
   param.setValueAtTime(hz, t0);
   if (pitch.glideFactor !== 1 && pitch.glideTime > 0) {
-    param.exponentialRampToValueAtTime(Math.max(EPSILON, hz * pitch.glideFactor), t0 + pitch.glideTime);
+    param.exponentialRampToValueAtTime(Math.max(EPSILON, hz * pitch.glideFactor), t0 + pitch.glideTime * scale);
   }
 }
 
-function buildFilter(ctx: BaseAudioContext, filter: SynthFilter, keyHz: number, t0: number): BiquadFilterNode {
+function buildFilter(ctx: BaseAudioContext, filter: SynthFilter, keyHz: number, t0: number, scale: number): BiquadFilterNode {
   const node = ctx.createBiquadFilter();
   const nyquist = ctx.sampleRate / 2 - 100;
-  const scale = filter.keyTrack ? keyHz : 1;
+  const keyScale = filter.keyTrack ? keyHz : 1;
   node.type = filter.type;
   node.Q.value = filter.q;
-  node.frequency.setValueAtTime(Math.min(nyquist, filter.freq * scale), t0);
+  node.frequency.setValueAtTime(Math.min(nyquist, filter.freq * keyScale), t0);
   if (filter.sweepTo > 0) {
-    node.frequency.exponentialRampToValueAtTime(Math.min(nyquist, filter.sweepTo * scale), t0 + filter.sweepTime);
+    node.frequency.exponentialRampToValueAtTime(Math.min(nyquist, filter.sweepTo * keyScale), t0 + filter.sweepTime * scale);
   }
   return node;
 }

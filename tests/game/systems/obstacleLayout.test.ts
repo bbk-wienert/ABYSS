@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { obstacleLayoutConstants } from '@/data/player';
+import { regions } from '@/data/regions';
 import { distanceToRect, generateObstacleLayout } from '@/game/systems/obstacleLayout';
 import { createRng } from '@/shared/utils';
 
 describe('generateObstacleLayout', () => {
-  const params = obstacleLayoutConstants;
+  const params = regions[0].map.obstacles;
   const build = (seed: number) => generateObstacleLayout(createRng(seed), 6000, 6000, 3000, 3000, params, 6);
 
   it('is deterministic per seed', () => {

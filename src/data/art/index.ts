@@ -9,6 +9,8 @@ export {
   ATLAS_KEYS,
   ATLAS_MANIFEST,
   CHARACTER_ANIMATIONS,
+  ENEMY_ANIMATIONS,
+  ENEMY_ATTACK_WINDUP_FRAMES,
   PROP_FOOTPRINTS,
   type ArtFrameGroup,
   type AtlasManifestEntry,

@@ -214,7 +214,7 @@ export const rustedSword: WeaponDef = {
     { damage: 12, attackInterval: 0.9, modifiers: [{ attribute: 'area', mode: 'add', value: 0.1 }], effects: [] },
   ],
   tags: ['weapon', 'physical_weapon', 'sword', 'melee', 'physical'],
-  baseWeight: 1,
+  baseWeight: 100,
   synergyTags: ['undead', 'status_bleed'],
 };
 
@@ -227,7 +227,7 @@ export const emberStaff: WeaponDef = {
   damageSplit: [{ type: 'fire', share: 1 }],
   levels: [{ damage: 8, attackInterval: 1.2, effects: [] }],
   tags: ['weapon', 'magic_weapon', 'staff', 'projectile', 'fire'],
-  baseWeight: 0.5,
+  baseWeight: 70,
   synergyTags: [],
   evolution: { partner: 'passive:iron_skin', resultId: weaponId('storm_blade') },
 };
@@ -244,7 +244,7 @@ export const stormBlade: WeaponDef = {
   ],
   levels: [{ damage: 9, attackInterval: 1, effects: [] }],
   tags: ['weapon', 'hybrid_weapon', 'elemental_blade', 'melee', 'lightning'],
-  baseWeight: 1,
+  baseWeight: 100,
   synergyTags: [],
 };
 
@@ -315,6 +315,7 @@ export const warrior: ClassDef = {
   playerStates: ['frenzy'],
   specializations: [specializationId('berserker')],
   traitEffects: [guardEffect],
+  leadWeaponFamilies: ['sword', 'shield'],
 };
 
 export const elementalist: ClassDef = {
@@ -333,6 +334,7 @@ export const elementalist: ClassDef = {
   playerStates: ['attunement'],
   specializations: [],
   traitEffects: [],
+  leadWeaponFamilies: ['staff'],
 };
 
 export const magicSwordsman: ClassDef = {
@@ -348,6 +350,7 @@ export const magicSwordsman: ClassDef = {
   playerStates: [],
   specializations: [],
   traitEffects: [],
+  leadWeaponFamilies: ['elemental_blade', 'sword'],
 };
 
 export const shambler: EnemyDef = {
@@ -382,6 +385,21 @@ export const lostForest: RegionDef = {
   mechanicId: 'fog_bank',
   eventId: 'fog_wall',
   beat: { bpm: 100, beatsPerBar: 4 },
+  map: {
+    obstacles: {
+      densityPerMillionU2: 5,
+      minSize: 72,
+      maxSize: 192,
+      startClearRadius: 360,
+      minGap: 96,
+      maxAttempts: 12,
+      positionStep: 6,
+      kinds: [
+        { prop: 'twisted_tree', weight: 4 },
+        { prop: 'dead_trunk', weight: 1 },
+      ],
+    },
+  },
   spawnProfile: {
     segments: [
       {
@@ -460,6 +478,12 @@ export const ironSkin: PassiveDef = {
   evolutionPartnerFor: ['weapon:ember_staff'],
   classOnly: 'warrior',
   specializationOnly: specializationId('berserker'),
+  baseWeight: 90,
+  minLevel: 3,
+  paths: ['steel', 'union'],
+  source: 'class',
+  requires: ['weapon:rusted_sword'],
+  excludes: ['relic:ember_heart'],
 };
 
 export const emberHeart: RelicDef = {
@@ -472,6 +496,14 @@ export const emberHeart: RelicDef = {
   tags: ['relic', 'fire'],
   synergyTags: ['status_burn'],
   unique: true,
+  paths: ['arcane', 'union'],
+  startable: false,
+  sources: ['chest_relic'],
+  inStartPool: true,
+  triggers: [
+    { kind: 'periodic_hit_discharge', intervalSeconds: 8, effectId: emberNovaEffect.effectId, damagePerLevel: 8 },
+    { kind: 'damage_type_bonus', damageType: 'fire', value: 0.1 },
+  ],
 };
 
 export const berserker: SpecializationDef = {

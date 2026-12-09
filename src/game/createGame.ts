@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { CreateGame, GameHandle } from '@/shared/contracts';
-import { createGameConfig, MAX_RENDER_SCALE } from './config';
+import { renderScaleCap } from '@/shared/state';
+import { createGameConfig } from './config';
 import { startCommandRouter, type WarnFn } from './core/commandRouter';
 import { createGameContext } from './core/gameContext';
 import { attachRenderScaler, measureRenderLayout } from './core/renderScaler';
@@ -21,17 +22,30 @@ const warnInDev: WarnFn = import.meta.env.DEV
  * Errors are thrown; the bridge reports them.
  */
 export const createGame: CreateGame = (options) => {
-  const initialLayout = measureRenderLayout(options.parent, MAX_RENDER_SCALE);
+  const initialLayout = measureRenderLayout(options.parent, renderScaleCap(options.settings.graphics.renderQuality));
   const context = createGameContext(options, initialLayout);
   const gameScene = new GameScene(context);
-  const scenes = [new BootScene(context), new PreloadScene(context), gameScene];
+  const bootScene = new BootScene(context, {
+    pauseRun() {
+      gameScene.pauseRun('focus_lost');
+    },
+    redraw() {
+      gameScene.restoreGraphics();
+      // The loop sleeps while paused: draw the frozen scene once into the new context.
+      if (context.session.phase === 'paused') {
+        game.step(performance.now(), 0);
+      }
+    },
+  });
+  const scenes = [bootScene, new PreloadScene(context), gameScene];
   const game = new Phaser.Game(createGameConfig(options.parent, scenes, options.debug, initialLayout));
   game.sound.volume = options.settings.audio.masterVolume;
-  const detachScaler = attachRenderScaler(
+  const scaler = attachRenderScaler(
     {
       game,
       parent: options.parent,
-      maxK: MAX_RENDER_SCALE,
+      // render_quality caps k (TA 17.1); re-measured on settingsChanged.
+      maxK: () => renderScaleCap(context.settings.graphics.renderQuality),
       onLayout(layout) {
         context.render.layout = layout;
         if (gameScene.sys.isActive() || gameScene.sys.isPaused()) {
@@ -47,7 +61,7 @@ export const createGame: CreateGame = (options) => {
     },
     initialLayout,
   );
-  const stopRouter = startCommandRouter(options.bus, createRunController(game, gameScene, context), warnInDev);
+  const stopRouter = startCommandRouter(options.bus, createRunController(game, gameScene, context, scaler.refresh), warnInDev);
 
   let isDestroyed = false;
   const handle: GameHandle = {
@@ -57,7 +71,7 @@ export const createGame: CreateGame = (options) => {
       }
       isDestroyed = true;
       stopRouter();
-      detachScaler();
+      scaler.detach();
       // Phaser destroys on the next loop step, so a sleeping loop must be woken.
       wakeLoop(game);
       game.destroy(true);

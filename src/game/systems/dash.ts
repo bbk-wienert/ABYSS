@@ -33,6 +33,10 @@ export interface DashState {
   /** Unit direction of the current dash. */
   directionX: number;
   directionY: number;
+  /** Dashes started since the last reset (immediate and buffered); compare with a stored value to detect starts. */
+  startCount: number;
+  /** Charges that came back since the last reset (feedback: rim, optional `dash_ready` cue). */
+  rechargeCount: number;
 }
 
 export function createDashState(config: DashConfig): DashState {
@@ -44,6 +48,8 @@ export function createDashState(config: DashConfig): DashState {
     bufferedRemaining: 0,
     directionX: 1,
     directionY: 0,
+    startCount: 0,
+    rechargeCount: 0,
   };
 }
 
@@ -55,6 +61,8 @@ export function resetDashState(state: DashState, config: DashConfig): void {
   state.bufferedRemaining = 0;
   state.directionX = 1;
   state.directionY = 0;
+  state.startCount = 0;
+  state.rechargeCount = 0;
 }
 
 /** Dash speed in u/s (distance / duration, COMBAT 8.3: 160 u in 0.2 s = 800 u/s). */
@@ -127,6 +135,7 @@ export function updateDash(
     state.rechargeRemaining -= dt;
     while (state.rechargeRemaining <= TIME_EPSILON && state.charges < config.charges) {
       state.charges += 1;
+      state.rechargeCount += 1;
       state.rechargeRemaining = state.charges < config.charges ? state.rechargeRemaining + config.cooldownSeconds : 0;
     }
   }
@@ -170,6 +179,7 @@ function startDash(
   state.activeRemaining = config.durationSeconds;
   state.invulnerableRemaining = config.invulnerableSeconds;
   state.bufferedRemaining = 0;
+  state.startCount += 1;
 }
 
 function writeUnitDirection(state: DashState, x: number, y: number): void {

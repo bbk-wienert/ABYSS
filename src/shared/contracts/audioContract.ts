@@ -1,7 +1,8 @@
 import type { AudioUserBusId } from '../content/audioDefinitions';
 import type { ContentRegistry } from '../content/registry';
 import type { MusicPieceId, SoundRef } from '../content/ids';
-import type { BeatInfo, BossBeatInfo } from '../events/runEvents';
+import type { PauseReason } from '../events/gameEvents';
+import type { BeatInfo, BossBeatInfo, SoundLoopId } from '../events/runEvents';
 import type { AudioSettings } from '../state/settings';
 
 /*
@@ -16,6 +17,37 @@ export interface PlaySfxOptions {
   readonly count?: number;
   /** −1 … 1 */
   readonly pan?: number;
+  /**
+   * Length in s of real time for live patches with `params.duration { min, max }`
+   * (`SoundCue.duration`; format: `src/data/audio/soundPatches.ts`, AUDIO 8.4).
+   */
+  readonly duration?: number;
+}
+
+export interface LoopOptions {
+  /** −1 … 1 */
+  readonly pan?: number;
+  /**
+   * Named live inputs of the patch: `params.inputs.<name>` of the sound patch,
+   * game value in `in` range, mapped linearly onto `out` (gain factor, cents or
+   * filter offset; format: `src/data/audio/soundPatches.ts`, AUDIO 8.4). Unknown
+   * names are ignored.
+   */
+  readonly params?: Readonly<Record<string, number>>;
+}
+
+/**
+ * Voice counters for the perf panel (TA 13.2), read at ≤ 2 Hz. Active voices
+ * per pool; `dropped` counts since creation the starts refused for budget
+ * reasons (frame budget, voice limit, full pool) plus stolen voices – not
+ * `minInterval` or aggregation, which are intended.
+ */
+export interface AudioVoiceStats {
+  readonly sfx: number;
+  readonly music: number;
+  readonly ambience: number;
+  readonly ui: number;
+  readonly dropped: number;
 }
 
 export interface MusicStartOptions {
@@ -41,6 +73,33 @@ export interface AudioPort {
   stopMusic(fadeOut?: number): void;
   /** Phase correction of the music clock (TA 17.5). */
   onBeat(beat: BeatInfo | BossBeatInfo): void;
+  /** Perf panel (≤ 2 Hz); valid before `unlock` (all 0). */
+  voiceStats(): AudioVoiceStats;
+  /*
+   * Loops (`SoundLoopCue`, TA 17.3). Rules: `startLoop` on a running id is
+   * ignored; loops started before `unlock` are remembered and start on unlock
+   * unless stopped meanwhile; mute keeps them running silently;
+   * `update`/`stop` on unknown ids are ignored.
+   */
+  startLoop(loopId: SoundLoopId, sound: SoundRef, options?: LoopOptions): void;
+  updateLoop(loopId: SoundLoopId, options: LoopOptions): void;
+  /** `fadeOut` in s; missing = patch release. */
+  stopLoop(loopId: SoundLoopId, fadeOut?: number): void;
+  /** Run end, abandon, game destroyed. */
+  stopAllLoops(fadeOut?: number): void;
+  /** AUDIO 3.7: world loops pause (not stop) during pause and dialogs. */
+  setLoopsPaused(paused: boolean): void;
+  /**
+   * AUDIO 3.6/3.7: pause mix while the run is paused – music keeps running
+   * with a low-pass and less level, ambience is lowered; values per reason are
+   * audio data (e.g. `menu`/`focus_lost`: 800 Hz, −6 dB; `level_up`/`chest`:
+   * 1.2 kHz, −4 dB; `specialization` additionally `amb_specialization_choice`).
+   * `null` = normal mix (resume, run end). Ramps ~0.3 s. Valid before `unlock`
+   * (applied when the context exists); repeated calls with the same value are
+   * no-ops. Optional until the audio layer implements it (A4 → audio-designer);
+   * the bridge calls it with `?.`.
+   */
+  setPauseMix?(reason: PauseReason | null): void;
   /** Stops all sound, closes the AudioContext. Idempotent. */
   dispose(): void;
 }

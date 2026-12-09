@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS, type RunSetup } from '@/shared/state';
 const SETUP: RunSetup = { classId: 'warrior', regionId: 'lost_forest', seed: 1 };
 
 function createFakeController(phase: RunPhase, isReady = true) {
-  const state = { phase, isReady };
+  const state = { phase, isReady, canResume: true, offer: false, specialization: false };
   const controller = {
     getPhase: () => state.phase,
     isReady: () => state.isReady,
@@ -24,6 +24,11 @@ function createFakeController(phase: RunPhase, isReady = true) {
       state.phase = 'idle';
     }),
     applySettings: vi.fn<RunController['applySettings']>(),
+    canResume: () => state.canResume,
+    hasOpenOffer: () => state.offer,
+    hasOpenSpecialization: () => state.specialization,
+    chooseLevelUp: vi.fn<RunController['chooseLevelUp']>(),
+    chooseSpecialization: vi.fn<RunController['chooseSpecialization']>(),
   } satisfies RunController;
   return { controller, state };
 }
@@ -112,9 +117,42 @@ describe('startCommandRouter', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('ignores resumeGame while the game owns the pause (open offer, lost context)', () => {
+    const { bus, controller, state, warn } = setup('paused');
+    state.canResume = false;
+    bus.emit('resumeGame');
+    expect(controller.resumeRun).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('forwards level-up and specialization answers only to an open dialog', () => {
+    const { bus, controller, state, warn } = setup('paused');
+    const answer = { offerId: 3, choice: { action: 'pick', optionIndex: 1 } } as const;
+    bus.emit('levelUpChosen', answer);
+    expect(controller.chooseLevelUp).not.toHaveBeenCalled();
+    state.offer = true;
+    bus.emit('levelUpChosen', answer);
+    expect(controller.chooseLevelUp).toHaveBeenCalledWith(answer);
+
+    const special = { offerId: 4, specializationId: 'warlord' } as const;
+    bus.emit('specializationChosen', special as never);
+    expect(controller.chooseSpecialization).not.toHaveBeenCalled();
+    state.specialization = true;
+    bus.emit('specializationChosen', special as never);
+    expect(controller.chooseSpecialization).toHaveBeenCalledWith(special);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores answers while the run is running', () => {
+    const { bus, controller, state } = setup('running');
+    state.offer = true;
+    bus.emit('levelUpChosen', { offerId: 1, choice: { action: 'skip' } });
+    expect(controller.chooseLevelUp).not.toHaveBeenCalled();
+  });
+
   it('removes every handler on stop and is idempotent', () => {
     const { bus, controller, stop } = setup('idle');
-    expect(bus.listenerCount()).toBe(5);
+    expect(bus.listenerCount()).toBe(7);
     stop();
     stop();
     expect(bus.listenerCount()).toBe(0);

@@ -129,6 +129,49 @@ export class Canvas {
     for (let i = 0; i < this.data.length; i++) if (this.data[i] === from) this.data[i] = to;
   }
 
+  /**
+   * Recolours every opaque pixel by its distance to the shape edge (4-neighbourhood):
+   * `tokens[0]` on the edge, `tokens[1]` one pixel in, the last entry for everything deeper.
+   */
+  layerByDepth(tokens: readonly number[]): void {
+    const depth = new Int16Array(this.data.length).fill(-1);
+    let frontier: number[] = [];
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.get(x, y) === 0) continue;
+        const edge = this.get(x - 1, y) === 0 || this.get(x + 1, y) === 0 || this.get(x, y - 1) === 0 || this.get(x, y + 1) === 0;
+        if (edge) {
+          depth[y * this.width + x] = 0;
+          frontier.push(y * this.width + x);
+        }
+      }
+    }
+    for (let d = 1; frontier.length > 0; d++) {
+      const next: number[] = [];
+      for (const i of frontier) {
+        const x = i % this.width;
+        const y = (i - x) / this.width;
+        for (const [nx, ny] of [
+          [x - 1, y],
+          [x + 1, y],
+          [x, y - 1],
+          [x, y + 1],
+        ] as const) {
+          const j = ny * this.width + nx;
+          if (this.get(nx, ny) !== 0 && depth[j] === -1) {
+            depth[j] = d;
+            next.push(j);
+          }
+        }
+      }
+      frontier = next;
+    }
+    for (let i = 0; i < this.data.length; i++) {
+      const d = depth[i] ?? -1;
+      if (d >= 0) this.data[i] = tokens[Math.min(d, tokens.length - 1)] ?? 0;
+    }
+  }
+
   clone(): Canvas {
     const copy = new Canvas(this.width, this.height);
     copy.data.set(this.data);

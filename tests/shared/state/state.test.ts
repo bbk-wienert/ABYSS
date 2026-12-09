@@ -22,9 +22,11 @@ describe('DEFAULT_SETTINGS', () => {
     }
   });
 
-  it('starts with FPS display and reduced screen shake turned off', () => {
+  it('starts with FPS display and sound captions off, full damage numbers and 70 % screen shake', () => {
     expect(DEFAULT_SETTINGS.display.showFps).toBe(false);
-    expect(DEFAULT_SETTINGS.accessibility.reduceScreenShake).toBe(false);
+    expect(DEFAULT_SETTINGS.audio.soundCaptions).toBe(false);
+    expect(DEFAULT_SETTINGS.gameplay.damageNumbers).toBe('on');
+    expect(DEFAULT_SETTINGS.gameplay.screenShake).toBe(0.7);
   });
 
   it('is JSON round-trippable for the settings store', () => {

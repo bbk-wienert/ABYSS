@@ -99,6 +99,12 @@ export const CLUSTER_THRESHOLD = 8;
 export const AGGREGATE_WINDOW = 0.05;
 /** Fade when a voice is stolen or stopped (AUDIO 7.3, 8.3: 10–20 ms). */
 export const STEAL_FADE = 0.015;
+/** Time constant of `setTargetAtTime` for loop updates (AUDIO 8.10). */
+export const CONTROL_SMOOTHING = 0.03;
+/** Loop `params`/pan updates per loop: at most every 0.1 s (10 Hz, AUDIO 8.10). */
+export const LOOP_UPDATE_INTERVAL = 0.1;
+/** A loop whose voice was refused or stolen tries again after this many s. */
+export const LOOP_RETRY_INTERVAL = 0.25;
 /** Mute ramp (AUDIO 7.1). */
 export const MUTE_RAMP = 0.05;
 /** Muted for longer than this → sequencer and context suspend (AUDIO 7.1, TA 17.3). */

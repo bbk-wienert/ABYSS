@@ -1,7 +1,7 @@
 /*
  * ABYSS – globaler Style-Einstieg der React-UI.
  * main.tsx importiert nur diese Datei. Reihenfolge: Tokens → Reset/Stage → Komponenten
- * → Bildschirme → Overlays → HUD. Alle Farben, Schriften, Abstände und Zeiten kommen
+ * → Bildschirme → Overlays → HUD → Run (Auswahl, HUD-Aktionen, Dialoge, Ergebnis). Alle Farben, Schriften, Abstände und Zeiten kommen
  * aus tokens.css; außerhalb von tokens.css stehen keine Hex-Werte.
  *
  * Stage-Klassen für die App-Shell (src/app/App.tsx): .app-stage, .game-container, .ui-layer
@@ -13,3 +13,4 @@
 @import './screens.css';
 @import './overlays.css';
 @import './hud.css';
+@import './run.css';

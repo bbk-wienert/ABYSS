@@ -69,3 +69,12 @@ export type TargetingMode = (typeof TARGETING_MODES)[number];
 /** Canon 2.3 – abilities may additionally use `densest`, `most_status` and `self`. */
 export const ABILITY_TARGETING_MODES = [...TARGETING_MODES, 'densest', 'most_status', 'self'] as const;
 export type AbilityTargetingMode = (typeof ABILITY_TARGETING_MODES)[number];
+
+/**
+ * Q14, DR C15 (WEAPON 3, PROGRESSION 2.5.4) – offer weight of a weapon instead
+ * of a rarity: family standard 100, variant 70, master weapon 45. Weapons only;
+ * abilities and passives use free data values (default 100). `luck` never
+ * changes it.
+ */
+export const WEAPON_BASE_WEIGHTS = [100, 70, 45] as const;
+export type WeaponBaseWeight = (typeof WEAPON_BASE_WEIGHTS)[number];

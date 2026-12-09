@@ -3,13 +3,6 @@ import type { DebugOptions } from '@/shared/contracts';
 import type { RenderLayout } from './systems/renderScale';
 
 /**
- * Cap for the backbuffer factor k (TA 17.1 "Leistungsgrenze", proposal 4).
- * Becomes the `render_quality` setting once it exists; the rest of the
- * magnification is done by integer CSS scaling.
- */
-export const MAX_RENDER_SCALE = 4;
-
-/**
  * Longest physics substep in s. Frames longer than this (slow frames, up to
  * the GameClock's 0.1 s cap) are split, so a dash (800 u/s) cannot tunnel
  * through obstacles.
@@ -48,9 +41,9 @@ export function createGameConfig(
       default: 'arcade',
       arcade: {
         gravity: { x: 0, y: 0 },
-        // Body outlines cost more than the whole simulation at 300 enemies, so the
-        // stress test (`?debug=1&stress=N`) measures without them.
-        debug: debug.isEnabled && debug.stressEnemyCount === 0,
+        // Body outlines only on request (`DebugOptions.physicsDebug`, URL `?physics=1`):
+        // they cost more than the whole simulation at 300 stress enemies.
+        debug: debug.physicsDebug ?? false,
         fixedStep: false,
         customUpdate: true,
       },

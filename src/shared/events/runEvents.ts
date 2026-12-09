@@ -1,6 +1,6 @@
 import type { ClassId } from '../canon/classes';
 import type { PlayerStateId } from '../canon/combat';
-import type { RarityId } from '../canon/progression';
+import type { FallbackRewardId, RarityId } from '../canon/progression';
 import type { BossId } from '../canon/world';
 import type { ContentRef } from '../content/contentBundle';
 import type { SoundRef, SpecializationId, TextKey } from '../content/ids';
@@ -32,29 +32,60 @@ export interface BossBeatInfo extends BeatInfo {
 
 export type LevelUpOptionKind = 'new' | 'upgrade' | 'evolution';
 
-export interface LevelUpOption {
+/** A weapon, ability, passive, class stage, evolution or relic. */
+export interface LevelUpContentOption {
   readonly ref: ContentRef;
   readonly kind: LevelUpOptionKind;
-  /** Level the item has after picking this option. */
+  /** Level the item has after picking this option (relics: 1). */
   readonly level: number;
   /** Passives and relics only (canon 8.9). */
   readonly rarity?: RarityId;
 }
 
-/** Phaser → React: the run pauses (`level_up`) until `levelUpChosen` answers this offer. */
+/**
+ * Fallback reward (canon 8.8, PROGRESSION 2.5.5/2.8) when the offer runs out of
+ * candidates. Always after the content options; text and icon per id in the UI.
+ */
+export interface LevelUpFallbackOption {
+  readonly kind: 'fallback';
+  readonly fallbackId: FallbackRewardId;
+}
+
+export type LevelUpOption = LevelUpContentOption | LevelUpFallbackOption;
+
+/** What opened the offer (PROGRESSION 2.4, 2.8). */
+export type LevelUpOfferSource = 'level_up' | 'chest_elite' | 'chest_relic';
+
+/**
+ * Phaser → React: the run pauses (`level_up`, or `chest` for chests) until
+ * `levelUpChosen` answers this offer.
+ */
 export interface LevelUpOffer {
   /** Increments per offer; stale answers are ignored. */
   readonly offerId: number;
+  readonly source: LevelUpOfferSource;
+  /** Player level the offer belongs to (level-up) or the current level (chests). */
   readonly level: number;
   /** Further queued level-ups after this one. */
   readonly pendingCount: number;
   readonly options: readonly LevelUpOption[];
   readonly rerollsLeft: number;
   readonly banishesLeft: number;
+  /**
+   * `chest_relic` only: the owned relics in slot order. When all
+   * `SLOT_COUNTS.relic` slots are full, picking a relic needs
+   * `replaceRelicIndex` (index into this list); `skip` declines (PROGRESSION 2.8).
+   */
+  readonly relics?: readonly ContentRef[];
 }
 
 export type LevelUpChoice =
-  | { readonly action: 'pick'; readonly optionIndex: number }
+  | {
+      readonly action: 'pick';
+      readonly optionIndex: number;
+      /** Relic option with full relic slots: index of the relic to replace (`LevelUpOffer.relics`). */
+      readonly replaceRelicIndex?: number;
+    }
   | { readonly action: 'banish'; readonly optionIndex: number }
   | { readonly action: 'reroll' }
   | { readonly action: 'skip' };
@@ -99,6 +130,8 @@ export interface PlayerStateEntry {
   readonly value?: string;
   /** `buff` states: remaining game time in s, if limited. */
   readonly remaining?: number;
+  /** `buff` states with `remaining`: full length in s, for the time ring (UI 9.5.5; A5a). */
+  readonly duration?: number;
 }
 
 /** Throttled with the HUD (≤ 10 Hz, only on change); the full list each time. */
@@ -112,9 +145,50 @@ export interface SoundCue {
   readonly count: number;
   /** Stereo position −1 … 1 relative to the camera, if spatial. */
   readonly pan?: number;
+  /**
+   * Length in s of real time (game time ÷ time scale) for sounds whose length
+   * follows the game, e.g. a telegraph (`params.duration`, AUDIO 8.4). Missing
+   * = the patch's own `duration`.
+   */
+  readonly duration?: number;
 }
 
-/** Phaser → audio: all sound triggers of one frame in one event (only if any). */
+/**
+ * Handle of a looping sound (channel, aura, zone, AUDIO 8.4 `loop`). The game
+ * picks it: a positive integer, unique within one game instance and never
+ * reused while the loop runs (e.g. a counter). No answer from the audio layer
+ * is needed, so loops work through the one-way bus.
+ */
+export type SoundLoopId = number;
+
+/**
+ * Loop commands (TA 17.3). Rules: `start` on a running id is ignored;
+ * `update`/`stop` on an unknown id are ignored; `fadeOut` in s (missing =
+ * patch release). `params` feed the patch's named live inputs (≤ 10 Hz per
+ * loop, AUDIO 8.10).
+ */
+export type SoundLoopCue =
+  | {
+      readonly action: 'start';
+      readonly loopId: SoundLoopId;
+      readonly sound: SoundRef;
+      readonly pan?: number;
+      readonly params?: Readonly<Record<string, number>>;
+    }
+  | {
+      readonly action: 'update';
+      readonly loopId: SoundLoopId;
+      readonly pan?: number;
+      readonly params?: Readonly<Record<string, number>>;
+    }
+  | { readonly action: 'stop'; readonly loopId: SoundLoopId; readonly fadeOut?: number };
+
+/**
+ * Phaser → audio: all sound triggers of one frame in one event (only if any).
+ * `cues` may be empty when the frame only has loop commands; `loops` are
+ * applied in array order.
+ */
 export interface SoundCueBatch {
   readonly cues: readonly SoundCue[];
+  readonly loops?: readonly SoundLoopCue[];
 }

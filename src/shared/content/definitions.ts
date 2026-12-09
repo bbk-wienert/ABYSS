@@ -16,9 +16,9 @@ import type {
 } from '../canon/world';
 import type { ContentRef } from './contentBundle';
 import type { DamageShare, EffectDef } from './effects';
-import type { AbilityId, EnemyId, SoundRef, SpecializationId, TextKey, WeaponId } from './ids';
+import type { AbilityId, EnemyId, MusicPieceId, SoundRef, SpecializationId, TextKey, WeaponId } from './ids';
 import type { AttributeModifier } from './modifiers';
-import type { BeatDef, RegionSpawnProfileDef } from './worldDefinitions';
+import type { BeatDef, RegionMapDef, RegionSpawnProfileDef } from './worldDefinitions';
 
 /*
  * M1 core definitions. Units: time in seconds, distances in px, percentages as
@@ -60,6 +60,12 @@ export interface ClassDef {
   readonly specializations: readonly SpecializationId[];
   /** M2: class traits as effect blocks. */
   readonly traitEffects: readonly EffectDef[];
+  /**
+   * CLASS_SYSTEM.md 3.3, PROGRESSION 2.5.4: weapon families whose new weapons
+   * get the offer weight ×`weights.leadWeapon`. Every family must be allowed
+   * for the class path (canon 8.14). May be empty.
+   */
+  readonly leadWeaponFamilies: readonly WeaponFamilyId[];
 }
 
 export interface WeaponLevelDef {
@@ -87,7 +93,10 @@ export interface WeaponDef {
   /** Index 0 = level 1. Length = max level (≤ canon maximum). */
   readonly levels: readonly WeaponLevelDef[];
   readonly tags: readonly Tag[];
-  /** M2: offer weight instead of a rarity (Q14); `luck` does not affect it. */
+  /**
+   * M2: offer weight instead of a rarity (Q14); `luck` does not affect it.
+   * One of `WEAPON_BASE_WEIGHTS` (100 / 70 / 45), checked by the validation.
+   */
   readonly baseWeight: number;
   /** Only weapons that evolve. */
   readonly evolution?: WeaponEvolutionDef;
@@ -187,8 +196,15 @@ export interface RegionDef {
   /** M2: must match the canon (REGION_MECHANIC / REGION_EVENT). */
   readonly mechanicId: RegionMechanicId;
   readonly eventId: RegionEventId;
-  /** Only regions with a beat (TA 17.5). */
+  /** Only regions with a beat (TA 17.5); drives `regionBeat` and beat-coupled music. */
   readonly beat?: BeatDef;
+  /** M2: map description (obstacle layout). */
+  readonly map: RegionMapDef;
+  /**
+   * Region music (AUDIO 3.3). Missing = naming convention `music_<regionId>`
+   * (bridge `regionMusicId`); if set, it must exist in the music data.
+   */
+  readonly musicId?: MusicPieceId;
   /** Wave plan from src/data/waves; required once every region has one (enemy-boss-designer). */
   readonly spawnProfile?: RegionSpawnProfileDef;
 }

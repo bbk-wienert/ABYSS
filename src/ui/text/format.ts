@@ -44,3 +44,17 @@ export function toRatio(value: number, max: number): number {
   }
   return Math.min(1, Math.max(0, value / max));
 }
+
+const upToOneDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+
+/** 6 → "6", 1.25 → "1,3" (at most one decimal). */
+export function formatDecimal(value: number): string {
+  return upToOneDecimalFormat.format(Number.isFinite(value) ? value : 0);
+}
+
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] as const;
+
+/** 1 → "I" … 10 → "X" (boss phases, UI 9.7); larger values stay arabic. */
+export function formatRoman(value: number): string {
+  return ROMAN_NUMERALS[value - 1] ?? String(value);
+}

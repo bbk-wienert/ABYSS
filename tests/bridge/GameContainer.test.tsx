@@ -1,11 +1,12 @@
 import { StrictMode } from 'react';
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { destroyAudioNow, readAudioVoiceStats } from '@/bridge/audioHost';
 import { GameContainer } from '@/bridge/GameContainer';
 import { gameBus } from '@/bridge/gameBus';
 import { acquireGame, destroyGameNow, releaseGame, type AcquireGameOptions } from '@/bridge/gameHost';
 import { createRegistry } from '@/shared/content';
-import type { CreateGame, CreateGameOptions } from '@/shared/contracts';
+import { DEBUG_OPTIONS_DISABLED, type CreateGame, type CreateGameOptions } from '@/shared/contracts';
 import { DEFAULT_SETTINGS, type Settings } from '@/shared/state';
 import { createValidBundle } from '../shared/content/fixtures';
 
@@ -15,6 +16,31 @@ const { createGameMock, destroyMock } = vi.hoisted(() => {
   return { destroyMock: destroy, createGameMock: vi.fn<CreateGame>(() => ({ destroy })) };
 });
 vi.mock('@/game', () => ({ createGame: createGameMock }));
+
+// The audio layer is replaced by a fake port: no Web Audio in jsdom.
+const { createAudioMock, audioDisposeMock } = vi.hoisted(() => {
+  const dispose = vi.fn();
+  const port = {
+    isUnlocked: false,
+    unlock: () => Promise.resolve(),
+    applySettings: () => undefined,
+    setMuted: () => undefined,
+    setBusVolume: () => undefined,
+    playSfx: () => undefined,
+    startMusic: () => undefined,
+    stopMusic: () => undefined,
+    onBeat: () => undefined,
+    voiceStats: () => ({ sfx: 0, music: 0, ambience: 0, ui: 0, dropped: 0 }),
+    startLoop: () => undefined,
+    updateLoop: () => undefined,
+    stopLoop: () => undefined,
+    stopAllLoops: () => undefined,
+    setLoopsPaused: () => undefined,
+    dispose,
+  };
+  return { audioDisposeMock: dispose, createAudioMock: vi.fn(() => port) };
+});
+vi.mock('@/audio', () => ({ createAudioModule: () => ({ createAudio: createAudioMock }) }));
 
 const content = createRegistry(createValidBundle());
 
@@ -45,6 +71,7 @@ beforeEach(() => {
 
 afterEach(() => {
   destroyGameNow();
+  destroyAudioNow();
   gameBus.clear();
 });
 
@@ -66,7 +93,7 @@ describe('GameContainer', () => {
     expect(options.bus).toBe(gameBus);
     expect(options.content).toBe(content);
     expect(options.settings).toBe(DEFAULT_SETTINGS);
-    expect(options.debug).toEqual({ isEnabled: false, stressEnemyCount: 0 });
+    expect(options.debug).toEqual(DEBUG_OPTIONS_DISABLED);
   });
 
   it('destroys the game exactly once after unmount and the scheduled timer', async () => {
@@ -132,6 +159,26 @@ describe('GameContainer', () => {
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ source: 'bridge', message: 'WebGL unavailable', isFatal: true }),
     );
+  });
+
+  it('creates one audio host under StrictMode, independent of the game, and disposes it after unmount', async () => {
+    const settings: Settings = { ...DEFAULT_SETTINGS, audio: { ...DEFAULT_SETTINGS.audio, muted: true } };
+    const { unmount } = render(
+      <StrictMode>
+        <GameContainer content={content} settings={settings} onError={vi.fn()} />
+      </StrictMode>,
+    );
+    vi.runAllTimers();
+
+    expect(createAudioMock).toHaveBeenCalledTimes(1);
+    expect(createAudioMock).toHaveBeenCalledWith(expect.objectContaining({ content, settings: settings.audio }));
+    expect(readAudioVoiceStats()).toEqual({ sfx: 0, music: 0, ambience: 0, ui: 0, dropped: 0 });
+
+    unmount();
+    expect(audioDisposeMock).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(audioDisposeMock).toHaveBeenCalledTimes(1);
+    expect(readAudioVoiceStats()).toBeNull();
   });
 
   it('leaves no handler on the bus after unmount', async () => {

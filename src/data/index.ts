@@ -5,6 +5,7 @@ import { musicPieces, soundPatches } from './audio';
 import { bosses } from './bosses';
 import { classes } from './classes';
 import { enemies } from './enemies';
+import { magicPassives } from './magicPassives';
 import { passives } from './passives';
 import { playerStates } from './playerStates';
 import { regions } from './regions';
@@ -23,7 +24,8 @@ export const contentBundle = {
   region: regions,
   status_effect: statusEffects,
   player_state: playerStates,
-  passive: passives,
+  /** General passives (progression) and the 4 magic passives (MAGIC 13). */
+  passive: [...passives, ...magicPassives],
   relic: relics,
   specialization: specializations,
   boss: bosses,

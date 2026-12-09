@@ -80,6 +80,15 @@ export class PlayerAvatar {
     return this.sprite.y;
   }
 
+  /** Last non-zero movement direction (unit vector). */
+  get facingDirectionX(): number {
+    return this.facingX;
+  }
+
+  get facingDirectionY(): number {
+    return this.facingY;
+  }
+
   get isDashing(): boolean {
     return isDashing(this.dash);
   }

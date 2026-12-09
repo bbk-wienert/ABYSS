@@ -15,7 +15,11 @@ import { createRegistry } from '@/shared/content';
 export interface FakeVoice {
   readonly start: VoiceStart;
   stoppedAt: number | null;
+  /** Fade passed to `stop` (undefined = default steal fade). */
+  stopFade: number | undefined;
   readonly gains: number[];
+  readonly pans: number[];
+  readonly controls: { target: string; value: number; when: number }[];
 }
 
 export class FakeBackend implements AudioBackend {
@@ -65,14 +69,29 @@ export class FakeBackend implements AudioBackend {
   }
 
   startVoice(start: VoiceStart): VoiceHandle {
-    const voice: FakeVoice = { start: { ...start }, stoppedAt: null, gains: [start.gain] };
+    const voice: FakeVoice = {
+      // Snapshot: the director reuses its controls object for later updates.
+      start: start.controls ? { ...start, controls: { ...start.controls } } : { ...start },
+      stoppedAt: null,
+      stopFade: undefined,
+      gains: [start.gain],
+      pans: [],
+      controls: [],
+    };
     this.voices.push(voice);
     return {
       setGain: (gain) => {
         voice.gains.push(gain);
       },
-      stop: (when) => {
+      stop: (when, fade) => {
         voice.stoppedAt = when;
+        voice.stopFade = fade;
+      },
+      setPan: (pan) => {
+        voice.pans.push(pan);
+      },
+      setControl: (target, value, when) => {
+        voice.controls.push({ target, value, when });
       },
     };
   }
@@ -264,7 +283,9 @@ export function createFakeContext(sampleRate = 48000) {
       fakeNode(stats, { type: 'sine', frequency: fakeParam(440), detune: fakeParam(0), setPeriodicWave: () => undefined }, true),
     createBufferSource: () =>
       fakeNode(stats, { buffer: null, loop: false, playbackRate: fakeParam(1), detune: fakeParam(0) }, true),
-    createBiquadFilter: () => fakeNode(stats, { type: 'lowpass', frequency: fakeParam(350), Q: fakeParam(1), gain: fakeParam(0) }),
+    createBiquadFilter: () =>
+      fakeNode(stats, { type: 'lowpass', frequency: fakeParam(350), Q: fakeParam(1), gain: fakeParam(0), detune: fakeParam(0) }),
+    createConstantSource: () => fakeNode(stats, { offset: fakeParam(1) }, true),
     createStereoPanner: () => fakeNode(stats, { pan: fakeParam(0) }),
     createWaveShaper: () => fakeNode(stats, { curve: null }),
     createDelay: () => fakeNode(stats, { delayTime: fakeParam(0) }),

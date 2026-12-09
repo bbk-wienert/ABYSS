@@ -212,7 +212,7 @@ Eigenes Modell von ABYSS: Die Evolution bindet eine Waffe nicht an ein bestimmte
 | Regel | Inhalt |
 |---|---|
 | Bedingung | Waffe auf **Stufe 5** und mindestens **ein Passiv** (beliebige Stufe – entschieden, DECISIONS 4, WQ6) im Passiv-Slot, dessen Modifikatoren das Partner-Attribut der Familie verändern. Kanon 8.7 erlaubt als Partner **eine bestimmte ID oder ein Attribut** (W3 angenommen, DR C17); alle Waffen dieses Dokuments nutzen das Attribut. Relikte als Partner nur über den **reservierten** Thema-Tag `evolution_catalyst` (W5 zurückgestellt, Einführung bei Bedarf); derzeit kein Relikt-Partner. |
-| Angebot | garantierte Option in der **nächsten** Level-up-Auswahl **oder Elite-Truhe** (Kanon 8.7). Sind mehrere Evolutionen bereit, wird pro Auswahl eine angeboten (älteste Waffe zuerst). Wird sie nicht gewählt, erscheint sie in der folgenden Auswahl erneut. |
+| Angebot | garantierte Option in der **nächsten** Level-up-Auswahl **oder Elite-Truhe** (Kanon 8.7). Sind mehrere Evolutionen bereit, wird pro Auswahl **höchstens eine** angeboten (Datenwert `max_evolutions_per_offer` = 1, `PROGRESSION_SYSTEM.md` 2.5.5); zuerst die des zuerst erworbenen Gegenstands (Waffe oder Fähigkeit, Erwerbsreihenfolge). Wird sie nicht gewählt, erscheint sie in der folgenden Auswahl erneut. |
 | Wirkung | `Ev` = 1,30, Merkmal C kommt hinzu, Merkmale A und B bleiben, Slot bleibt gleich. Identität der Waffe bleibt erkennbar (gleiche Grundform, veränderte Optik). |
 | Grenzen | Eine Evolution pro Waffe. Evolutionen haben keine Seltenheit. Eine Evolution ändert nie Kategorie, Schule oder Pfaderlaubnis. |
 | Pfadregel | Steel-Evolutionen bleiben rein physisch (keine Schule, keine magischen Status). |
@@ -1011,3 +1011,4 @@ Neue Tags der Kategorien „Waffenfamilie“ und „Form“ werden **nicht** ben
 | 2026-12-02 | ID-Kollision `soul_lantern` dokumentiert (Waffe behält ID, Passiv wird umbenannt); globale ID-Eindeutigkeit im Datentest | DR C09 |
 | 2026-12-02 | Kanon-Vorschläge W1–W5 mit Ergebnis, offene Fragen WQ1–WQ7 als entschieden markiert; Testkriterien und Annahmen ergänzt (Q20, Q21) | DR 3.3, DECISIONS 2/4 |
 | 2026-12-04 | Abschlussrunde: Bogen-Partner `projectile_speed` (z. B. `driving_wind`); Evolutionen im MVP ohne passendes Passiv nicht angeboten (`chaos_shard_focus`, `soulcatcher`); Datentest Evolutionspartner; Annahme `luck` wirkt nicht auf `base_weight` | Abschlussrunde (project-director) |
+| 2026-12-06 | 4.2 „Angebot“: mit PROGRESSION 2.5.5 abgeglichen – höchstens 1 Evolution pro Auswahl (`max_evolutions_per_offer`), Reihenfolge nach Erwerb (Waffe oder Fähigkeit) | Widerspruch PROGRESSION 2.5.5 (2) ↔ WEAPON 4.2 (1); Entscheidung game-designer |

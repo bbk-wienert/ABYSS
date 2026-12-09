@@ -22,7 +22,7 @@ Ein vollständiger Run in Region 1 (Verlorener Wald, ca. 10 min) ist spielbar: K
 
 ## 2. Arbeitsregeln für Milestone 2
 
-- **Höchstens 2 Agenten gleichzeitig.** Jeder Schritt endet mit einer Prüfung durch den project-director: typecheck, lint, test und build. Danach folgt ein kurzer Bericht an den Projektinhaber.
+- **Parallele Agenten:** Seit 2026-12-04 ist die Zahl der Agenten nicht mehr begrenzt (Freigabe des Projektinhabers). Zwei Agenten arbeiten nie an derselben Datei. Jeder Schritt endet mit einer Prüfung durch den project-director: typecheck, lint, test und build. Danach folgt ein kurzer Bericht an den Projektinhaber.
 - **Dateibesitz (Standardentscheidung project-director, löst TA T2/T3):** Jeder Spezialist besitzt seine Systemordner, Datendateien und Tests (Tabelle 3). Der qa-test-engineer besitzt Testkonfiguration, `tests/{shared,data,bridge,app,architecture}/**` und die Abnahmetests.
 - **Gemeinsame Verträge:** `src/shared/**` (Typen, Schemas, Event-Map, Settings) und `src/data/index.ts` ändert nur der software-architect. Wer ein neues Event oder Feld braucht, meldet es an den project-director. Diese Wünsche werden gesammelt und schrittweise umgesetzt.
 - **Werte in Daten**, Logik in `src/game/systems/**` ohne Phaser-Import (testbar). Phaser-Objekte liegen in `src/game/objects/**`.
@@ -141,6 +141,141 @@ Je Schritt laufen höchstens zwei Pakete parallel. Ein Schritt beginnt erst, wen
 | B2 | web-platform-engineer | Audio-Host in `src/bridge` (`createAudioModule`, Unlock, Settings, `soundCuesEmitted`, Beats, Musik bei Run-Start und -Ende); eigene tsconfig für `tests/art` (typisierte Importe) |
 | C2 | gameplay-developer | Klang-Cues und `regionBeat` aus dem Spiel senden, Hit-Stop-Anschluss, Boden-RenderTexture nach Kontextverlust neu erzeugen |
 | K0 | ui-ux-designer | `maxFrameTimeMs` im Perf-Panel, Texte für `caption.sfx_*`, Settings-Oberfläche für die neuen Einstellungen |
+
+### Schritt 2b – Ergebnis und Sammelliste (2026-12-06)
+
+A3, B2, C2, K0 und F2 sind fertig; J1 wurde aus Schritt 5 vorgezogen und ist ebenfalls fertig.
+
+**A4 · software-architect – erledigt am 2026-12-07.** Alle Punkte der Liste unten sind umgesetzt. `ENFORCE_WEAPON_BASE_WEIGHTS` ist eingeschaltet. Die Gesamtprüfung ist grün: 1078 Tests und Build.
+
+Offen bleiben folgende Folgearbeiten:
+- audio-designer: `setPauseMix`; danach muss die Bridge angebunden werden.
+- gameplay-developer: Screenshake über `ScreenShakePort` und das Kontextverlust-Verhalten nach TA 11.2.
+- web-platform-engineer: `region.musicId`.
+
+Ursprüngliche Liste:
+- Audio:
+  - Schleifenmethoden im `AudioPort` und `voiceStats().dropped` werden Pflicht; danach `?.` in der Bridge entfernen.
+  - Methode zum Dämpfen der Musik in der Pause (AUDIO 3.6/3.7).
+  - Optional `RegionDef.musicId`.
+  - Vertragskommentare verweisen auf das `params`-Format in `soundPatches.ts`.
+- Settings:
+  - `audio.soundCaptions` anlegen.
+  - `gameplay.damageNumbers` dreistufig (an, reduziert, aus).
+  - `reduceScreenShake` entfernen.
+- Feedback: Event oder Schnittstelle für Bildschirmwackeln (`GameFeedback.screenShake(shakeClass)`); Entscheidung, ob WebGL-Kontextverlust nicht mehr fatal ist.
+- Progression (Wünsche J1):
+  - `PassiveDef` mit `baseWeight`, `minLevel`, `paths`, `requires`/`excludes`.
+  - `RelicDef` mit `paths`, `startable`, `sources` und Auslösern.
+  - `ProgressionRulesDef` um `RunProgressionRules` erweitern.
+  - `ClassDef.leadWeaponFamilies`.
+  - Kanon `SLOT_COUNTS`, `PATH_OFFER_RULES`.
+  - Event-Erweiterungen: `fallback`-Option, `LevelUpOffer.source`, `PauseReason 'chest'`, `replaceRelicIndex`.
+  - Exporte in `src/data/index.ts`.
+- `ENFORCE_WEAPON_BASE_WEIGHTS` einschalten, sobald `weapons.ts` (E1) nur 100/70/45 enthält.
+
+**Doku-Nachträge:**
+- TA 17.3/17.4: Audio-Host am `GameContainer`, `?timescale`, `?physics`, `tsconfig.test-art.json`.
+- AUDIO 8.4: `params.duration`/`inputs`.
+- UI 12.2: `render_quality` mit Automatisch/1×–4×, `damage_numbers`.
+
+**Abstimmung game-designer (erledigt 2026-12-06):**
+- Ein Angebot enthält höchstens 1 Evolution, die älteste zuerst. PROGRESSION und WEAPON sind abgeglichen; der Code wird in A4 angepasst.
+- Magnetwerte bestätigt (PROGRESSION 2.1).
+- UI 12.1/12.2 nachgezogen.
+- Offen für später: Evolutionen von Fähigkeiten in `readyEvolutions` mit H1. UI-Text „Evolution bereit“ bei mehreren Evolutionen mit K1.
+
+**Offen für K1:** Reiter mit Q/E in den Einstellungen; Untertitel-Anzeige.
+
+**E1 – Ergebnis (2026-12-07):**
+- Kampfsystem und 12 MVP-Waffen sind fertig. WEAPON 11 enthält 12 eindeutige IDs.
+- ST-DPS aller Waffen auf Stufe 1 liegt innerhalb von ±1 % der Referenz.
+- Stagger `pyrrhen_forgehammer` → `bone_king` nach 25,7 s; Ziel ist 27 ± 2 s, der erste Schlag fällt bei 0,5 s.
+
+**A5 · software-architect (Wünsche aus E1):**
+- `StatusEffectDef`-Felder: `dotRatio`, `magnitude`, `immunityAfter`, `deathJump`, `convertsAt`, `bossSubstituteSlow`. Diese Werte liegen heute in `statusEffectTuning`.
+- `WeaponDef`/`EffectDef`-Felder: Krit-Boni, `amountMode`, `maxTargets`, `width`, `homingRate`, `distinctTargets`, `traits` und weitere. Sie liegen heute in `weaponCombatProfiles`.
+- Kampf-Events: hit, kill (`creditedToPlayer`), `boss_staggered`, `player_damaged`/`healed`/`died` und weitere.
+- `src/data/combat.ts` für `COMBAT_RULES`.
+
+**Zur Prüfung durch den game-designer:** Gegen ein Einzelziel erreicht Stufe 5 nur das 2,05- bis 2,59-Fache von Stufe 1 (Soll ≈ ×2,7). Bogen, Stab, Fokus und Seelenfokus wirken vor allem gegen Gruppen.
+
+**H1 – Ergebnis (2026-12-07):**
+- Fertig: 8 Zauber, 6 Klassenfähigkeiten/Ultimates, 4 magische Passive (`src/data/magicPassives.ts`), Manaregel und Reaktionen.
+- 68 Tests grün.
+
+Wünsche aus H1:
+- **an E1:**
+  - Hook vor der Schadensberechnung (Multiplikator pro Treffer/Ziel)
+  - Orbit mit Lebensdauer
+  - `CastContext.extraCount`/`randomStatus`
+  - `chain` trifft auch das erste Ziel
+  - buff/barrier/heal im Kampfsystem
+- **an A5:**
+  - Felder der Cast-Profile in `AbilityDef`
+  - Evolutionsfeld für Fähigkeiten
+  - Tag `class_only`
+  - `magicPassives` ins Bundle aufnehmen
+  - `classAbilityId`/`ultimateId` in `classes.ts`
+- **an J1:** `readyEvolutions` auch für Fähigkeiten
+
+**G1 – Ergebnis (2026-12-07):**
+- 7 Gegner und 2 Elites, Telegraphs, Spawn-Direktor und Wellenplan für 10 min.
+- 66 Tests, darunter Ausweichbarkeit je Muster und eine Zeitleiste über 540 s.
+- Wünsche für A5b: `EnemyDef`-Felder (heute in `enemyProfiles`), Wellenplan-Schema, `EnemyRuntimeRulesDef`, `CombatTargetAdapter.damageTakenMultiplier`, UI-Texte `enemy.<id>.name`.
+
+**Gesamtprüfung (2026-12-07):**
+- 1212/1212 Tests, typecheck, lint und build sind grün.
+- Hinweis für L1: Das Einstiegs-Bundle hat 122 KB gzip und liegt damit über dem Budget von 120 KB.
+
+**Nächste Pakete:**
+1. A5a (Verträge für HUD, Untertitel und Ergebnis) parallel mit D2 (art-director: Gegner-Frames).
+2. Danach C3 (gameplay-developer: Szenen-Einbau) parallel mit K1 (UI).
+3. A5b (übrige Schema-Wünsche aus E1, H1 und G1) folgt später.
+
+**D2, G1b, A5a, C3 – Ergebnis (2026-12-09):**
+- Gegner-Atlas mit 144 Frames, Renderer mit Telegraph- und Todesanimation.
+- HUD-Verträge stehen.
+- C3: Das Spiel ist spielbar mit allen Systemen. Ergebnis: 1339 Tests grün.
+- Offen nach C3:
+  - Sieg ist vorläufig bis G2 (Boss-Ereignis 510 s bzw. 600 s).
+  - Feuer- und Angriffssounds der Waffen fehlen.
+  - `enemy_attack`-Screenshake fehlt.
+  - Buff-Attributmodifikatoren, Relikt-Auslöser, Fähigkeits-Evolutionen fehlen.
+  - `dash_lock` im `actionsUpdated` fehlt.
+  - Pfadressourcen übergangsweise im Run-Kern (→ I1).
+  - Auto-Zielen-Einstellung fehlt (Wunsch an A5b).
+  - FPS im Browser noch nicht gemessen.
+
+**K1 – Ergebnis und Gesamtprüfung (2026-12-09):**
+- K1 ist fertig: Charakterauswahl, vollständiges HUD, Level-up mit Relikt-Tausch, Spezialisierung, Ergebnis, Reiter in den Einstellungen, Untertitel.
+- Gesamtprüfung: typecheck, lint, 1339/1339 Tests und build sind grün.
+- Budgets für L1:
+  - Einstieg 128 KB gzip (Budget 120)
+  - Spiel-Chunk 407 KB gzip (Budget 380)
+  - CSS 29 KB roh / 6 KB gzip (Budget 20 KB; klären, ob roh oder gzip gemeint ist)
+- Offene UI-Wünsche:
+  - semantische Farbtokens und Icons (art-director)
+  - `StatDelta` je Option (Architektur)
+  - Name der Bossphase
+  - Einstellungen für Eingabesperre und Haltedauer
+  - Zwischenspeicher der letzten HUD-Events in der Bridge
+- Nächste Pakete: I1 (Klassen und Spezialisierungen), G2 (Wächter und Bone King), A5b (Schema-Wünsche), danach L1, M1 und N1.
+
+**Feedback des Projektinhabers nach dem ersten Spieltest (2026-12-09):**
+1. Die Charakterauswahl ist grundsätzlich gut. Es fehlen **Bilder der Helden** (Porträts bzw. Vorschau-Sprites der 3 Startklassen).
+2. Der **Auto-Angriff** soll im HUD wie die Klassenfähigkeit sichtbar sein: Abklingzeit bzw. Wischer pro Waffe, damit man sieht, wann der nächste Angriff kommt.
+3. Das Level-up ist grundsätzlich gut. Gewünscht sind **Bilder bzw. Icons** für Waffen, Fähigkeiten, Passive und Relikte auf den Karten (und in den HUD-Slots).
+4. **Musik:** passende Hintergrundmusik. Die vorhandene Waldmusik ist im Verhältnis zu den Effekten zu leise. Mix anheben, mehr musikalische Substanz, eventuell Menümusik.
+
+Daraus folgende Pakete (vor I1 und G2 oder parallel dazu):
+- **D3** art-director: Heldenporträts (3 Startklassen) und Icons für alle MVP-Waffen, -Zauber, -Passive und -Relikte sowie die Klassenfähigkeiten, dazu semantische Farbtokens (K1-Wunsch).
+- **A5b** software-architect: Waffen-Abklingzeiten im `actionsUpdated`- oder `loadoutUpdated`-Vertrag, Icon-Keys in den Inhaltsdaten bzw. in `src/data/art`, dazu die übrigen Schema-Wünsche aus E1, H1, G1 und K1.
+- **C4** gameplay-developer: Waffen-Abklingzeiten senden; Feuer- und Angriffssounds der Waffen; `dash_lock` in `actionsUpdated`.
+- **K2** ui-ux-designer: Porträts in der Charakterauswahl, Icons auf den Level-up-Karten und in den Slots, Waffen-Abklingzeiten im HUD.
+- **F3** audio-designer: Musik-Mix (Pegel der Musik gegenüber SFX), Überarbeitung der Waldmusik, Menümusik `music_main_theme`, `setPauseMix`.
+
+**Szenen-Einbau:** Kampf und Progression bindet der gameplay-developer zusammen mit G1 (Gegner) ein. Die Anleitungen stehen in den Berichten von E1 und J1.
 
 ### Schritt 3 – Kampf und Ton
 

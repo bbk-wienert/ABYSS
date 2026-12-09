@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SCREEN_SHAKE_LEVELS, normalizeSettings, type AudioVolumeKey } from '@/shared/state';
+import {
+  AUTO_RENDER_SCALE_CAP,
+  DAMAGE_NUMBER_MODES,
+  DEFAULT_SETTINGS,
+  REDUCED_SCREEN_SHAKE_MIGRATION,
+  RENDER_QUALITY_LEVELS,
+  SCREEN_SHAKE_LEVELS,
+  normalizeSettings,
+  renderScaleCap,
+  type AudioVolumeKey,
+} from '@/shared/state';
 
 const VOLUME_KEYS: readonly AudioVolumeKey[] = ['masterVolume', 'musicVolume', 'sfxVolume', 'ambienceVolume', 'uiVolume'];
 
@@ -19,11 +29,13 @@ describe('normalizeSettings', () => {
     expect(normalizeSettings(raw)).toEqual(DEFAULT_SETTINGS);
   });
 
-  it('maps reduceScreenShake to a screen shake of 0.5 when no strength is stored', () => {
+  it('migrates the removed reduceScreenShake to a screen shake of 0.5 and drops the group', () => {
     const settings = normalizeSettings({ accessibility: { reduceScreenShake: true } });
 
+    expect(REDUCED_SCREEN_SHAKE_MIGRATION).toBe(0.5);
     expect(settings.gameplay.screenShake).toBe(0.5);
-    expect(settings.accessibility.reduceScreenShake).toBe(true);
+    expect(settings).not.toHaveProperty('accessibility');
+    expect(normalizeSettings({ accessibility: { reduceScreenShake: false } })).toEqual(DEFAULT_SETTINGS);
   });
 
   it('keeps a stored screen shake strength over the M1 switch', () => {
@@ -69,5 +81,67 @@ describe('normalizeSettings', () => {
       display: { showFps: true },
       gameplay: { ...DEFAULT_SETTINGS.gameplay, bloodDisplay: false },
     });
+  });
+});
+
+describe('A3 settings: dashReadyCue and renderQuality', () => {
+  it('defaults to no dash ready sound and automatic render quality', () => {
+    expect(DEFAULT_SETTINGS.audio.dashReadyCue).toBe(false);
+    expect(DEFAULT_SETTINGS.graphics.renderQuality).toBe('auto');
+  });
+
+  it('migrates M1 settings without the new fields to the defaults', () => {
+    const settings = normalizeSettings({ audio: { muted: true }, display: { showFps: true } });
+
+    expect(settings.audio.dashReadyCue).toBe(false);
+    expect(settings.graphics).toEqual(DEFAULT_SETTINGS.graphics);
+  });
+
+  it('keeps a stored dashReadyCue flag and drops one of the wrong type', () => {
+    expect(normalizeSettings({ audio: { dashReadyCue: true } }).audio.dashReadyCue).toBe(true);
+    expect(normalizeSettings({ audio: { dashReadyCue: 'on' } }).audio.dashReadyCue).toBe(false);
+  });
+
+  it.each(RENDER_QUALITY_LEVELS)('keeps the render quality %s', (renderQuality) => {
+    expect(normalizeSettings({ graphics: { renderQuality } }).graphics.renderQuality).toBe(renderQuality);
+  });
+
+  it.each<[string, unknown]>([
+    ['0', 0],
+    ['5', 5],
+    ['2.5', 2.5],
+    ['a numeric string', '2'],
+    ['an unknown string', 'ultra'],
+    ['null', null],
+  ])('falls back to auto for %s', (_label, renderQuality) => {
+    expect(normalizeSettings({ graphics: { renderQuality } }).graphics.renderQuality).toBe('auto');
+  });
+
+  it('caps k at the automatic cap or the chosen level', () => {
+    expect(renderScaleCap('auto')).toBe(AUTO_RENDER_SCALE_CAP);
+    expect(renderScaleCap(2)).toBe(2);
+    expect(AUTO_RENDER_SCALE_CAP).toBe(4);
+  });
+});
+
+describe('A4 settings: soundCaptions and three-level damageNumbers', () => {
+  it('defaults to no sound captions and keeps a stored flag', () => {
+    expect(normalizeSettings({}).audio.soundCaptions).toBe(false);
+    expect(normalizeSettings({ audio: { soundCaptions: true } }).audio.soundCaptions).toBe(true);
+    expect(normalizeSettings({ audio: { soundCaptions: 1 } }).audio.soundCaptions).toBe(false);
+  });
+
+  it.each(DAMAGE_NUMBER_MODES)('keeps the damage number mode %s', (damageNumbers) => {
+    expect(normalizeSettings({ gameplay: { damageNumbers } }).gameplay.damageNumbers).toBe(damageNumbers);
+  });
+
+  it.each<[unknown, string]>([
+    [true, 'on'],
+    [false, 'off'],
+    ['partial', 'on'],
+    [2, 'on'],
+    [null, 'on'],
+  ])('migrates the stored damageNumbers %s to %s', (damageNumbers, expected) => {
+    expect(normalizeSettings({ gameplay: { damageNumbers } }).gameplay.damageNumbers).toBe(expected);
   });
 });
