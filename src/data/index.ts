@@ -33,5 +33,7 @@ export const contentBundle = {
   music: musicPieces,
 } satisfies ContentBundle;
 
+export { combatRules } from './combat';
+export { enemyRules } from './enemies';
 export { playerConstants, type PlayerConstants } from './player';
 export { progressionRules } from './progression';

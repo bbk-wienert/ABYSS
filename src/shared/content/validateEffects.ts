@@ -18,6 +18,7 @@ import {
   type EffectTelegraph,
 } from './effects';
 import { isSnakeCaseId } from './ids';
+import { checkEffectExtras } from './validateEffectExtras';
 import { checkEffectKind } from './validateEffectKinds';
 import { checkTags } from './validateDefinitions';
 import { checkDamageShares, checkPlayerTags, checkSoundRef } from './validationRules';
@@ -136,6 +137,7 @@ export function checkEffect(
     }
     checkNested(`${childPath}.block`, child.block);
   });
+  checkEffectExtras(issues, path, effect);
   checkEffectKind(issues, path, effect, ctx, checkNested);
 }
 

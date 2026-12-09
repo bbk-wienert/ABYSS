@@ -59,6 +59,8 @@ export interface EffectKindFields {
     readonly impactDelay?: number;
     readonly activeTime?: number;
     readonly alternateSides?: boolean;
+    /** A5b: width of `thrust` in u. */
+    readonly width?: number;
   };
   projectile: {
     readonly speed: number;
@@ -72,6 +74,10 @@ export interface EffectKindFields {
     /** Default from `CANON_FLAG_DEFAULTS.blockedByObstacles` by owner side. */
     readonly blockedByObstacles?: boolean;
     readonly destructible?: boolean;
+    /** A5b: homing turn rate in °/s (COMBAT 7.7); only with `homing`. */
+    readonly homingRate?: number;
+    /** A5b: `count` > 1 – every projectile flies at a different target (WEAPON 6.2). */
+    readonly distinctTargets?: boolean;
   };
   aoe: {
     readonly shape: 'circle' | 'ring';
@@ -83,6 +89,8 @@ export interface EffectKindFields {
   zone: {
     readonly radius?: number;
     readonly length?: number;
+    /** A5b: width of line zones (`length` set) in u. */
+    readonly width?: number;
     readonly lifetime: number;
     readonly tickInterval: number;
     readonly stacksWithSelf?: boolean;

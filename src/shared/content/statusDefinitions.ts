@@ -14,6 +14,39 @@ export interface StatusControlRule {
   readonly factor?: number;
 }
 
+/** What a status does against an enemy (COMBAT 6.2 column "Wirkung gegen Gegner"). */
+export const STATUS_EFFECT_KINDS = [
+  'dot',
+  'slow',
+  'control',
+  'vulnerability',
+  'weaken',
+  'armor_break',
+  'crit_mark',
+  'marker',
+] as const;
+export type StatusEffectKind = (typeof STATUS_EFFECT_KINDS)[number];
+
+/** `chill`: this many stacks turn into `into` (all stacks are removed). */
+export interface StatusConversionDef {
+  readonly stacks: number;
+  readonly into: StatusEffectId;
+}
+
+/** Replacement on targets immune to the status (`freeze` on bosses → −30 % speed for 1.5 s). */
+export interface StatusSubstituteSlowDef {
+  readonly magnitude: number;
+  readonly duration: number;
+}
+
+/** COMBAT 6.4 – spreads on death to the nearest enemy within `range`. */
+export interface StatusDeathJumpDef {
+  readonly range: number;
+  /** True: all stacks move with full duration; false: the remaining duration, at least `minDuration`. */
+  readonly keepStacks: boolean;
+  readonly minDuration: number;
+}
+
 /** Canon 8.6 – one definition per canon status effect id. */
 export interface StatusEffectDef {
   readonly id: StatusEffectId;
@@ -31,6 +64,21 @@ export interface StatusEffectDef {
   /** Never for `stun`/`freeze`/`fear` (ATTRIBUTE_CANON_RULES.statusDurationExcluded). */
   readonly affectedByDuration: boolean;
   readonly tags: readonly Tag[];
+  // A5b (template: `statusEffectTuning` of E1); optional until the data migrate.
+  readonly kind?: StatusEffectKind;
+  /** `dot` only: share of the triggering hit per stack and tick (> 0). */
+  readonly dotRatio?: number;
+  /** Strength (0–1]: slow share (per stack for `chill`), vulnerability, crit bonus, damage or armor reduction. */
+  readonly magnitude?: number;
+  /** `vulnerability` only for this damage type (`shock` → `lightning`). */
+  readonly vulnerabilityType?: DamageType;
+  /** `control` only: immunity against the same status after expiry (s). */
+  readonly immunityAfter?: number;
+  readonly convertsAt?: StatusConversionDef;
+  readonly bossSubstituteSlow?: StatusSubstituteSlowDef;
+  readonly deathJump?: StatusDeathJumpDef;
+  /** `control` only: stops contact damage and the target's attacks (COMBAT 6.3). */
+  readonly stopsContactDamage?: boolean;
 }
 
 interface PlayerStateBase {

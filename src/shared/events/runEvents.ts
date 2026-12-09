@@ -4,6 +4,7 @@ import type { FallbackRewardId, RarityId } from '../canon/progression';
 import type { BossId } from '../canon/world';
 import type { ContentRef } from '../content/contentBundle';
 import type { SoundRef, SpecializationId, TextKey } from '../content/ids';
+import type { StatDelta } from './statDelta';
 
 /*
  * M2 event payloads (TA 17.5, MILESTONE_2_PLAN A1). All payloads are plain,
@@ -40,6 +41,8 @@ export interface LevelUpContentOption {
   readonly level: number;
   /** Passives and relics only (canon 8.9). */
   readonly rarity?: RarityId;
+  /** A5b: effect lines, at most `STAT_DELTA_MAX_LINES`, most important first (UI 10.2). */
+  readonly stats?: readonly StatDelta[];
 }
 
 /**
@@ -117,6 +120,8 @@ export interface BossBarSnapshot {
   /** 0-based phase index and count, for phase markers on the bar. */
   readonly phase: number;
   readonly phaseCount: number;
+  /** A5b: name of the current phase (`BossPhaseDef.nameKey`); missing = no name. */
+  readonly phaseNameKey?: TextKey;
   /** Stagger meter fill 0–1 (canon 8.6). */
   readonly stagger: number;
   readonly isStaggered: boolean;

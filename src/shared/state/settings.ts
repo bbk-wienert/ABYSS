@@ -10,6 +10,8 @@ export interface Settings {
   readonly display: DisplaySettings;
   readonly gameplay: GameplaySettings;
   readonly graphics: GraphicsSettings;
+  /** A5b: React-only dialog settings (Phaser ignores them). */
+  readonly ui: UiSettings;
 }
 
 /** Volumes 0–1 per user bus (AUDIO 7.1). */
@@ -57,6 +59,23 @@ export interface GameplaySettings {
   readonly damageNumbers: DamageNumbersMode;
   /** `blood_display`: false = black ichor instead of blood (DECISIONS Q10). */
   readonly bloodDisplay: boolean;
+  /**
+   * `auto_aim` (canon 2.3, UI 12.1; A5b): `cursor` weapons aim at the nearest
+   * enemy (`CombatPlayerPort.autoAim`). Default off.
+   */
+  readonly autoAim: boolean;
+}
+
+/** UI 12.4 – ranges in real seconds. */
+export const HOLD_CONFIRM_DURATION_RANGE = { min: 0.3, max: 1.5 } as const;
+export const DIALOG_INPUT_LOCK_RANGE = { min: 0, max: 1 } as const;
+
+/** Dialog input settings (UI 6.3, 6.4, 12.4). */
+export interface UiSettings {
+  /** `hold_confirm_duration`: hold time of irreversible choices (0.3–1.5 s, default 0.6). */
+  readonly holdConfirmDuration: number;
+  /** `dialog_input_lock`: confirm is ignored this long after a run dialog opens (0–1 s, default 0.4). */
+  readonly dialogInputLock: number;
 }
 
 /**
@@ -94,8 +113,9 @@ export const DEFAULT_SETTINGS: Settings = {
     soundCaptions: false,
   },
   display: { showFps: false },
-  gameplay: { hitStop: true, screenShake: 0.7, damageNumbers: 'on', bloodDisplay: true },
+  gameplay: { hitStop: true, screenShake: 0.7, damageNumbers: 'on', bloodDisplay: true, autoAim: false },
   graphics: { renderQuality: 'auto' },
+  ui: { holdConfirmDuration: 0.6, dialogInputLock: 0.4 },
 };
 
 type Group = Readonly<Record<string, unknown>>;
@@ -113,6 +133,11 @@ function flag(group: Group, key: string, fallback: boolean): boolean {
 function share(group: Group, key: string, fallback: number): number {
   const value = group[key];
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback;
+}
+
+function ranged(group: Group, key: string, range: { readonly min: number; readonly max: number }, fallback: number): number {
+  const value = group[key];
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(range.max, Math.max(range.min, value)) : fallback;
 }
 
 /** Mode value, or the M1/A1 boolean (`true` → `on`, `false` → `off`). */
@@ -144,6 +169,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const display = groupOf(raw, 'display');
   const gameplay = groupOf(raw, 'gameplay');
   const graphics = groupOf(raw, 'graphics');
+  const ui = groupOf(raw, 'ui');
   const reduceScreenShake = flag(groupOf(raw, 'accessibility'), 'reduceScreenShake', false);
   const shakeFallback = reduceScreenShake ? REDUCED_SCREEN_SHAKE_MIGRATION : defaults.gameplay.screenShake;
   return {
@@ -163,7 +189,12 @@ export function normalizeSettings(raw: unknown): Settings {
       screenShake: share(gameplay, 'screenShake', shakeFallback),
       damageNumbers: damageNumbers(gameplay, defaults.gameplay.damageNumbers),
       bloodDisplay: flag(gameplay, 'bloodDisplay', defaults.gameplay.bloodDisplay),
+      autoAim: flag(gameplay, 'autoAim', defaults.gameplay.autoAim),
     },
     graphics: { renderQuality: renderQuality(graphics, defaults.graphics.renderQuality) },
+    ui: {
+      holdConfirmDuration: ranged(ui, 'holdConfirmDuration', HOLD_CONFIRM_DURATION_RANGE, defaults.ui.holdConfirmDuration),
+      dialogInputLock: ranged(ui, 'dialogInputLock', DIALOG_INPUT_LOCK_RANGE, defaults.ui.dialogInputLock),
+    },
   };
 }

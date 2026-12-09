@@ -14,10 +14,13 @@ import type {
   RegionId,
   RegionMechanicId,
 } from '../canon/world';
+import type { AbilityCastDef, AbilityEvolutionDef } from './abilityDefinitions';
 import type { ContentRef } from './contentBundle';
 import type { DamageShare, EffectDef } from './effects';
+import type { EnemyBehaviorDef } from './enemyDefinitions';
 import type { AbilityId, EnemyId, MusicPieceId, SoundRef, SpecializationId, TextKey, WeaponId } from './ids';
 import type { AttributeModifier } from './modifiers';
+import type { WeaponCombatDef } from './weaponDefinitions';
 import type { BeatDef, RegionMapDef, RegionSpawnProfileDef } from './worldDefinitions';
 
 /*
@@ -101,6 +104,8 @@ export interface WeaponDef {
   /** Only weapons that evolve. */
   readonly evolution?: WeaponEvolutionDef;
   readonly synergyTags: readonly Tag[];
+  /** A5b: combat runtime fields (weaponDefinitions.ts); required once E1 data migrated. */
+  readonly combat?: WeaponCombatDef;
 }
 
 export interface AbilityCost {
@@ -130,6 +135,18 @@ interface AbilityDefBase {
   readonly synergyTags: readonly Tag[];
   /** M2, blood spells only: health share below which they pause (start 0.35). */
   readonly bloodThreshold?: number;
+  /** A5b: cast rules (abilityDefinitions.ts); required once H1 data migrated. */
+  readonly cast?: AbilityCastDef;
+  /** A5b: MAGIC 15.1 evolution (like `WeaponDef.evolution`). */
+  readonly evolution?: AbilityEvolutionDef;
+  /**
+   * A5b, CLASS 1.5 `class_only`: offered/usable only by this class (class
+   * abilities, ultimates, exclusive upgrades). A field, not a tag: canon 8.11
+   * tags describe the object itself. Same rule as `PassiveDef.classOnly`.
+   */
+  readonly classOnly?: ClassId;
+  /** A5b, CLASS 1.5 `specialization_only` (implies the class of the specialization). */
+  readonly specializationOnly?: SpecializationId;
 }
 
 /** Canon 8.7 – a spell always has a school and the `spell` tag (active magic). */
@@ -178,6 +195,8 @@ export interface EnemyDef {
   readonly maxAlive?: number;
   /** Optional until the audio data (TA 17.6 stage 4); missing = default sounds. */
   readonly sfxKeys?: Readonly<Record<string, SoundRef>>;
+  /** A5b: movement, armour, attack timing … (enemyDefinitions.ts); required once G1 data migrated. */
+  readonly behavior?: EnemyBehaviorDef;
 }
 
 export interface RegionDef {

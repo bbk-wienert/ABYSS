@@ -1,8 +1,11 @@
 import { definitionsOf, type ContentBundle, type ContentDef, type ContentKind } from './contentBundle';
 import { checkClass, checkRegion } from './validateCrossReferences';
 import { checkAbility } from './validateAbility';
+import { checkAbilityA5bFields } from './validateCastFields';
+import { checkStatusTuning, checkWeaponCombat } from './validateCombatFields';
 import { checkAttributes, checkEnemy, checkWeapon } from './validateDefinitions';
 import type { EffectContext } from './validateEffects';
+import { checkEnemyBehavior } from './validateEnemyBehavior';
 import {
   checkPassive,
   checkPlayerState,
@@ -20,6 +23,7 @@ import {
 import { checkIds, hasArrayKinds } from './validateIds';
 import { checkBoss, checkMusicPiece, checkSoundPatch } from './validateWorldAudio';
 import { createIssueCollector, guardStructure, type ValidationReport } from './validation';
+import { checkSpawnProfileExtras } from './validateWaveFields';
 
 /**
  * Validates the complete content bundle at startup and in tests. Never throws:
@@ -51,14 +55,17 @@ export function validateContent(bundle: ContentBundle): ValidationReport {
   each('weapon', (weapon) => {
     checkWeapon(issues, weapon);
     checkWeaponFields(issues, bundle, weapon, player);
+    checkWeaponCombat(issues, bundle, weapon, player);
   });
   each('ability', (ability) => {
     checkAbility(issues, ability);
     checkAbilityFields(issues, ability, player);
+    checkAbilityA5bFields(issues, bundle, ability, player);
   });
   each('enemy', (enemyDef) => {
     checkEnemy(issues, enemyDef);
     checkEnemyFields(issues, enemyDef, enemy);
+    checkEnemyBehavior(issues, bundle, enemyDef);
   });
   each('class', (classDef) => {
     checkClass(issues, bundle, classDef);
@@ -67,9 +74,13 @@ export function validateContent(bundle: ContentBundle): ValidationReport {
   each('region', (region) => {
     checkRegion(issues, bundle, region);
     checkRegionFields(issues, bundle, region);
+    if (region.spawnProfile !== undefined) {
+      checkSpawnProfileExtras(issues, bundle, region, `region[${region.id}].spawnProfile`, region.spawnProfile);
+    }
   });
   each('status_effect', (status) => {
     checkStatusEffect(issues, status);
+    checkStatusTuning(issues, status);
   });
   each('player_state', (state) => {
     checkPlayerState(issues, state);

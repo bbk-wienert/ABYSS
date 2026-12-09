@@ -83,6 +83,16 @@ export interface EffectTelegraph {
   readonly sfxKey?: SoundRef;
 }
 
+/** Which hits fire `on_hit` children (runes fire only for the first target). */
+export const ON_HIT_CHILDREN_MODES = ['every_hit', 'first_target'] as const;
+export type OnHitChildrenMode = (typeof ON_HIT_CHILDREN_MODES)[number];
+
+/** Random status from a weighted list (chaos, MAGIC 9.2); rolled with `chance`. */
+export interface EffectRandomStatus {
+  readonly chance: number;
+  readonly list: readonly { readonly id: StatusEffectId; readonly weight: number }[];
+}
+
 export const SHAKE_CLASSES = ['none', 'light', 'medium', 'heavy'] as const;
 export type ShakeClass = (typeof SHAKE_CLASSES)[number];
 
@@ -125,6 +135,14 @@ export interface EffectBase {
   readonly sfxKey?: SoundRef;
   /** Default `EFFECT_FIELD_DEFAULTS.shakeClass`. */
   readonly shakeClass?: ShakeClass;
+  // A5b (template: `WeaponBlockExtras` of E1).
+  /** Targets one instance can hit (integer ≥ 1); default `COMBAT_RULES.attack.defaultMaxTargets`. */
+  readonly maxTargets?: number;
+  /** Child instances join the hit registry of their parent (splinters never re-hit the exploded target). */
+  readonly joinParentRegistry?: boolean;
+  /** Default `every_hit`. */
+  readonly onHitChildren?: OnHitChildrenMode;
+  readonly randomStatus?: EffectRandomStatus;
 }
 
 /** One effect block of kind `K`. */

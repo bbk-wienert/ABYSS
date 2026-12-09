@@ -2,6 +2,15 @@ import type { EnemyKindTag, Tag } from '../canon/tags';
 import type { BossId, EnemyRoleId } from '../canon/world';
 import type { EffectDef } from './effects';
 import type { EnemyId, SoundRef, TextKey } from './ids';
+import type {
+  FogWallDef,
+  HordeEntry,
+  ReliefDef,
+  SpawnDirectorDef,
+  SpawnEventPatternId,
+  SpawnPatternRules,
+  SpawnPatternWeight,
+} from './waveDefinitions';
 
 /*
  * Bosses, beat and spawn plans (ENEMY_BOSS_DESIGN.md 5, 8; TA 17.5, 17.6).
@@ -73,6 +82,8 @@ export interface StaggerDef {
 export interface BossPhaseDef {
   /** Phase starts at this health share; phase 0 starts at 1, strictly descending. */
   readonly healthThreshold: number;
+  /** Phase name on the boss bar (`BossBarSnapshot.phaseNameKey`, K1); missing = no name. */
+  readonly nameKey?: TextKey;
   readonly bpm?: number;
   readonly attacks: readonly EffectDef[];
 }
@@ -112,6 +123,10 @@ export interface WaveSegmentDef {
   readonly refillRateMax?: number;
   readonly composition: readonly SpawnWeight[];
   readonly roleCaps?: Readonly<Partial<Record<EnemyRoleId, number>>>;
+  /** A5b: spawn patterns of this segment (ENEMY 8.4); missing = `edge_ring`. */
+  readonly patterns?: readonly SpawnPatternWeight[];
+  /** A5b: caps as share (0–1) of the active normal enemies, e.g. `ranged` ≤ 0.2. */
+  readonly roleCapShares?: Readonly<Partial<Record<EnemyRoleId, number>>>;
 }
 
 export const SPAWN_EVENT_TYPES = [
@@ -135,6 +150,16 @@ export interface SpawnEventDef {
   readonly count?: number;
   readonly spawnRateMult?: number;
   readonly duration?: number;
+  /** A5b: default `edge_ring` (elites); hordes use `encircle`. */
+  readonly pattern?: SpawnEventPatternId;
+  /** A5b: health multiplier of the spawned enemies (e.g. elite pair ×0.8). */
+  readonly healthMultiplier?: number;
+  /** A5b: breather after the event (ENEMY 8.2 `relief_after`). */
+  readonly relief?: ReliefDef;
+  /** A5b: horde composition; the counts sum to `count`. */
+  readonly horde?: readonly HordeEntry[];
+  /** A5b, region guardian: spawn rate back to ×1.0 after this many seconds (ENEMY 8.5). */
+  readonly rageAfter?: number;
 }
 
 /** ENEMY 8.2 `RegionSpawnProfile` (data in src/data/waves). */
@@ -143,4 +168,10 @@ export interface RegionSpawnProfileDef {
   readonly events: readonly SpawnEventDef[];
   readonly bossTime: number;
   readonly midnightTime?: number;
+  /** A5b: director tick and budget (ENEMY 8.3). */
+  readonly director?: SpawnDirectorDef;
+  /** A5b: pattern parameters (ENEMY 8.4). */
+  readonly patternRules?: SpawnPatternRules;
+  /** A5b: only regions with `eventId: 'fog_wall'` (ENEMY 5.1). */
+  readonly fogWall?: FogWallDef;
 }

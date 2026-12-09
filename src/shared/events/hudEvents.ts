@@ -1,14 +1,22 @@
 import type { PathResourceId } from '../canon/resources';
 import type { RarityId } from '../canon/progression';
 import type { SoundPatchDef } from '../content/audioDefinitions';
-import { toSoundRef, type AbilityId, type SoundRef, type SpecializationId, type TextKey } from '../content/ids';
+import {
+  toSoundRef,
+  type AbilityId,
+  type SoundRef,
+  type SpecializationId,
+  type TextKey,
+  type WeaponId,
+} from '../content/ids';
 import type { RunBuildEntry } from '../state/runState';
 
 /*
  * Run HUD payloads (UI 9, TA 17.8, MILESTONE_2_PLAN A5a). Three channels so that
  * every HUD element only subscribes to its own data (UI 9.8):
  * - `hudUpdated` (HudSnapshot): fast values, ≤ 10 Hz, only on change, flat numbers.
- * - `actionsUpdated` (ActionBarSnapshot): dash, class ability, ultimate; on change only.
+ * - `actionsUpdated` (ActionBarSnapshot): dash, class ability, ultimate, weapon
+ *   auto-attack timers; on change only (≤ `ACTIONS_UPDATED_MAX_PER_SECOND`).
  * - `loadoutUpdated` (LoadoutSnapshot): slots, levels, relics; on change only.
  * Plain data, a new object per emit, never mutated afterwards.
  */
@@ -103,16 +111,47 @@ export interface ActiveSkillSnapshot {
 }
 
 /**
+ * Auto-attack timer of one equipped weapon (playtest 2026-12-09, A5b): the HUD
+ * shows a wipe per weapon slot like the class ability does.
+ */
+export interface WeaponCooldownSnapshot {
+  /** Same id as the weapon's `LoadoutSnapshot.weapons[i].ref` (`weapon:<id>`). */
+  readonly weaponId: WeaponId;
+  /**
+   * Time until the next automatic attack, started by the attack that just
+   * fired; `duration` = the current effective attack interval (after attack
+   * speed) in real seconds. Missing = ready (e.g. waiting for a target).
+   */
+  readonly cooldown?: TimerSnapshot;
+}
+
+/**
  * `actionsUpdated`: the action cluster (UI 9.5.4). Sent at run start and on
  * every change: use, cooldown start/end, charge change, lock start/end, stage
- * change, specialization, changed durations. Never per frame.
+ * change, specialization, changed durations, every weapon attack (each attack
+ * starts a new weapon cooldown). Never per frame: changes within one window
+ * are merged into one emit (at most `ACTIONS_UPDATED_MAX_PER_SECOND`), timers
+ * computed at the moment of the emit.
  */
 export interface ActionBarSnapshot {
   readonly dash: DashSnapshot;
   /** Missing only before the class data has one (M1 placeholders). */
   readonly classAbility?: ActiveSkillSnapshot;
   readonly ultimate?: ActiveSkillSnapshot;
+  /**
+   * C4. One entry per equipped weapon, in the slot order (and length) of
+   * `LoadoutSnapshot.weapons`. The UI animates each wipe locally from
+   * `remaining`/`duration` and holds it during pauses (see `TimerSnapshot`).
+   * Missing = the game does not send weapon timers yet (no wipes shown).
+   */
+  readonly weapons?: readonly WeaponCooldownSnapshot[];
 }
+
+/**
+ * Upper bound of `actionsUpdated` events per real second (TA 9.2). Weapon
+ * attacks (min. cooldown 0.15 s, up to 3 weapons) are the fast source.
+ */
+export const ACTIONS_UPDATED_MAX_PER_SECOND = 10;
 
 /** One slot of the build. `level` 1-based; relics always 1. */
 export interface LoadoutSlot extends RunBuildEntry {
